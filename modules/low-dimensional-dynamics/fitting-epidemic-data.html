@@ -857,11 +857,16 @@ window.Quarto = {
   <ul>
   <li><a href="#the-data" id="toc-the-data" class="nav-link active" data-scroll-target="#the-data">The data</a></li>
   <li><a href="#the-observation-model" id="toc-the-observation-model" class="nav-link" data-scroll-target="#the-observation-model">The observation model</a></li>
+  <li><a href="#least-squares" id="toc-least-squares" class="nav-link" data-scroll-target="#least-squares">Least squares</a></li>
   <li><a href="#prediction" id="toc-prediction" class="nav-link" data-scroll-target="#prediction">Prediction</a></li>
   <li><a href="#implementation" id="toc-implementation" class="nav-link" data-scroll-target="#implementation">Implementation</a></li>
-  <li><a href="#validation" id="toc-validation" class="nav-link" data-scroll-target="#validation">Validation</a></li>
+  <li><a href="#verification" id="toc-verification" class="nav-link" data-scroll-target="#verification">Verification</a></li>
   <li><a href="#experiment-identifiability" id="toc-experiment-identifiability" class="nav-link" data-scroll-target="#experiment-identifiability">Experiment: identifiability</a></li>
+  <li><a href="#the-time-varying-reproduction-number" id="toc-the-time-varying-reproduction-number" class="nav-link" data-scroll-target="#the-time-varying-reproduction-number">The time-varying reproduction number</a></li>
+  <li><a href="#interpretation" id="toc-interpretation" class="nav-link" data-scroll-target="#interpretation">Interpretation</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/daniprec/BAM-Applied-Math-Lab/edit/main/modules/low-dimensional-dynamics/fitting-epidemic-data.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/daniprec/BAM-Applied-Math-Lab/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -872,7 +877,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title">Fitting an Epidemic to Data</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
-<p class="subtitle lead">Module 1: Low-Dimensional Dynamics</p>
+<p class="subtitle lead">Module 1: Low-Dimensional Dynamics · Session 6</p>
 </div>
 
 
@@ -889,11 +894,11 @@ window.Quarto = {
 </header>
 
 
-<p>You now estimate <span class="math inline">\(\beta\)</span> and <span class="math inline">\(\gamma\)</span> from a time series of daily new cases. This is your first parameter estimation problem of the course.</p>
+<p>You now estimate <span class="math inline">\(\beta\)</span> and <span class="math inline">\(\gamma\)</span> from a time series of daily new cases. This is the first parameter estimation problem of the course. It raises two questions that will come back whenever a model meets data: which parameters do the data actually determine, and how should the result be reported?</p>
 <section id="the-data" class="level2">
 <h2 class="anchored" data-anchor-id="the-data">The data</h2>
 <p><code>amlab.epidemics.load_cases()</code> reads <code>data/epidemic/cases.csv</code> with columns <code>date,new_cases</code> (see <code>data/epidemic/README.md</code>). If the file does not exist, it returns <strong>synthetic data</strong> and prints a warning: a deterministic SIR epidemic with <span class="math inline">\(R_0 = 3\)</span> (<span class="math inline">\(\beta = 0.3\)</span>, <span class="math inline">\(\gamma = 0.1\)</span> per day) in a population of one million, with random reporting noise and a fixed seed. The figures on this page use the synthetic data unless you add a real file. With synthetic data you know the true parameters, so you can check whether the fit recovers them.</p>
-<div id="47f27eaf" class="cell" data-execution_count="1">
+<div id="2aabe06c" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> load_cases</span>
@@ -907,11 +912,33 @@ window.Quarto = {
 </section>
 <section id="the-observation-model" class="level2">
 <h2 class="anchored" data-anchor-id="the-observation-model">The observation model</h2>
-<p>The SIR model predicts fractions. The data are counts of new infections per day. The expected number of new cases on day <span class="math inline">\(d\)</span> is</p>
-<p><span class="math display">\[
-\mu_d = N\,\bigl(S(d-1) - S(d)\bigr),
-\]</span></p>
-<p>the number of people who left the susceptible class during that day. <code>sir_incidence(days, beta, gamma, i0, N)</code> computes <span class="math inline">\(\mu_d\)</span>.</p>
+<p>The SIR model predicts fractions. The data are counts of new infections per day. A model for data has two parts: the <em>process model</em> (the ODE) and the <em>observation model</em>, which says how the measured quantity relates to the state. Here the expected number of new cases on day <span class="math inline">\(d\)</span> is <span id="eq-obs"><span class="math display">\[
+\mu_d(\theta) = N\,\bigl(S(d-1) - S(d)\bigr), \qquad \theta = (\beta, \gamma, i_0),
+\tag{1}\]</span></span> the number of people who left the susceptible class during that day, with <span class="math inline">\(i_0 = I(0)\)</span> the initial infected fraction. <code>sir_incidence(days, beta, gamma, i0, N)</code> computes <span class="math inline">\(\mu_d\)</span>. The synthetic counts are drawn as <span class="math inline">\(c_d \sim \operatorname{Poisson}\bigl(\mu_d e^{\sigma Z_d}\bigr)\)</span> with <span class="math inline">\(Z_d\)</span> standard normal and <span class="math inline">\(\sigma = 0.2\)</span>, which mimics day-to-day reporting fluctuations larger than pure counting noise.</p>
+<p>Real case counts differ from <a href="#eq-obs" class="quarto-xref">Equation&nbsp;1</a> in at least two ways: only a fraction of infections is reported, and reports are delayed. A constant reporting fraction <span class="math inline">\(\rho\)</span> multiplies <span class="math inline">\(\mu_d\)</span> and is indistinguishable from a smaller population <span class="math inline">\(N\)</span>; this is one source of the identifiability problem below.</p>
+</section>
+<section id="least-squares" class="level2">
+<h2 class="anchored" data-anchor-id="least-squares">Least squares</h2>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Definition (nonlinear least squares)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Given observations <span class="math inline">\(c_1, \dots, c_n\)</span>, a model prediction <span class="math inline">\(\mu_d(\theta)\)</span> and a transformation <span class="math inline">\(g\)</span>, the least squares estimator is <span class="math display">\[
+\hat\theta = \arg\min_{\theta} \; \mathcal L(\theta), \qquad \mathcal L(\theta) = \sum_{d=1}^{n} \bigl(g(\mu_d(\theta)) - g(c_d)\bigr)^2 .
+\]</span> If the transformed observations are <span class="math inline">\(g(c_d) = g(\mu_d(\theta)) + \varepsilon_d\)</span> with independent Gaussian errors of constant variance, <span class="math inline">\(\hat\theta\)</span> is the maximum likelihood estimator <span class="citation" data-cites="seber1989nonlinear">(<a href="#ref-seber1989nonlinear" role="doc-biblioref">Seber and Wild 1989</a>)</span>.</p>
+</div>
+</div>
+<p>The model is nonlinear in <span class="math inline">\(\theta\)</span>, so there is no closed-form solution; <code>scipy.optimize.least_squares</code> minimizes <span class="math inline">\(\mathcal L\)</span> iteratively from an initial guess <span class="citation" data-cites="virtanen2020scipy">(<a href="#ref-virtanen2020scipy" role="doc-biblioref">Virtanen et al. 2020</a>)</span>. Two choices matter.</p>
+<ul>
+<li><strong>The transformation <span class="math inline">\(g\)</span>.</strong> For Poisson counts, <span class="math inline">\(\operatorname{Var}(c_d) = \mu_d\)</span>, so the large counts near the peak would dominate an untransformed fit. The delta method gives <span class="math inline">\(\operatorname{Var}\sqrt{c_d} \approx \bigl(\tfrac{1}{2\sqrt{\mu_d}}\bigr)^2 \mu_d = \tfrac14\)</span>, independent of <span class="math inline">\(\mu_d\)</span>. This is the square-root variance-stabilizing transformation; <span class="citation" data-cites="anscombe1948transformation">Anscombe (<a href="#ref-anscombe1948transformation" role="doc-biblioref">1948</a>)</span> showed that <span class="math inline">\(\sqrt{c + 3/8}\)</span> is slightly better for small counts. For multiplicative noise the logarithm stabilizes the variance instead, and <span class="citation" data-cites="castro2020turning">Castro et al. (<a href="#ref-castro2020turning" role="doc-biblioref">2020</a>)</span> fit their data in logarithmic scale for this reason (p.&nbsp;26195).</li>
+<li><strong>The parametrization.</strong> Rates and population sizes are positive and range over orders of magnitude. Searching over <span class="math inline">\(\log\theta\)</span> keeps them positive and makes the problem better scaled.</li>
+</ul>
 </section>
 <section id="prediction" class="level2">
 <h2 class="anchored" data-anchor-id="prediction">Prediction</h2>
@@ -929,7 +956,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -938,10 +965,10 @@ window.Quarto = {
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The synthetic data use <span class="math inline">\(\beta = 0.3\)</span> and <span class="math inline">\(\gamma = 0.1\)</span>, so the slope of <span class="math inline">\(\ln c_d\)</span> is <span class="math inline">\(\beta - \gamma = 0.2\)</span> per day: cases double about every <span class="math inline">\(\ln 2 / 0.2 \approx 3.5\)</span> days. A straight-line fit to the first weeks gives a value close to this.</p>
-<div id="58dc6855" class="cell" data-execution_count="2">
+<div id="a1868637" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>early <span class="op">=</span> (days <span class="op">&gt;=</span> <span class="dv">5</span>) <span class="op">&amp;</span> (days <span class="op">&lt;=</span> <span class="dv">30</span>) <span class="op">&amp;</span> (cases <span class="op">&gt;</span> <span class="dv">0</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>slope <span class="op">=</span> np.polyfit(days[early], np.log(cases[early]), <span class="dv">1</span>)[<span class="dv">0</span>]</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"slope of log(cases) for days 5 to 30: </span><span class="sc">{</span>slope<span class="sc">:.3f}</span><span class="ss"> per day"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -955,7 +982,6 @@ window.Quarto = {
 </section>
 <section id="implementation" class="level2">
 <h2 class="anchored" data-anchor-id="implementation">Implementation</h2>
-<p>Least squares chooses the parameters that minimize <span class="math inline">\(\sum_d (\sqrt{\mu_d} - \sqrt{c_d})^2\)</span>, where <span class="math inline">\(c_d\)</span> are the observed counts. The square root reduces the weight of the large counts near the peak, since count noise grows with the mean.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -978,7 +1004,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -987,10 +1013,10 @@ window.Quarto = {
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>amlab.epidemics.fit_sir_incidence</code> implements exactly this, with bounds on each parameter. It takes the initial number of infected people in the guess instead of the fraction.</p>
-<div id="d269a819" class="cell" data-execution_count="3">
+<div id="9bc70d76" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> least_squares</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> sir_incidence</span>
@@ -1048,37 +1074,289 @@ Figure&nbsp;1: SIR fit to the full incidence curve. Dots: data. Line: fitted mod
 </div>
 </div>
 </section>
-<section id="validation" class="level2">
-<h2 class="anchored" data-anchor-id="validation">Validation</h2>
-<p>With the full curve, the fit should recover values close to <span class="math inline">\(\beta = 0.3\)</span>, <span class="math inline">\(\gamma = 0.1\)</span>. Check the residuals: they should look like noise, with no systematic pattern before or after the peak.</p>
+<section id="verification" class="level2">
+<h2 class="anchored" data-anchor-id="verification">Verification</h2>
+<p>With synthetic data, verification of the fitting code is possible because the truth is known. With the full curve and <span class="math inline">\(N\)</span> fixed, the fit should recover values close to <span class="math inline">\(\beta = 0.3\)</span>, <span class="math inline">\(\gamma = 0.1\)</span>. Check the residuals <span class="math inline">\(\sqrt{\mu_d(\hat\theta)} - \sqrt{c_d}\)</span>: they should look like noise, with no systematic pattern before or after the peak. A run of positive residuals followed by a run of negative ones would mean that the model misses a feature of the data.</p>
 </section>
 <section id="experiment-identifiability" class="level2">
 <h2 class="anchored" data-anchor-id="experiment-identifiability">Experiment: identifiability</h2>
-<p>A parameter is identifiable if the data determine it. Now treat the population size <span class="math inline">\(N\)</span> as unknown too (<code>fit_population=True</code>); in a real epidemic you rarely know how many people can actually be reached. Fit only the first <span class="math inline">\(T\)</span> days for several values of <span class="math inline">\(T\)</span>.</p>
-<div id="34e17bfb" class="cell" data-execution_count="5">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">" T   beta-gamma    R0          N"</span>)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> T <span class="kw">in</span> [<span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">90</span>, <span class="dv">120</span>]:</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> fit_sir_incidence(days[:T], cases[:T], population<span class="op">=</span>N, fit_population<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>T<span class="sc">:3d}</span><span class="ss">   </span><span class="sc">{</span>f[<span class="st">'beta'</span>] <span class="op">-</span> f[<span class="st">'gamma'</span>]<span class="sc">:.3f}</span><span class="ss">      </span><span class="sc">{</span>f[<span class="st">'r0'</span>]<span class="sc">:8.2f}</span><span class="ss">   </span><span class="sc">{</span>f[<span class="st">'population'</span>]<span class="sc">:.3g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Definition (identifiability)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(y(t;\theta)\)</span> be the noise-free model output for parameters <span class="math inline">\(\theta\)</span>.</p>
+<ul>
+<li><span class="math inline">\(\theta\)</span> is <strong>structurally identifiable</strong> if <span class="math inline">\(y(t;\theta) = y(t;\theta')\)</span> for all <span class="math inline">\(t\)</span> implies <span class="math inline">\(\theta = \theta'\)</span> <span class="citation" data-cites="bellman1970structural">(<a href="#ref-bellman1970structural" role="doc-biblioref">Bellman and Åström 1970</a>)</span>. It is a property of the model and the observation, before any data are collected.</li>
+<li>A parameter is <strong>practically identifiable</strong> from a given finite, noisy data set if its confidence interval is finite. A structurally identifiable parameter can be practically non-identifiable when the data contain little information about it <span class="citation" data-cites="raue2009structural">(<a href="#ref-raue2009structural" role="doc-biblioref">Raue et al. 2009</a>)</span>.</li>
+</ul>
+</div>
+</div>
+<p>The exponential phase of an epidemic is the standard example of practical non-identifiability.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Proposition (what the exponential phase determines)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>While <span class="math inline">\(S \approx 1\)</span>, the incidence of the SIR model is <span class="math display">\[
+\mu_d \approx A\, e^{r d}, \qquad r = \beta - \gamma, \qquad A = \frac{\beta N i_0\,(1 - e^{-r})}{r}.
+\]</span> Any two parameter sets <span class="math inline">\((\beta, \gamma, i_0, N)\)</span> with the same <span class="math inline">\(r\)</span> and the same <span class="math inline">\(A\)</span> produce the same early incidence.</p>
+</div>
+</div>
+<p><em>Proof.</em> With <span class="math inline">\(S \approx 1\)</span>, <span class="math inline">\(\dot I = rI\)</span>, so <span class="math inline">\(I(t) = i_0 e^{rt}\)</span> and <span class="math inline">\(-\dot S = \beta S I \approx \beta i_0 e^{rt}\)</span>. Integrating over day <span class="math inline">\(d\)</span>, <span class="math inline">\(\mu_d = N\int_{d-1}^{d} \beta i_0 e^{rt}\,dt = \frac{\beta N i_0}{r}\bigl(e^{rd} - e^{r(d-1)}\bigr) = A e^{rd}\)</span>. <span class="math inline">\(\square\)</span></p>
+<p>Four unknowns, two numbers determined: the early data fix the growth rate and the size of the seed, and leave a two-dimensional family of parameter sets that fit equally well. In particular, they do not fix <span class="math inline">\(R_0 = \beta/\gamma\)</span>. <a href="#fig-nonident" class="quarto-xref">Figure&nbsp;2</a> shows three epidemics with the same <span class="math inline">\(r\)</span> and <span class="math inline">\(A\)</span> but <span class="math inline">\(R_0 = 1.5\)</span>, 3 and 10, all with <span class="math inline">\(N\)</span> known.</p>
+<div id="cell-fig-nonident" class="cell" data-fig-height="3.2" data-fig-width="8" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>dd <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">121</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">3.2</span>))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r0, color <span class="kw">in</span> [(<span class="fl">1.5</span>, <span class="st">"tab:blue"</span>), (<span class="fl">3.0</span>, <span class="st">"tab:red"</span>), (<span class="fl">10.0</span>, <span class="st">"tab:green"</span>)]:</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    gam <span class="op">=</span> <span class="fl">0.2</span> <span class="op">/</span> (r0 <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    bet <span class="op">=</span> r0 <span class="op">*</span> gam</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    mu <span class="op">=</span> sir_incidence(dd, bet, gam, <span class="fl">0.3e-5</span> <span class="op">/</span> bet, N)   <span class="co"># same beta * i0</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> ax <span class="kw">in</span> axs:</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        ax.plot(dd, mu, color<span class="op">=</span>color, label<span class="op">=</span><span class="ss">f"R0 = </span><span class="sc">{</span>r0<span class="sc">:g}</span><span class="ss">"</span>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].set_yscale(<span class="st">"log"</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].set_ylim(<span class="dv">1</span>, <span class="fl">2e5</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axs:</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    ax.axvspan(<span class="dv">0</span>, <span class="dv">30</span>, color<span class="op">=</span><span class="st">"0.92"</span>, zorder<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">"Day"</span>)</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].set_ylabel(<span class="st">"New cases"</span>)</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">1</span>].legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-nonident" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-nonident-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fitting-epidemic-data_files/figure-html/fig-nonident-output-1.png" width="747" height="298" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nonident-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Three SIR epidemics with the same early growth rate (beta - gamma = 0.2 per day) and the same initial incidence, but R0 = 1.5, 3 and 10 (N = 10^6 in all three). Left: log scale; the curves coincide for about a month. Right: linear scale; peak time and height differ widely.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In practice <span class="math inline">\(N\)</span> is not known either; the number of people the epidemic can actually reach, and the fraction of them that is reported, are uncertain. Now treat the population size <span class="math inline">\(N\)</span> as unknown too (<code>fit_population=True</code>) and fit only the first <span class="math inline">\(T\)</span> days for several values of <span class="math inline">\(T\)</span>.</p>
+<div id="db35d04a" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">" T   beta-gamma    R0          N"</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> T <span class="kw">in</span> [<span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">90</span>, <span class="dv">120</span>]:</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> fit_sir_incidence(days[:T], cases[:T], population<span class="op">=</span>N, fit_population<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>T<span class="sc">:3d}</span><span class="ss">   </span><span class="sc">{</span>f[<span class="st">'beta'</span>] <span class="op">-</span> f[<span class="st">'gamma'</span>]<span class="sc">:.3f}</span><span class="ss">      </span><span class="sc">{</span>f[<span class="st">'r0'</span>]<span class="sc">:8.2f}</span><span class="ss">   </span><span class="sc">{</span>f[<span class="st">'population'</span>]<span class="sc">:.3g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> T   beta-gamma    R0          N
- 20   0.220          3.71   1.81e+06
- 30   0.189          5.21   1.2e+06
- 40   0.209          3.70   2.65e+05
+ 20   0.220          3.79   7.37e+06
+ 30   0.189          2.94   1.46e+06
+ 40   0.209        143.16   2.25e+05
  60   0.204        205.26   8.18e+05
  90   0.201          2.83   1.01e+06
 120   0.200          2.94   1e+06</code></pre>
 </div>
 </div>
-<p>The growth rate <span class="math inline">\(\beta - \gamma\)</span> is close to the true 0.2 for every <span class="math inline">\(T\)</span>. <span class="math inline">\(R_0\)</span> and <span class="math inline">\(N\)</span> are not: before and around the peak (near day 55), the fit can return values far from the truth, including very large <span class="math inline">\(R_0\)</span> with a small <span class="math inline">\(N\)</span>, and these fits have a lower cost than the true parameters. During exponential growth <span class="math inline">\(I(t) \approx I(0)e^{(\beta-\gamma)t}\)</span>, so very different combinations of <span class="math inline">\(\beta\)</span>, <span class="math inline">\(\gamma\)</span> and <span class="math inline">\(N\)</span> produce almost the same curve. Only the decline of the epidemic pins them down.</p>
+<p>The growth rate <span class="math inline">\(\beta - \gamma\)</span> is close to the true 0.2 for every <span class="math inline">\(T\)</span>. <span class="math inline">\(R_0\)</span> and <span class="math inline">\(N\)</span> are not: before and around the peak (near day 55), the fit can return values far from the truth, including very large values of <span class="math inline">\(R_0\)</span>, and these fits have a lower cost than the true parameters. This is the proposition at work. Only the bending of the curve, when the depletion of susceptibles starts to matter, carries information about <span class="math inline">\(R_0\)</span> and <span class="math inline">\(N\)</span> separately, and that information arrives near the peak. The SIR model with incidence data is structurally identifiable; on early data it is practically non-identifiable. <span class="citation" data-cites="castro2020turning">Castro et al. (<a href="#ref-castro2020turning" role="doc-biblioref">2020</a>)</span> make the same point about SIR-like models fitted to COVID-19 data: many parameter sets, often a continuum, fit the data (p.&nbsp;26194).</p>
+</section>
+<section id="the-time-varying-reproduction-number" class="level2">
+<h2 class="anchored" data-anchor-id="the-time-varying-reproduction-number">The time-varying reproduction number</h2>
+<p><span class="math inline">\(R_0\)</span> describes a fully susceptible population at the start. During an epidemic the relevant quantity changes in time.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Definition (time-varying reproduction number)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The (instantaneous) reproduction number <span class="math inline">\(R_t\)</span> is the average number of secondary infections that an individual infectious at time <span class="math inline">\(t\)</span> would cause if conditions remained as they are at time <span class="math inline">\(t\)</span> <span class="citation" data-cites="cori2013new gostic2020practical">(<a href="#ref-cori2013new" role="doc-biblioref">Cori et al. 2013</a>; <a href="#ref-gostic2020practical" role="doc-biblioref"><span class="nocase">Gostic et al.</span> 2020</a>)</span>. In the SIR model, <span class="math inline">\(R_t = R_0 S(t)\)</span>.</p>
+</div>
+</div>
+<p><span class="math inline">\(R_t\)</span> is linked to the observable growth rate through the generation interval, the time between the infection of a case and the infection of the person it infects.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Proposition (growth rate and reproduction number)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(j(t)\)</span> be the incidence of new infections and <span class="math inline">\(w(\tau)\)</span> the density of the generation interval. If <span class="math inline">\(j(t) = R \int_0^\infty j(t - \tau) w(\tau)\,d\tau\)</span> (the renewal equation) and <span class="math inline">\(j\)</span> grows like <span class="math inline">\(e^{rt}\)</span>, then <span class="math display">\[
+\frac{1}{R} = \int_0^\infty e^{-r\tau} w(\tau)\,d\tau .
+\]</span> For the SIR model, <span class="math inline">\(w(\tau) = \gamma e^{-\gamma\tau}\)</span>, and <span class="math inline">\(R = 1 + r/\gamma\)</span> <span class="citation" data-cites="wallinga2007generation">(<a href="#ref-wallinga2007generation" role="doc-biblioref">Wallinga and Lipsitch 2007</a>)</span>.</p>
+</div>
+</div>
+<p><em>Proof.</em> Substitute <span class="math inline">\(j(t) = j_0 e^{rt}\)</span> in the renewal equation and divide by <span class="math inline">\(j_0 e^{rt}\)</span>. For the SIR model, an individual infected at time <span class="math inline">\(0\)</span> is still infectious at time <span class="math inline">\(\tau\)</span> with probability <span class="math inline">\(e^{-\gamma\tau}\)</span> and infects at rate <span class="math inline">\(\beta S\)</span>, so its infections occur at times with density proportional to <span class="math inline">\(e^{-\gamma\tau}\)</span>, which normalized is <span class="math inline">\(\gamma e^{-\gamma\tau}\)</span>; then <span class="math inline">\(j(t) = \beta S(t) \int_0^\infty j(t-\tau) e^{-\gamma\tau}\,d\tau = R_0 S(t) \int_0^\infty j(t-\tau)\,\gamma e^{-\gamma\tau}\,d\tau\)</span>, which also shows <span class="math inline">\(R_t = R_0 S(t)\)</span>. Finally <span class="math inline">\(\int_0^\infty e^{-r\tau}\gamma e^{-\gamma\tau}\,d\tau = \gamma/(\gamma + r)\)</span>. <span class="math inline">\(\square\)</span></p>
+<p>The proposition restates the identifiability problem: the data give <span class="math inline">\(r\)</span>, but turning <span class="math inline">\(r\)</span> into <span class="math inline">\(R\)</span> needs the generation interval, here <span class="math inline">\(1/\gamma\)</span>, which the early incidence does not determine. Epidemiologists therefore estimate the generation interval from contact-tracing data and treat it as known. With <span class="math inline">\(w\)</span> known, <span class="citation" data-cites="cori2013new">Cori et al. (<a href="#ref-cori2013new" role="doc-biblioref">2013</a>)</span> estimate <span class="math inline">\(R_t\)</span> from the discrete renewal equation <span class="math inline">\(c_t \sim \operatorname{Poisson}\bigl(R_t \Lambda_t\bigr)\)</span>, <span class="math inline">\(\Lambda_t = \sum_{s \ge 1} w_s c_{t-s}\)</span>, assuming <span class="math inline">\(R_t\)</span> constant over a window of <span class="math inline">\(\tau\)</span> days. A gamma prior with shape <span class="math inline">\(a\)</span> and scale <span class="math inline">\(b\)</span> gives a gamma posterior with mean <span class="math display">\[
+\mathbb E[R_t \mid \text{data}] = \frac{a + \sum_{k=t-\tau+1}^{t} c_k}{1/b + \sum_{k=t-\tau+1}^{t} \Lambda_k}.
+\]</span> <a href="#fig-rt" class="quarto-xref">Figure&nbsp;3</a> applies this estimator to the synthetic data with the true generation interval.</p>
+<div id="cell-fig-rt" class="cell" data-fig-height="3.3" data-fig-width="7" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> gamma <span class="im">as</span> gamma_dist</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> sir_rhs</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>g_rate, window, a_prior, b_prior <span class="op">=</span> <span class="fl">0.1</span>, <span class="dv">7</span>, <span class="fl">1.0</span>, <span class="fl">5.0</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>s_ <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">81</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> g_rate) <span class="op">**</span> (s_ <span class="op">-</span> <span class="dv">1</span>)   <span class="co"># geometric distribution on 1, 2, ... days, mean 1/g_rate</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>w <span class="op">/=</span> w.<span class="bu">sum</span>()</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>lam <span class="op">=</span> np.zeros(<span class="bu">len</span>(cases))</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(cases)):</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> <span class="bu">min</span>(k, <span class="bu">len</span>(w))</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    lam[k] <span class="op">=</span> np.dot(w[:m], cases[k <span class="op">-</span> <span class="dv">1</span>::<span class="op">-</span><span class="dv">1</span>][:m])</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>t_rt, mean, lo, hi <span class="op">=</span> [], [], [], []</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(window <span class="op">+</span> <span class="dv">10</span>, <span class="bu">len</span>(cases)):</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>    shape <span class="op">=</span> a_prior <span class="op">+</span> cases[k <span class="op">-</span> window <span class="op">+</span> <span class="dv">1</span>:k <span class="op">+</span> <span class="dv">1</span>].<span class="bu">sum</span>()</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>    scale <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">/</span> b_prior <span class="op">+</span> lam[k <span class="op">-</span> window <span class="op">+</span> <span class="dv">1</span>:k <span class="op">+</span> <span class="dv">1</span>].<span class="bu">sum</span>())</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    t_rt.append(days[k] <span class="op">-</span> (window <span class="op">-</span> <span class="dv">1</span>) <span class="op">/</span> <span class="dv">2</span>)   <span class="co"># centre of the window</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    mean.append(shape <span class="op">*</span> scale)</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    lo.append(gamma_dist.ppf(<span class="fl">0.025</span>, shape, scale<span class="op">=</span>scale))</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>    hi.append(gamma_dist.ppf(<span class="fl">0.975</span>, shape, scale<span class="op">=</span>scale))</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.3</span>))</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>ax.fill_between(t_rt, lo, hi, color<span class="op">=</span><span class="st">"tab:blue"</span>, alpha<span class="op">=</span><span class="fl">0.25</span>, lw<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>ax.plot(t_rt, mean, <span class="st">"tab:blue"</span>, label<span class="op">=</span><span class="st">"estimate"</span>)</span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> synthetic:</span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>    true <span class="op">=</span> solve_ivp(sir_rhs, (<span class="dv">0</span>, days[<span class="op">-</span><span class="dv">1</span>]), [<span class="dv">1</span> <span class="op">-</span> <span class="fl">1e-5</span>, <span class="fl">1e-5</span>, <span class="dv">0</span>], args<span class="op">=</span>(<span class="fl">0.3</span>, <span class="fl">0.1</span>),</span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>                     t_eval<span class="op">=</span>days, rtol<span class="op">=</span><span class="fl">1e-8</span>)</span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>    ax.plot(days, <span class="dv">3</span> <span class="op">*</span> true.y[<span class="dv">0</span>], <span class="st">"k--"</span>, label<span class="op">=</span><span class="st">"true R0 S(t)"</span>)</span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">1</span>, color<span class="op">=</span><span class="st">"gray"</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Day"</span>)</span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"R_t"</span>)</span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-rt" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="fitting-epidemic-data_files/figure-html/fig-rt-output-1.png" width="662" height="307" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Estimate of R_t from the synthetic incidence (Cori et al.&nbsp;method, 7-day window, gamma prior with shape 1 and scale 5, generation interval geometric on whole days with mean 10 days). Each estimate is plotted at the centre of its window. Shaded: 95% credible interval. Dashed: true R_t = R0 S(t).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The estimate tracks the truth. It crosses 1 when <span class="math inline">\(S = 1/R_0\)</span>, which is when the prevalence <span class="math inline">\(I\)</span> peaks, a few days after the peak of the incidence. It is not exact: the window averages <span class="math inline">\(R_t\)</span> over a week, and daily data force a discrete approximation of the generation interval; both introduce small biases <span class="citation" data-cites="gostic2020practical">(<a href="#ref-gostic2020practical" role="doc-biblioref"><span class="nocase">Gostic et al.</span> 2020</a>)</span>. Above all, <span class="math inline">\(R_t\)</span> is a statement about the <em>present</em>, not a forecast: it says whether the epidemic is growing now, not when it will stop.</p>
+</section>
+<section id="interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="interpretation">Interpretation</h2>
+<p>The full curve determines the parameters; the early curve determines only the growth rate. This is not a defect of the fitting algorithm. Every method, Bayesian or frequentist, faces the same flat directions in parameter space, because they are a property of the model and the information in the data. A good fit to early data is therefore weak evidence about the future, which is the lesson of session 1 in a new form.</p>
 </section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
 <ul>
 <li>The fit assumes the SIR model is correct. Real outbreaks involve interventions that change <span class="math inline">\(\beta\)</span> in time.</li>
-<li>Reported cases are a variable, unknown fraction of true infections.</li>
-<li>Least squares gives a point estimate. Quantifying uncertainty needs bootstrap or Bayesian methods, as in <span class="citation" data-cites="castro2020turning">Castro et al. (<a href="#ref-castro2020turning" role="doc-biblioref">2020</a>)</span>.</li>
+<li>Reported cases are a variable, unknown fraction of true infections, with delays between infection and report.</li>
+<li>Least squares gives a point estimate. Quantifying uncertainty needs a bootstrap <span class="citation" data-cites="efron1979bootstrap">(<a href="#ref-efron1979bootstrap" role="doc-biblioref">Efron 1979</a>)</span> or a Bayesian fit, as in <span class="citation" data-cites="castro2020turning">Castro et al. (<a href="#ref-castro2020turning" role="doc-biblioref">2020</a>)</span>; <span class="citation" data-cites="chowell2017fitting">Chowell (<a href="#ref-chowell2017fitting" role="doc-biblioref">2017</a>)</span> gives a practical introduction to both for epidemic models.</li>
 </ul>
+</section>
+<section id="exercises" class="level2">
+<h2 class="anchored" data-anchor-id="exercises">Exercises</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise 1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(c_d \sim \operatorname{Poisson}(\mu_d)\)</span>. Write the log-likelihood <span class="math inline">\(\ell(\theta)\)</span> of the data and show that maximizing it is not equivalent to least squares on the raw counts. Which observations does the least squares fit on raw counts overweight?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\ell(\theta) = \sum_d \bigl(c_d \ln \mu_d(\theta) - \mu_d(\theta) - \ln c_d!\bigr)\)</span>. Its gradient is <span class="math inline">\(\sum_d (c_d - \mu_d)\,\nabla\mu_d / \mu_d\)</span>: each residual is divided by <span class="math inline">\(\mu_d\)</span>, the variance of <span class="math inline">\(c_d\)</span>. Least squares on raw counts has gradient proportional to <span class="math inline">\(\sum_d (c_d - \mu_d)\,\nabla\mu_d\)</span>, without the division, so it overweights the days with large counts, near the peak. The square-root transformation approximately restores the weighting of the likelihood.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise 2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Using the proposition on the exponential phase, show that early data determine the <em>number</em> of initially infected people <span class="math inline">\(N i_0\)</span> only in combination with <span class="math inline">\(\beta\)</span>. If the reporting fraction <span class="math inline">\(\rho\)</span> is unknown, which combination is determined?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The early incidence depends on <span class="math inline">\(r\)</span> and <span class="math inline">\(A = \beta N i_0 (1 - e^{-r})/r\)</span>. With <span class="math inline">\(r\)</span> known, the data fix <span class="math inline">\(\beta N i_0\)</span>, not <span class="math inline">\(N i_0\)</span>. With reported cases <span class="math inline">\(\rho\mu_d\)</span>, the data fix <span class="math inline">\(\rho \beta N i_0\)</span>. Neither <span class="math inline">\(\rho\)</span> nor <span class="math inline">\(N\)</span> nor <span class="math inline">\(\beta\)</span> can be separated from the others using the exponential phase alone.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise 3
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Early in an outbreak cases double every 4 days. Estimate <span class="math inline">\(R_0\)</span> if the mean infectious period is 5 days, and again if it is 10 days. What does the comparison say about reporting <span class="math inline">\(R_0\)</span> from growth data alone?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(r = \ln 2/4 \approx 0.173\)</span> per day. With <span class="math inline">\(1/\gamma = 5\)</span> days, <span class="math inline">\(R_0 = 1 + r/\gamma \approx 1.87\)</span>; with <span class="math inline">\(1/\gamma = 10\)</span> days, <span class="math inline">\(R_0 \approx 2.73\)</span>. The same growth curve is compatible with very different <span class="math inline">\(R_0\)</span>, and hence very different final sizes and herd immunity thresholds. An estimate of <span class="math inline">\(R_0\)</span> from growth data is only as good as the independent estimate of the generation interval behind it <span class="citation" data-cites="wallinga2007generation">(<a href="#ref-wallinga2007generation" role="doc-biblioref">Wallinga and Lipsitch 2007</a>)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="next" class="level2">
+<h2 class="anchored" data-anchor-id="next">Next</h2>
+<p><a href="../../modules/low-dimensional-dynamics/peak-prediction.html" class="btn btn-primary">Predicting the Peak</a></p>
 
 
 <!-- -->
@@ -1087,8 +1365,38 @@ Figure&nbsp;1: SIR fit to the full incidence curve. Dots: data. Line: fitted mod
 </section>
 
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-anscombe1948transformation" class="csl-entry" role="listitem">
+Anscombe, Francis J. 1948. <span>“The Transformation of <span>Poisson</span>, Binomial and Negative-Binomial Data.”</span> <em>Biometrika</em> 35 (3–4): 246–54. <a href="https://doi.org/10.1093/biomet/35.3-4.246">https://doi.org/10.1093/biomet/35.3-4.246</a>.
+</div>
+<div id="ref-bellman1970structural" class="csl-entry" role="listitem">
+Bellman, Richard, and Karl Johan Åström. 1970. <span>“On Structural Identifiability.”</span> <em>Mathematical Biosciences</em> 7 (3–4): 329–39. <a href="https://doi.org/10.1016/0025-5564(70)90132-X">https://doi.org/10.1016/0025-5564(70)90132-X</a>.
+</div>
 <div id="ref-castro2020turning" class="csl-entry" role="listitem">
 Castro, Mario, Saúl Ares, José A. Cuesta, and Susanna Manrubia. 2020. <span>“The Turning Point and End of an Expanding Epidemic Cannot Be Precisely Forecast.”</span> <em>Proceedings of the National Academy of Sciences</em> 117 (42): 26190–96. <a href="https://doi.org/10.1073/pnas.2007868117">https://doi.org/10.1073/pnas.2007868117</a>.
+</div>
+<div id="ref-chowell2017fitting" class="csl-entry" role="listitem">
+Chowell, Gerardo. 2017. <span>“Fitting Dynamic Models to Epidemic Outbreaks with Quantified Uncertainty: A Primer for Parameter Uncertainty, Identifiability, and Forecasts.”</span> <em>Infectious Disease Modelling</em> 2 (3): 379–98. <a href="https://doi.org/10.1016/j.idm.2017.08.001">https://doi.org/10.1016/j.idm.2017.08.001</a>.
+</div>
+<div id="ref-cori2013new" class="csl-entry" role="listitem">
+Cori, Anne, Neil M. Ferguson, Christophe Fraser, and Simon Cauchemez. 2013. <span>“A New Framework and Software to Estimate Time-Varying Reproduction Numbers During Epidemics.”</span> <em>American Journal of Epidemiology</em> 178 (9): 1505–12. <a href="https://doi.org/10.1093/aje/kwt133">https://doi.org/10.1093/aje/kwt133</a>.
+</div>
+<div id="ref-efron1979bootstrap" class="csl-entry" role="listitem">
+Efron, Bradley. 1979. <span>“Bootstrap Methods: Another Look at the Jackknife.”</span> <em>The Annals of Statistics</em> 7 (1): 1–26. <a href="https://doi.org/10.1214/aos/1176344552">https://doi.org/10.1214/aos/1176344552</a>.
+</div>
+<div id="ref-gostic2020practical" class="csl-entry" role="listitem">
+<span class="nocase">Gostic, Katelyn M., Lauren McGough, Edward B. Baskerville, Sam Abbott, et al.</span> 2020. <span>“Practical Considerations for Measuring the Effective Reproductive Number, <span><span class="math inline">\(R_t\)</span></span>.”</span> <em>PLOS Computational Biology</em> 16 (12): e1008409. <a href="https://doi.org/10.1371/journal.pcbi.1008409">https://doi.org/10.1371/journal.pcbi.1008409</a>.
+</div>
+<div id="ref-raue2009structural" class="csl-entry" role="listitem">
+Raue, Andreas, Clemens Kreutz, Thomas Maiwald, et al. 2009. <span>“Structural and Practical Identifiability Analysis of Partially Observed Dynamical Models by Exploiting the Profile Likelihood.”</span> <em>Bioinformatics</em> 25 (15): 1923–29. <a href="https://doi.org/10.1093/bioinformatics/btp358">https://doi.org/10.1093/bioinformatics/btp358</a>.
+</div>
+<div id="ref-seber1989nonlinear" class="csl-entry" role="listitem">
+Seber, George A. F., and Christopher J. Wild. 1989. <em>Nonlinear Regression</em>. Wiley Series in Probability and Statistics. Wiley. <a href="https://doi.org/10.1002/0471725315">https://doi.org/10.1002/0471725315</a>.
+</div>
+<div id="ref-virtanen2020scipy" class="csl-entry" role="listitem">
+Virtanen, Pauli, Ralf Gommers, Travis E. Oliphant, et al. 2020. <span>“SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python.”</span> <em>Nature Methods</em> 17 (3): 261–72. <a href="https://doi.org/10.1038/s41592-019-0686-2">https://doi.org/10.1038/s41592-019-0686-2</a>.
+</div>
+<div id="ref-wallinga2007generation" class="csl-entry" role="listitem">
+Wallinga, Jacco, and Marc Lipsitch. 2007. <span>“How Generation Intervals Shape the Relationship Between Growth Rates and Reproductive Numbers.”</span> <em>Proceedings of the Royal Society B: Biological Sciences</em> 274 (1609): 599–604. <a href="https://doi.org/10.1098/rspb.2006.3754">https://doi.org/10.1098/rspb.2006.3754</a>.
 </div>
 </div></section></div></main> <!-- /main -->
 <button type="button" class="ie-theme-toggle" id="ie-theme-toggle">
@@ -1717,149 +2025,323 @@ Castro, Mario, Saúl Ares, José A. Cuesta, and Susanna Manrubia. 2020. <span>�
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Fitting an Epidemic to Data"</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics"</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>You now estimate $\beta$ and $\gamma$ from a time series of daily new cases. This is your first parameter estimation problem of the course.</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## The data</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="in">`amlab.epidemics.load_cases()`</span> reads <span class="in">`data/epidemic/cases.csv`</span> with columns <span class="in">`date,new_cases`</span> (see <span class="in">`data/epidemic/README.md`</span>). If the file does not exist, it returns **synthetic data** and prints a warning: a deterministic SIR epidemic with $R_0 = 3$ ($\beta = 0.3$, $\gamma = 0.1$ per day) in a population of one million, with random reporting noise and a fixed seed. The figures on this page use the synthetic data unless you add a real file. With synthetic data you know the true parameters, so you can check whether the fit recovers them.</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> load_cases</span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>days, cases, synthetic <span class="op">=</span> load_cases()</span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Synthetic data:"</span>, synthetic, <span class="st">"| days:"</span>, <span class="bu">len</span>(days), <span class="st">"| total cases:"</span>, <span class="bu">int</span>(cases.<span class="bu">sum</span>()))</span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a><span class="fu">## The observation model</span></span>
-<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>The SIR model predicts fractions. The data are counts of new infections per day. The expected number of new cases on day $d$ is</span>
-<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>\mu_d = N\,\bigl(S(d-1) - S(d)\bigr),</span>
-<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>the number of people who left the susceptible class during that day. <span class="in">`sir_incidence(days, beta, gamma, i0, N)`</span> computes $\mu_d$.</span>
-<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## Prediction</span></span>
-<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
-<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>Before fitting, estimate the growth rate from the early data by eye: on a log scale, the rising part of the curve is roughly a straight line with slope $\beta - \gamma$. What slope do you expect for the synthetic data?</span>
-<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
-<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a>The synthetic data use $\beta = 0.3$ and $\gamma = 0.1$, so the slope of $\ln c_d$ is $\beta - \gamma = 0.2$ per day: cases double about every $\ln 2 / 0.2 \approx 3.5$ days. A straight-line fit to the first weeks gives a value close to this.</span>
-<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a>early <span class="op">=</span> (days <span class="op">&gt;=</span> <span class="dv">5</span>) <span class="op">&amp;</span> (days <span class="op">&lt;=</span> <span class="dv">30</span>) <span class="op">&amp;</span> (cases <span class="op">&gt;</span> <span class="dv">0</span>)</span>
-<span id="cb12-52"><a href="#cb12-52" aria-hidden="true" tabindex="-1"></a>slope <span class="op">=</span> np.polyfit(days[early], np.log(cases[early]), <span class="dv">1</span>)[<span class="dv">0</span>]</span>
-<span id="cb12-53"><a href="#cb12-53" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"slope of log(cases) for days 5 to 30: </span><span class="sc">{</span>slope<span class="sc">:.3f}</span><span class="ss"> per day"</span>)</span>
-<span id="cb12-54"><a href="#cb12-54" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb12-55"><a href="#cb12-55" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb12-56"><a href="#cb12-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-57"><a href="#cb12-57" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implementation</span></span>
-<span id="cb12-58"><a href="#cb12-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-59"><a href="#cb12-59" aria-hidden="true" tabindex="-1"></a>Least squares chooses the parameters that minimize $\sum_d (\sqrt{\mu_d} - \sqrt{c_d})^2$, where $c_d$ are the observed counts. The square root reduces the weight of the large counts near the peak, since count noise grows with the mean.</span>
-<span id="cb12-60"><a href="#cb12-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-61"><a href="#cb12-61" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb12-62"><a href="#cb12-62" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
-<span id="cb12-63"><a href="#cb12-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-64"><a href="#cb12-64" aria-hidden="true" tabindex="-1"></a>Complete the residual function for a population of $N = 10^6$. Here <span class="in">`i0`</span> is the initial infected fraction.</span>
-<span id="cb12-65"><a href="#cb12-65" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-66"><a href="#cb12-66" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
-<span id="cb12-67"><a href="#cb12-67" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> least_squares</span>
-<span id="cb12-68"><a href="#cb12-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-69"><a href="#cb12-69" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> residuals(log_params):</span>
-<span id="cb12-70"><a href="#cb12-70" aria-hidden="true" tabindex="-1"></a>    beta, gamma, i0 <span class="op">=</span> np.exp(log_params)   <span class="co"># log scale keeps parameters positive</span></span>
-<span id="cb12-71"><a href="#cb12-71" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span><span class="co">: sir_incidence(...)</span></span>
-<span id="cb12-72"><a href="#cb12-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="co"># </span><span class="al">TODO</span><span class="co">: sqrt(model) - sqrt(cases)</span></span>
-<span id="cb12-73"><a href="#cb12-73" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-74"><a href="#cb12-74" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> least_squares(residuals, np.log([<span class="fl">0.25</span>, <span class="fl">0.12</span>, <span class="fl">1e-5</span>]))</span>
-<span id="cb12-75"><a href="#cb12-75" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb12-76"><a href="#cb12-76" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb12-77"><a href="#cb12-77" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-78"><a href="#cb12-78" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb12-79"><a href="#cb12-79" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
-<span id="cb12-80"><a href="#cb12-80" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-81"><a href="#cb12-81" aria-hidden="true" tabindex="-1"></a><span class="in">`amlab.epidemics.fit_sir_incidence`</span> implements exactly this, with bounds on each parameter. It takes the initial number of infected people in the guess instead of the fraction.</span>
-<span id="cb12-82"><a href="#cb12-82" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-85"><a href="#cb12-85" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb12-86"><a href="#cb12-86" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> least_squares</span>
-<span id="cb12-87"><a href="#cb12-87" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-88"><a href="#cb12-88" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> sir_incidence</span>
-<span id="cb12-89"><a href="#cb12-89" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-90"><a href="#cb12-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-91"><a href="#cb12-91" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> residuals(log_params):</span>
-<span id="cb12-92"><a href="#cb12-92" aria-hidden="true" tabindex="-1"></a>    beta, gamma, i0 <span class="op">=</span> np.exp(log_params)</span>
-<span id="cb12-93"><a href="#cb12-93" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> sir_incidence(days, beta, gamma, i0, <span class="fl">1e6</span>)</span>
-<span id="cb12-94"><a href="#cb12-94" aria-hidden="true" tabindex="-1"></a>    <span class="co"># clip tiny negative values produced by the ODE solver</span></span>
-<span id="cb12-95"><a href="#cb12-95" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.sqrt(np.clip(model, <span class="dv">0</span>, <span class="va">None</span>)) <span class="op">-</span> np.sqrt(cases)</span>
-<span id="cb12-96"><a href="#cb12-96" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-97"><a href="#cb12-97" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-98"><a href="#cb12-98" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> least_squares(residuals, np.log([<span class="fl">0.25</span>, <span class="fl">0.12</span>, <span class="fl">1e-5</span>]))</span>
-<span id="cb12-99"><a href="#cb12-99" aria-hidden="true" tabindex="-1"></a>beta_hat, gamma_hat, i0_hat <span class="op">=</span> np.exp(result.x)</span>
-<span id="cb12-100"><a href="#cb12-100" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"beta = </span><span class="sc">{</span>beta_hat<span class="sc">:.3f}</span><span class="ss">, gamma = </span><span class="sc">{</span>gamma_hat<span class="sc">:.3f}</span><span class="ss">, i0 = </span><span class="sc">{</span>i0_hat<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
-<span id="cb12-101"><a href="#cb12-101" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb12-102"><a href="#cb12-102" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb12-103"><a href="#cb12-103" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-106"><a href="#cb12-106" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb12-107"><a href="#cb12-107" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-fit</span></span>
-<span id="cb12-108"><a href="#cb12-108" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "SIR fit to the full incidence curve. Dots: data. Line: fitted model."</span></span>
-<span id="cb12-109"><a href="#cb12-109" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
-<span id="cb12-110"><a href="#cb12-110" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 3.5</span></span>
-<span id="cb12-111"><a href="#cb12-111" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb12-112"><a href="#cb12-112" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-113"><a href="#cb12-113" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> fit_sir_incidence, sir_incidence</span>
-<span id="cb12-114"><a href="#cb12-114" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-115"><a href="#cb12-115" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="fl">1e6</span></span>
-<span id="cb12-116"><a href="#cb12-116" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> fit_sir_incidence(days, cases, population<span class="op">=</span>N)</span>
-<span id="cb12-117"><a href="#cb12-117" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"beta = </span><span class="sc">{</span>fit[<span class="st">'beta'</span>]<span class="sc">:.3f}</span><span class="ss">, gamma = </span><span class="sc">{</span>fit[<span class="st">'gamma'</span>]<span class="sc">:.3f}</span><span class="ss">, R0 = </span><span class="sc">{</span>fit[<span class="st">'r0'</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
-<span id="cb12-118"><a href="#cb12-118" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-119"><a href="#cb12-119" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.5</span>))</span>
-<span id="cb12-120"><a href="#cb12-120" aria-hidden="true" tabindex="-1"></a>ax.plot(days, cases, <span class="st">"."</span>, color<span class="op">=</span><span class="st">"gray"</span>, label<span class="op">=</span><span class="st">"data"</span>)</span>
-<span id="cb12-121"><a href="#cb12-121" aria-hidden="true" tabindex="-1"></a>ax.plot(days, sir_incidence(days, fit[<span class="st">"beta"</span>], fit[<span class="st">"gamma"</span>], fit[<span class="st">"i0"</span>], N), <span class="st">"tab:red"</span>, label<span class="op">=</span><span class="st">"SIR fit"</span>)</span>
-<span id="cb12-122"><a href="#cb12-122" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Day"</span>)</span>
-<span id="cb12-123"><a href="#cb12-123" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"New cases"</span>)</span>
-<span id="cb12-124"><a href="#cb12-124" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
-<span id="cb12-125"><a href="#cb12-125" aria-hidden="true" tabindex="-1"></a>ax.grid(alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
-<span id="cb12-126"><a href="#cb12-126" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb12-127"><a href="#cb12-127" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb12-128"><a href="#cb12-128" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb12-129"><a href="#cb12-129" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-130"><a href="#cb12-130" aria-hidden="true" tabindex="-1"></a><span class="fu">## Validation</span></span>
-<span id="cb12-131"><a href="#cb12-131" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-132"><a href="#cb12-132" aria-hidden="true" tabindex="-1"></a>With the full curve, the fit should recover values close to $\beta = 0.3$, $\gamma = 0.1$. Check the residuals: they should look like noise, with no systematic pattern before or after the peak.</span>
-<span id="cb12-133"><a href="#cb12-133" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-134"><a href="#cb12-134" aria-hidden="true" tabindex="-1"></a><span class="fu">## Experiment: identifiability</span></span>
-<span id="cb12-135"><a href="#cb12-135" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-136"><a href="#cb12-136" aria-hidden="true" tabindex="-1"></a>A parameter is identifiable if the data determine it. Now treat the population size $N$ as unknown too (<span class="in">`fit_population=True`</span>); in a real epidemic you rarely know how many people can actually be reached. Fit only the first $T$ days for several values of $T$.</span>
-<span id="cb12-137"><a href="#cb12-137" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-140"><a href="#cb12-140" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb12-141"><a href="#cb12-141" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">" T   beta-gamma    R0          N"</span>)</span>
-<span id="cb12-142"><a href="#cb12-142" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> T <span class="kw">in</span> [<span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">90</span>, <span class="dv">120</span>]:</span>
-<span id="cb12-143"><a href="#cb12-143" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> fit_sir_incidence(days[:T], cases[:T], population<span class="op">=</span>N, fit_population<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb12-144"><a href="#cb12-144" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>T<span class="sc">:3d}</span><span class="ss">   </span><span class="sc">{</span>f[<span class="st">'beta'</span>] <span class="op">-</span> f[<span class="st">'gamma'</span>]<span class="sc">:.3f}</span><span class="ss">      </span><span class="sc">{</span>f[<span class="st">'r0'</span>]<span class="sc">:8.2f}</span><span class="ss">   </span><span class="sc">{</span>f[<span class="st">'population'</span>]<span class="sc">:.3g}</span><span class="ss">"</span>)</span>
-<span id="cb12-145"><a href="#cb12-145" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb12-146"><a href="#cb12-146" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-147"><a href="#cb12-147" aria-hidden="true" tabindex="-1"></a>The growth rate $\beta - \gamma$ is close to the true 0.2 for every $T$. $R_0$ and $N$ are not: before and around the peak (near day 55), the fit can return values far from the truth, including very large $R_0$ with a small $N$, and these fits have a lower cost than the true parameters. During exponential growth $I(t) \approx I(0)e^{(\beta-\gamma)t}$, so very different combinations of $\beta$, $\gamma$ and $N$ produce almost the same curve. Only the decline of the epidemic pins them down.</span>
-<span id="cb12-148"><a href="#cb12-148" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-149"><a href="#cb12-149" aria-hidden="true" tabindex="-1"></a><span class="fu">## Limitations</span></span>
-<span id="cb12-150"><a href="#cb12-150" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-151"><a href="#cb12-151" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The fit assumes the SIR model is correct. Real outbreaks involve interventions that change $\beta$ in time.</span>
-<span id="cb12-152"><a href="#cb12-152" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Reported cases are a variable, unknown fraction of true infections.</span>
-<span id="cb12-153"><a href="#cb12-153" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Least squares gives a point estimate. Quantifying uncertainty needs bootstrap or Bayesian methods, as in @castro2020turning.</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Fitting an Epidemic to Data"</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics · Session 6"</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>You now estimate $\beta$ and $\gamma$ from a time series of daily new cases. This is the first parameter estimation problem of the course. It raises two questions that will come back whenever a model meets data: which parameters do the data actually determine, and how should the result be reported?</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## The data</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="in">`amlab.epidemics.load_cases()`</span> reads <span class="in">`data/epidemic/cases.csv`</span> with columns <span class="in">`date,new_cases`</span> (see <span class="in">`data/epidemic/README.md`</span>). If the file does not exist, it returns **synthetic data** and prints a warning: a deterministic SIR epidemic with $R_0 = 3$ ($\beta = 0.3$, $\gamma = 0.1$ per day) in a population of one million, with random reporting noise and a fixed seed. The figures on this page use the synthetic data unless you add a real file. With synthetic data you know the true parameters, so you can check whether the fit recovers them.</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> load_cases</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>days, cases, synthetic <span class="op">=</span> load_cases()</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Synthetic data:"</span>, synthetic, <span class="st">"| days:"</span>, <span class="bu">len</span>(days), <span class="st">"| total cases:"</span>, <span class="bu">int</span>(cases.<span class="bu">sum</span>()))</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a><span class="fu">## The observation model</span></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>The SIR model predicts fractions. The data are counts of new infections per day. A model for data has two parts: the *process model* (the ODE) and the *observation model*, which says how the measured quantity relates to the state. Here the expected number of new cases on day $d$ is</span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>\mu_d(\theta) = N\,\bigl(S(d-1) - S(d)\bigr), \qquad \theta = (\beta, \gamma, i_0),</span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>$$ {#eq-obs}</span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>the number of people who left the susceptible class during that day, with $i_0 = I(0)$ the initial infected fraction. <span class="in">`sir_incidence(days, beta, gamma, i0, N)`</span> computes $\mu_d$. The synthetic counts are drawn as $c_d \sim \operatorname{Poisson}\bigl(\mu_d e^{\sigma Z_d}\bigr)$ with $Z_d$ standard normal and $\sigma = 0.2$, which mimics day-to-day reporting fluctuations larger than pure counting noise.</span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>Real case counts differ from @eq-obs in at least two ways: only a fraction of infections is reported, and reports are delayed. A constant reporting fraction $\rho$ multiplies $\mu_d$ and is indistinguishable from a smaller population $N$; this is one source of the identifiability problem below.</span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## Least squares</span></span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb14-38"><a href="#cb14-38" aria-hidden="true" tabindex="-1"></a><span class="fu">## Definition (nonlinear least squares)</span></span>
+<span id="cb14-39"><a href="#cb14-39" aria-hidden="true" tabindex="-1"></a>Given observations $c_1, \dots, c_n$, a model prediction $\mu_d(\theta)$ and a transformation $g$, the least squares estimator is</span>
+<span id="cb14-40"><a href="#cb14-40" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb14-41"><a href="#cb14-41" aria-hidden="true" tabindex="-1"></a>\hat\theta = \arg\min_{\theta} \; \mathcal L(\theta), \qquad \mathcal L(\theta) = \sum_{d=1}^{n} \bigl(g(\mu_d(\theta)) - g(c_d)\bigr)^2 .</span>
+<span id="cb14-42"><a href="#cb14-42" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb14-43"><a href="#cb14-43" aria-hidden="true" tabindex="-1"></a>If the transformed observations are $g(c_d) = g(\mu_d(\theta)) + \varepsilon_d$ with independent Gaussian errors of constant variance, $\hat\theta$ is the maximum likelihood estimator <span class="co">[</span><span class="ot">@seber1989nonlinear</span><span class="co">]</span>.</span>
+<span id="cb14-44"><a href="#cb14-44" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-45"><a href="#cb14-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-46"><a href="#cb14-46" aria-hidden="true" tabindex="-1"></a>The model is nonlinear in $\theta$, so there is no closed-form solution; <span class="in">`scipy.optimize.least_squares`</span> minimizes $\mathcal L$ iteratively from an initial guess <span class="co">[</span><span class="ot">@virtanen2020scipy</span><span class="co">]</span>. Two choices matter.</span>
+<span id="cb14-47"><a href="#cb14-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-48"><a href="#cb14-48" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The transformation $g$.** For Poisson counts, $\operatorname{Var}(c_d) = \mu_d$, so the large counts near the peak would dominate an untransformed fit. The delta method gives $\operatorname{Var}\sqrt{c_d} \approx \bigl(\tfrac{1}{2\sqrt{\mu_d}}\bigr)^2 \mu_d = \tfrac14$, independent of $\mu_d$. This is the square-root variance-stabilizing transformation; @anscombe1948transformation showed that $\sqrt{c + 3/8}$ is slightly better for small counts. For multiplicative noise the logarithm stabilizes the variance instead, and @castro2020turning fit their data in logarithmic scale for this reason (p. 26195).</span>
+<span id="cb14-49"><a href="#cb14-49" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The parametrization.** Rates and population sizes are positive and range over orders of magnitude. Searching over $\log\theta$ keeps them positive and makes the problem better scaled.</span>
+<span id="cb14-50"><a href="#cb14-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-51"><a href="#cb14-51" aria-hidden="true" tabindex="-1"></a><span class="fu">## Prediction</span></span>
+<span id="cb14-52"><a href="#cb14-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-53"><a href="#cb14-53" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb14-54"><a href="#cb14-54" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb14-55"><a href="#cb14-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-56"><a href="#cb14-56" aria-hidden="true" tabindex="-1"></a>Before fitting, estimate the growth rate from the early data by eye: on a log scale, the rising part of the curve is roughly a straight line with slope $\beta - \gamma$. What slope do you expect for the synthetic data?</span>
+<span id="cb14-57"><a href="#cb14-57" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-58"><a href="#cb14-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-59"><a href="#cb14-59" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb14-60"><a href="#cb14-60" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb14-61"><a href="#cb14-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-62"><a href="#cb14-62" aria-hidden="true" tabindex="-1"></a>The synthetic data use $\beta = 0.3$ and $\gamma = 0.1$, so the slope of $\ln c_d$ is $\beta - \gamma = 0.2$ per day: cases double about every $\ln 2 / 0.2 \approx 3.5$ days. A straight-line fit to the first weeks gives a value close to this.</span>
+<span id="cb14-63"><a href="#cb14-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-66"><a href="#cb14-66" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb14-67"><a href="#cb14-67" aria-hidden="true" tabindex="-1"></a>early <span class="op">=</span> (days <span class="op">&gt;=</span> <span class="dv">5</span>) <span class="op">&amp;</span> (days <span class="op">&lt;=</span> <span class="dv">30</span>) <span class="op">&amp;</span> (cases <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb14-68"><a href="#cb14-68" aria-hidden="true" tabindex="-1"></a>slope <span class="op">=</span> np.polyfit(days[early], np.log(cases[early]), <span class="dv">1</span>)[<span class="dv">0</span>]</span>
+<span id="cb14-69"><a href="#cb14-69" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"slope of log(cases) for days 5 to 30: </span><span class="sc">{</span>slope<span class="sc">:.3f}</span><span class="ss"> per day"</span>)</span>
+<span id="cb14-70"><a href="#cb14-70" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb14-71"><a href="#cb14-71" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-72"><a href="#cb14-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-73"><a href="#cb14-73" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implementation</span></span>
+<span id="cb14-74"><a href="#cb14-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-75"><a href="#cb14-75" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb14-76"><a href="#cb14-76" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb14-77"><a href="#cb14-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-78"><a href="#cb14-78" aria-hidden="true" tabindex="-1"></a>Complete the residual function for a population of $N = 10^6$. Here <span class="in">`i0`</span> is the initial infected fraction.</span>
+<span id="cb14-79"><a href="#cb14-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-80"><a href="#cb14-80" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb14-81"><a href="#cb14-81" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> least_squares</span>
+<span id="cb14-82"><a href="#cb14-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-83"><a href="#cb14-83" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> residuals(log_params):</span>
+<span id="cb14-84"><a href="#cb14-84" aria-hidden="true" tabindex="-1"></a>    beta, gamma, i0 <span class="op">=</span> np.exp(log_params)   <span class="co"># log scale keeps parameters positive</span></span>
+<span id="cb14-85"><a href="#cb14-85" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span><span class="co">: sir_incidence(...)</span></span>
+<span id="cb14-86"><a href="#cb14-86" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="co"># </span><span class="al">TODO</span><span class="co">: sqrt(model) - sqrt(cases)</span></span>
+<span id="cb14-87"><a href="#cb14-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-88"><a href="#cb14-88" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> least_squares(residuals, np.log([<span class="fl">0.25</span>, <span class="fl">0.12</span>, <span class="fl">1e-5</span>]))</span>
+<span id="cb14-89"><a href="#cb14-89" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb14-90"><a href="#cb14-90" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-91"><a href="#cb14-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-92"><a href="#cb14-92" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb14-93"><a href="#cb14-93" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb14-94"><a href="#cb14-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-95"><a href="#cb14-95" aria-hidden="true" tabindex="-1"></a><span class="in">`amlab.epidemics.fit_sir_incidence`</span> implements exactly this, with bounds on each parameter. It takes the initial number of infected people in the guess instead of the fraction.</span>
+<span id="cb14-96"><a href="#cb14-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-99"><a href="#cb14-99" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb14-100"><a href="#cb14-100" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> least_squares</span>
+<span id="cb14-101"><a href="#cb14-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-102"><a href="#cb14-102" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> sir_incidence</span>
+<span id="cb14-103"><a href="#cb14-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-104"><a href="#cb14-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-105"><a href="#cb14-105" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> residuals(log_params):</span>
+<span id="cb14-106"><a href="#cb14-106" aria-hidden="true" tabindex="-1"></a>    beta, gamma, i0 <span class="op">=</span> np.exp(log_params)</span>
+<span id="cb14-107"><a href="#cb14-107" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> sir_incidence(days, beta, gamma, i0, <span class="fl">1e6</span>)</span>
+<span id="cb14-108"><a href="#cb14-108" aria-hidden="true" tabindex="-1"></a>    <span class="co"># clip tiny negative values produced by the ODE solver</span></span>
+<span id="cb14-109"><a href="#cb14-109" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.sqrt(np.clip(model, <span class="dv">0</span>, <span class="va">None</span>)) <span class="op">-</span> np.sqrt(cases)</span>
+<span id="cb14-110"><a href="#cb14-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-111"><a href="#cb14-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-112"><a href="#cb14-112" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> least_squares(residuals, np.log([<span class="fl">0.25</span>, <span class="fl">0.12</span>, <span class="fl">1e-5</span>]))</span>
+<span id="cb14-113"><a href="#cb14-113" aria-hidden="true" tabindex="-1"></a>beta_hat, gamma_hat, i0_hat <span class="op">=</span> np.exp(result.x)</span>
+<span id="cb14-114"><a href="#cb14-114" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"beta = </span><span class="sc">{</span>beta_hat<span class="sc">:.3f}</span><span class="ss">, gamma = </span><span class="sc">{</span>gamma_hat<span class="sc">:.3f}</span><span class="ss">, i0 = </span><span class="sc">{</span>i0_hat<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
+<span id="cb14-115"><a href="#cb14-115" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb14-116"><a href="#cb14-116" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-117"><a href="#cb14-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-120"><a href="#cb14-120" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb14-121"><a href="#cb14-121" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-fit</span></span>
+<span id="cb14-122"><a href="#cb14-122" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "SIR fit to the full incidence curve. Dots: data. Line: fitted model."</span></span>
+<span id="cb14-123"><a href="#cb14-123" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
+<span id="cb14-124"><a href="#cb14-124" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 3.5</span></span>
+<span id="cb14-125"><a href="#cb14-125" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb14-126"><a href="#cb14-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-127"><a href="#cb14-127" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> fit_sir_incidence, sir_incidence</span>
+<span id="cb14-128"><a href="#cb14-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-129"><a href="#cb14-129" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="fl">1e6</span></span>
+<span id="cb14-130"><a href="#cb14-130" aria-hidden="true" tabindex="-1"></a>fit <span class="op">=</span> fit_sir_incidence(days, cases, population<span class="op">=</span>N)</span>
+<span id="cb14-131"><a href="#cb14-131" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"beta = </span><span class="sc">{</span>fit[<span class="st">'beta'</span>]<span class="sc">:.3f}</span><span class="ss">, gamma = </span><span class="sc">{</span>fit[<span class="st">'gamma'</span>]<span class="sc">:.3f}</span><span class="ss">, R0 = </span><span class="sc">{</span>fit[<span class="st">'r0'</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb14-132"><a href="#cb14-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-133"><a href="#cb14-133" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.5</span>))</span>
+<span id="cb14-134"><a href="#cb14-134" aria-hidden="true" tabindex="-1"></a>ax.plot(days, cases, <span class="st">"."</span>, color<span class="op">=</span><span class="st">"gray"</span>, label<span class="op">=</span><span class="st">"data"</span>)</span>
+<span id="cb14-135"><a href="#cb14-135" aria-hidden="true" tabindex="-1"></a>ax.plot(days, sir_incidence(days, fit[<span class="st">"beta"</span>], fit[<span class="st">"gamma"</span>], fit[<span class="st">"i0"</span>], N), <span class="st">"tab:red"</span>, label<span class="op">=</span><span class="st">"SIR fit"</span>)</span>
+<span id="cb14-136"><a href="#cb14-136" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Day"</span>)</span>
+<span id="cb14-137"><a href="#cb14-137" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"New cases"</span>)</span>
+<span id="cb14-138"><a href="#cb14-138" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb14-139"><a href="#cb14-139" aria-hidden="true" tabindex="-1"></a>ax.grid(alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb14-140"><a href="#cb14-140" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb14-141"><a href="#cb14-141" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb14-142"><a href="#cb14-142" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb14-143"><a href="#cb14-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-144"><a href="#cb14-144" aria-hidden="true" tabindex="-1"></a><span class="fu">## Verification</span></span>
+<span id="cb14-145"><a href="#cb14-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-146"><a href="#cb14-146" aria-hidden="true" tabindex="-1"></a>With synthetic data, verification of the fitting code is possible because the truth is known. With the full curve and $N$ fixed, the fit should recover values close to $\beta = 0.3$, $\gamma = 0.1$. Check the residuals $\sqrt{\mu_d(\hat\theta)} - \sqrt{c_d}$: they should look like noise, with no systematic pattern before or after the peak. A run of positive residuals followed by a run of negative ones would mean that the model misses a feature of the data.</span>
+<span id="cb14-147"><a href="#cb14-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-148"><a href="#cb14-148" aria-hidden="true" tabindex="-1"></a><span class="fu">## Experiment: identifiability</span></span>
+<span id="cb14-149"><a href="#cb14-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-150"><a href="#cb14-150" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb14-151"><a href="#cb14-151" aria-hidden="true" tabindex="-1"></a><span class="fu">## Definition (identifiability)</span></span>
+<span id="cb14-152"><a href="#cb14-152" aria-hidden="true" tabindex="-1"></a>Let $y(t;\theta)$ be the noise-free model output for parameters $\theta$.</span>
+<span id="cb14-153"><a href="#cb14-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-154"><a href="#cb14-154" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\theta$ is **structurally identifiable** if $y(t;\theta) = y(t;\theta')$ for all $t$ implies $\theta = \theta'$ <span class="co">[</span><span class="ot">@bellman1970structural</span><span class="co">]</span>. It is a property of the model and the observation, before any data are collected.</span>
+<span id="cb14-155"><a href="#cb14-155" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>A parameter is **practically identifiable** from a given finite, noisy data set if its confidence interval is finite. A structurally identifiable parameter can be practically non-identifiable when the data contain little information about it <span class="co">[</span><span class="ot">@raue2009structural</span><span class="co">]</span>.</span>
+<span id="cb14-156"><a href="#cb14-156" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-157"><a href="#cb14-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-158"><a href="#cb14-158" aria-hidden="true" tabindex="-1"></a>The exponential phase of an epidemic is the standard example of practical non-identifiability.</span>
+<span id="cb14-159"><a href="#cb14-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-160"><a href="#cb14-160" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb14-161"><a href="#cb14-161" aria-hidden="true" tabindex="-1"></a><span class="fu">## Proposition (what the exponential phase determines)</span></span>
+<span id="cb14-162"><a href="#cb14-162" aria-hidden="true" tabindex="-1"></a>While $S \approx 1$, the incidence of the SIR model is</span>
+<span id="cb14-163"><a href="#cb14-163" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb14-164"><a href="#cb14-164" aria-hidden="true" tabindex="-1"></a>\mu_d \approx A\, e^{r d}, \qquad r = \beta - \gamma, \qquad A = \frac{\beta N i_0\,(1 - e^{-r})}{r}.</span>
+<span id="cb14-165"><a href="#cb14-165" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb14-166"><a href="#cb14-166" aria-hidden="true" tabindex="-1"></a>Any two parameter sets $(\beta, \gamma, i_0, N)$ with the same $r$ and the same $A$ produce the same early incidence.</span>
+<span id="cb14-167"><a href="#cb14-167" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-168"><a href="#cb14-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-169"><a href="#cb14-169" aria-hidden="true" tabindex="-1"></a>*Proof.* With $S \approx 1$, $\dot I = rI$, so $I(t) = i_0 e^{rt}$ and $-\dot S = \beta S I \approx \beta i_0 e^{rt}$. Integrating over day $d$, $\mu_d = N\int_{d-1}^{d} \beta i_0 e^{rt}\,dt = \frac{\beta N i_0}{r}\bigl(e^{rd} - e^{r(d-1)}\bigr) = A e^{rd}$. $\square$</span>
+<span id="cb14-170"><a href="#cb14-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-171"><a href="#cb14-171" aria-hidden="true" tabindex="-1"></a>Four unknowns, two numbers determined: the early data fix the growth rate and the size of the seed, and leave a two-dimensional family of parameter sets that fit equally well. In particular, they do not fix $R_0 = \beta/\gamma$. @fig-nonident shows three epidemics with the same $r$ and $A$ but $R_0 = 1.5$, 3 and 10, all with $N$ known.</span>
+<span id="cb14-172"><a href="#cb14-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-175"><a href="#cb14-175" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb14-176"><a href="#cb14-176" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-nonident</span></span>
+<span id="cb14-177"><a href="#cb14-177" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Three SIR epidemics with the same early growth rate (beta - gamma = 0.2 per day) and the same initial incidence, but R0 = 1.5, 3 and 10 (N = 10^6 in all three). Left: log scale; the curves coincide for about a month. Right: linear scale; peak time and height differ widely."</span></span>
+<span id="cb14-178"><a href="#cb14-178" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 8</span></span>
+<span id="cb14-179"><a href="#cb14-179" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 3.2</span></span>
+<span id="cb14-180"><a href="#cb14-180" aria-hidden="true" tabindex="-1"></a>dd <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">121</span>)</span>
+<span id="cb14-181"><a href="#cb14-181" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">3.2</span>))</span>
+<span id="cb14-182"><a href="#cb14-182" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r0, color <span class="kw">in</span> [(<span class="fl">1.5</span>, <span class="st">"tab:blue"</span>), (<span class="fl">3.0</span>, <span class="st">"tab:red"</span>), (<span class="fl">10.0</span>, <span class="st">"tab:green"</span>)]:</span>
+<span id="cb14-183"><a href="#cb14-183" aria-hidden="true" tabindex="-1"></a>    gam <span class="op">=</span> <span class="fl">0.2</span> <span class="op">/</span> (r0 <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb14-184"><a href="#cb14-184" aria-hidden="true" tabindex="-1"></a>    bet <span class="op">=</span> r0 <span class="op">*</span> gam</span>
+<span id="cb14-185"><a href="#cb14-185" aria-hidden="true" tabindex="-1"></a>    mu <span class="op">=</span> sir_incidence(dd, bet, gam, <span class="fl">0.3e-5</span> <span class="op">/</span> bet, N)   <span class="co"># same beta * i0</span></span>
+<span id="cb14-186"><a href="#cb14-186" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> ax <span class="kw">in</span> axs:</span>
+<span id="cb14-187"><a href="#cb14-187" aria-hidden="true" tabindex="-1"></a>        ax.plot(dd, mu, color<span class="op">=</span>color, label<span class="op">=</span><span class="ss">f"R0 = </span><span class="sc">{</span>r0<span class="sc">:g}</span><span class="ss">"</span>)</span>
+<span id="cb14-188"><a href="#cb14-188" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].set_yscale(<span class="st">"log"</span>)</span>
+<span id="cb14-189"><a href="#cb14-189" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].set_ylim(<span class="dv">1</span>, <span class="fl">2e5</span>)</span>
+<span id="cb14-190"><a href="#cb14-190" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axs:</span>
+<span id="cb14-191"><a href="#cb14-191" aria-hidden="true" tabindex="-1"></a>    ax.axvspan(<span class="dv">0</span>, <span class="dv">30</span>, color<span class="op">=</span><span class="st">"0.92"</span>, zorder<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb14-192"><a href="#cb14-192" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">"Day"</span>)</span>
+<span id="cb14-193"><a href="#cb14-193" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].set_ylabel(<span class="st">"New cases"</span>)</span>
+<span id="cb14-194"><a href="#cb14-194" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">1</span>].legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb14-195"><a href="#cb14-195" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb14-196"><a href="#cb14-196" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb14-197"><a href="#cb14-197" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb14-198"><a href="#cb14-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-199"><a href="#cb14-199" aria-hidden="true" tabindex="-1"></a>In practice $N$ is not known either; the number of people the epidemic can actually reach, and the fraction of them that is reported, are uncertain. Now treat the population size $N$ as unknown too (<span class="in">`fit_population=True`</span>) and fit only the first $T$ days for several values of $T$.</span>
+<span id="cb14-200"><a href="#cb14-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-203"><a href="#cb14-203" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb14-204"><a href="#cb14-204" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">" T   beta-gamma    R0          N"</span>)</span>
+<span id="cb14-205"><a href="#cb14-205" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> T <span class="kw">in</span> [<span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">90</span>, <span class="dv">120</span>]:</span>
+<span id="cb14-206"><a href="#cb14-206" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> fit_sir_incidence(days[:T], cases[:T], population<span class="op">=</span>N, fit_population<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb14-207"><a href="#cb14-207" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>T<span class="sc">:3d}</span><span class="ss">   </span><span class="sc">{</span>f[<span class="st">'beta'</span>] <span class="op">-</span> f[<span class="st">'gamma'</span>]<span class="sc">:.3f}</span><span class="ss">      </span><span class="sc">{</span>f[<span class="st">'r0'</span>]<span class="sc">:8.2f}</span><span class="ss">   </span><span class="sc">{</span>f[<span class="st">'population'</span>]<span class="sc">:.3g}</span><span class="ss">"</span>)</span>
+<span id="cb14-208"><a href="#cb14-208" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb14-209"><a href="#cb14-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-210"><a href="#cb14-210" aria-hidden="true" tabindex="-1"></a>The growth rate $\beta - \gamma$ is close to the true 0.2 for every $T$. $R_0$ and $N$ are not: before and around the peak (near day 55), the fit can return values far from the truth, including very large values of $R_0$, and these fits have a lower cost than the true parameters. This is the proposition at work. Only the bending of the curve, when the depletion of susceptibles starts to matter, carries information about $R_0$ and $N$ separately, and that information arrives near the peak. The SIR model with incidence data is structurally identifiable; on early data it is practically non-identifiable. @castro2020turning make the same point about SIR-like models fitted to COVID-19 data: many parameter sets, often a continuum, fit the data (p. 26194).</span>
+<span id="cb14-211"><a href="#cb14-211" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-212"><a href="#cb14-212" aria-hidden="true" tabindex="-1"></a><span class="fu">## The time-varying reproduction number</span></span>
+<span id="cb14-213"><a href="#cb14-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-214"><a href="#cb14-214" aria-hidden="true" tabindex="-1"></a>$R_0$ describes a fully susceptible population at the start. During an epidemic the relevant quantity changes in time.</span>
+<span id="cb14-215"><a href="#cb14-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-216"><a href="#cb14-216" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb14-217"><a href="#cb14-217" aria-hidden="true" tabindex="-1"></a><span class="fu">## Definition (time-varying reproduction number)</span></span>
+<span id="cb14-218"><a href="#cb14-218" aria-hidden="true" tabindex="-1"></a>The (instantaneous) reproduction number $R_t$ is the average number of secondary infections that an individual infectious at time $t$ would cause if conditions remained as they are at time $t$ <span class="co">[</span><span class="ot">@cori2013new; @gostic2020practical</span><span class="co">]</span>. In the SIR model, $R_t = R_0 S(t)$.</span>
+<span id="cb14-219"><a href="#cb14-219" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-220"><a href="#cb14-220" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-221"><a href="#cb14-221" aria-hidden="true" tabindex="-1"></a>$R_t$ is linked to the observable growth rate through the generation interval, the time between the infection of a case and the infection of the person it infects.</span>
+<span id="cb14-222"><a href="#cb14-222" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-223"><a href="#cb14-223" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb14-224"><a href="#cb14-224" aria-hidden="true" tabindex="-1"></a><span class="fu">## Proposition (growth rate and reproduction number)</span></span>
+<span id="cb14-225"><a href="#cb14-225" aria-hidden="true" tabindex="-1"></a>Let $j(t)$ be the incidence of new infections and $w(\tau)$ the density of the generation interval. If $j(t) = R \int_0^\infty j(t - \tau) w(\tau)\,d\tau$ (the renewal equation) and $j$ grows like $e^{rt}$, then</span>
+<span id="cb14-226"><a href="#cb14-226" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb14-227"><a href="#cb14-227" aria-hidden="true" tabindex="-1"></a>\frac{1}{R} = \int_0^\infty e^{-r\tau} w(\tau)\,d\tau .</span>
+<span id="cb14-228"><a href="#cb14-228" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb14-229"><a href="#cb14-229" aria-hidden="true" tabindex="-1"></a>For the SIR model, $w(\tau) = \gamma e^{-\gamma\tau}$, and $R = 1 + r/\gamma$ <span class="co">[</span><span class="ot">@wallinga2007generation</span><span class="co">]</span>.</span>
+<span id="cb14-230"><a href="#cb14-230" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-231"><a href="#cb14-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-232"><a href="#cb14-232" aria-hidden="true" tabindex="-1"></a>*Proof.* Substitute $j(t) = j_0 e^{rt}$ in the renewal equation and divide by $j_0 e^{rt}$. For the SIR model, an individual infected at time $0$ is still infectious at time $\tau$ with probability $e^{-\gamma\tau}$ and infects at rate $\beta S$, so its infections occur at times with density proportional to $e^{-\gamma\tau}$, which normalized is $\gamma e^{-\gamma\tau}$; then $j(t) = \beta S(t) \int_0^\infty j(t-\tau) e^{-\gamma\tau}\,d\tau = R_0 S(t) \int_0^\infty j(t-\tau)\,\gamma e^{-\gamma\tau}\,d\tau$, which also shows $R_t = R_0 S(t)$. Finally $\int_0^\infty e^{-r\tau}\gamma e^{-\gamma\tau}\,d\tau = \gamma/(\gamma + r)$. $\square$</span>
+<span id="cb14-233"><a href="#cb14-233" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-234"><a href="#cb14-234" aria-hidden="true" tabindex="-1"></a>The proposition restates the identifiability problem: the data give $r$, but turning $r$ into $R$ needs the generation interval, here $1/\gamma$, which the early incidence does not determine. Epidemiologists therefore estimate the generation interval from contact-tracing data and treat it as known. With $w$ known, @cori2013new estimate $R_t$ from the discrete renewal equation $c_t \sim \operatorname{Poisson}\bigl(R_t \Lambda_t\bigr)$, $\Lambda_t = \sum_{s \ge 1} w_s c_{t-s}$, assuming $R_t$ constant over a window of $\tau$ days. A gamma prior with shape $a$ and scale $b$ gives a gamma posterior with mean</span>
+<span id="cb14-235"><a href="#cb14-235" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb14-236"><a href="#cb14-236" aria-hidden="true" tabindex="-1"></a>\mathbb E<span class="co">[</span><span class="ot">R_t \mid \text{data}</span><span class="co">]</span> = \frac{a + \sum_{k=t-\tau+1}^{t} c_k}{1/b + \sum_{k=t-\tau+1}^{t} \Lambda_k}.</span>
+<span id="cb14-237"><a href="#cb14-237" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb14-238"><a href="#cb14-238" aria-hidden="true" tabindex="-1"></a>@fig-rt applies this estimator to the synthetic data with the true generation interval.</span>
+<span id="cb14-239"><a href="#cb14-239" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-242"><a href="#cb14-242" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb14-243"><a href="#cb14-243" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-rt</span></span>
+<span id="cb14-244"><a href="#cb14-244" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Estimate of R_t from the synthetic incidence (Cori et al. method, 7-day window, gamma prior with shape 1 and scale 5, generation interval geometric on whole days with mean 10 days). Each estimate is plotted at the centre of its window. Shaded: 95% credible interval. Dashed: true R_t = R0 S(t)."</span></span>
+<span id="cb14-245"><a href="#cb14-245" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
+<span id="cb14-246"><a href="#cb14-246" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 3.3</span></span>
+<span id="cb14-247"><a href="#cb14-247" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
+<span id="cb14-248"><a href="#cb14-248" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> gamma <span class="im">as</span> gamma_dist</span>
+<span id="cb14-249"><a href="#cb14-249" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-250"><a href="#cb14-250" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> sir_rhs</span>
+<span id="cb14-251"><a href="#cb14-251" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-252"><a href="#cb14-252" aria-hidden="true" tabindex="-1"></a>g_rate, window, a_prior, b_prior <span class="op">=</span> <span class="fl">0.1</span>, <span class="dv">7</span>, <span class="fl">1.0</span>, <span class="fl">5.0</span></span>
+<span id="cb14-253"><a href="#cb14-253" aria-hidden="true" tabindex="-1"></a>s_ <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">81</span>)</span>
+<span id="cb14-254"><a href="#cb14-254" aria-hidden="true" tabindex="-1"></a>w <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> g_rate) <span class="op">**</span> (s_ <span class="op">-</span> <span class="dv">1</span>)   <span class="co"># geometric distribution on 1, 2, ... days, mean 1/g_rate</span></span>
+<span id="cb14-255"><a href="#cb14-255" aria-hidden="true" tabindex="-1"></a>w <span class="op">/=</span> w.<span class="bu">sum</span>()</span>
+<span id="cb14-256"><a href="#cb14-256" aria-hidden="true" tabindex="-1"></a>lam <span class="op">=</span> np.zeros(<span class="bu">len</span>(cases))</span>
+<span id="cb14-257"><a href="#cb14-257" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(cases)):</span>
+<span id="cb14-258"><a href="#cb14-258" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> <span class="bu">min</span>(k, <span class="bu">len</span>(w))</span>
+<span id="cb14-259"><a href="#cb14-259" aria-hidden="true" tabindex="-1"></a>    lam[k] <span class="op">=</span> np.dot(w[:m], cases[k <span class="op">-</span> <span class="dv">1</span>::<span class="op">-</span><span class="dv">1</span>][:m])</span>
+<span id="cb14-260"><a href="#cb14-260" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-261"><a href="#cb14-261" aria-hidden="true" tabindex="-1"></a>t_rt, mean, lo, hi <span class="op">=</span> [], [], [], []</span>
+<span id="cb14-262"><a href="#cb14-262" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(window <span class="op">+</span> <span class="dv">10</span>, <span class="bu">len</span>(cases)):</span>
+<span id="cb14-263"><a href="#cb14-263" aria-hidden="true" tabindex="-1"></a>    shape <span class="op">=</span> a_prior <span class="op">+</span> cases[k <span class="op">-</span> window <span class="op">+</span> <span class="dv">1</span>:k <span class="op">+</span> <span class="dv">1</span>].<span class="bu">sum</span>()</span>
+<span id="cb14-264"><a href="#cb14-264" aria-hidden="true" tabindex="-1"></a>    scale <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">/</span> b_prior <span class="op">+</span> lam[k <span class="op">-</span> window <span class="op">+</span> <span class="dv">1</span>:k <span class="op">+</span> <span class="dv">1</span>].<span class="bu">sum</span>())</span>
+<span id="cb14-265"><a href="#cb14-265" aria-hidden="true" tabindex="-1"></a>    t_rt.append(days[k] <span class="op">-</span> (window <span class="op">-</span> <span class="dv">1</span>) <span class="op">/</span> <span class="dv">2</span>)   <span class="co"># centre of the window</span></span>
+<span id="cb14-266"><a href="#cb14-266" aria-hidden="true" tabindex="-1"></a>    mean.append(shape <span class="op">*</span> scale)</span>
+<span id="cb14-267"><a href="#cb14-267" aria-hidden="true" tabindex="-1"></a>    lo.append(gamma_dist.ppf(<span class="fl">0.025</span>, shape, scale<span class="op">=</span>scale))</span>
+<span id="cb14-268"><a href="#cb14-268" aria-hidden="true" tabindex="-1"></a>    hi.append(gamma_dist.ppf(<span class="fl">0.975</span>, shape, scale<span class="op">=</span>scale))</span>
+<span id="cb14-269"><a href="#cb14-269" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-270"><a href="#cb14-270" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.3</span>))</span>
+<span id="cb14-271"><a href="#cb14-271" aria-hidden="true" tabindex="-1"></a>ax.fill_between(t_rt, lo, hi, color<span class="op">=</span><span class="st">"tab:blue"</span>, alpha<span class="op">=</span><span class="fl">0.25</span>, lw<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb14-272"><a href="#cb14-272" aria-hidden="true" tabindex="-1"></a>ax.plot(t_rt, mean, <span class="st">"tab:blue"</span>, label<span class="op">=</span><span class="st">"estimate"</span>)</span>
+<span id="cb14-273"><a href="#cb14-273" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> synthetic:</span>
+<span id="cb14-274"><a href="#cb14-274" aria-hidden="true" tabindex="-1"></a>    true <span class="op">=</span> solve_ivp(sir_rhs, (<span class="dv">0</span>, days[<span class="op">-</span><span class="dv">1</span>]), [<span class="dv">1</span> <span class="op">-</span> <span class="fl">1e-5</span>, <span class="fl">1e-5</span>, <span class="dv">0</span>], args<span class="op">=</span>(<span class="fl">0.3</span>, <span class="fl">0.1</span>),</span>
+<span id="cb14-275"><a href="#cb14-275" aria-hidden="true" tabindex="-1"></a>                     t_eval<span class="op">=</span>days, rtol<span class="op">=</span><span class="fl">1e-8</span>)</span>
+<span id="cb14-276"><a href="#cb14-276" aria-hidden="true" tabindex="-1"></a>    ax.plot(days, <span class="dv">3</span> <span class="op">*</span> true.y[<span class="dv">0</span>], <span class="st">"k--"</span>, label<span class="op">=</span><span class="st">"true R0 S(t)"</span>)</span>
+<span id="cb14-277"><a href="#cb14-277" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">1</span>, color<span class="op">=</span><span class="st">"gray"</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb14-278"><a href="#cb14-278" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Day"</span>)</span>
+<span id="cb14-279"><a href="#cb14-279" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"R_t"</span>)</span>
+<span id="cb14-280"><a href="#cb14-280" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb14-281"><a href="#cb14-281" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb14-282"><a href="#cb14-282" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb14-283"><a href="#cb14-283" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb14-284"><a href="#cb14-284" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-285"><a href="#cb14-285" aria-hidden="true" tabindex="-1"></a>The estimate tracks the truth. It crosses 1 when $S = 1/R_0$, which is when the prevalence $I$ peaks, a few days after the peak of the incidence. It is not exact: the window averages $R_t$ over a week, and daily data force a discrete approximation of the generation interval; both introduce small biases <span class="co">[</span><span class="ot">@gostic2020practical</span><span class="co">]</span>. Above all, $R_t$ is a statement about the *present*, not a forecast: it says whether the epidemic is growing now, not when it will stop.</span>
+<span id="cb14-286"><a href="#cb14-286" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-287"><a href="#cb14-287" aria-hidden="true" tabindex="-1"></a><span class="fu">## Interpretation</span></span>
+<span id="cb14-288"><a href="#cb14-288" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-289"><a href="#cb14-289" aria-hidden="true" tabindex="-1"></a>The full curve determines the parameters; the early curve determines only the growth rate. This is not a defect of the fitting algorithm. Every method, Bayesian or frequentist, faces the same flat directions in parameter space, because they are a property of the model and the information in the data. A good fit to early data is therefore weak evidence about the future, which is the lesson of session 1 in a new form.</span>
+<span id="cb14-290"><a href="#cb14-290" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-291"><a href="#cb14-291" aria-hidden="true" tabindex="-1"></a><span class="fu">## Limitations</span></span>
+<span id="cb14-292"><a href="#cb14-292" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-293"><a href="#cb14-293" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The fit assumes the SIR model is correct. Real outbreaks involve interventions that change $\beta$ in time.</span>
+<span id="cb14-294"><a href="#cb14-294" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Reported cases are a variable, unknown fraction of true infections, with delays between infection and report.</span>
+<span id="cb14-295"><a href="#cb14-295" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Least squares gives a point estimate. Quantifying uncertainty needs a bootstrap <span class="co">[</span><span class="ot">@efron1979bootstrap</span><span class="co">]</span> or a Bayesian fit, as in @castro2020turning; @chowell2017fitting gives a practical introduction to both for epidemic models.</span>
+<span id="cb14-296"><a href="#cb14-296" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-297"><a href="#cb14-297" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercises</span></span>
+<span id="cb14-298"><a href="#cb14-298" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-299"><a href="#cb14-299" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb14-300"><a href="#cb14-300" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 1</span></span>
+<span id="cb14-301"><a href="#cb14-301" aria-hidden="true" tabindex="-1"></a>Let $c_d \sim \operatorname{Poisson}(\mu_d)$. Write the log-likelihood $\ell(\theta)$ of the data and show that maximizing it is not equivalent to least squares on the raw counts. Which observations does the least squares fit on raw counts overweight?</span>
+<span id="cb14-302"><a href="#cb14-302" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-303"><a href="#cb14-303" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-304"><a href="#cb14-304" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb14-305"><a href="#cb14-305" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb14-306"><a href="#cb14-306" aria-hidden="true" tabindex="-1"></a>$\ell(\theta) = \sum_d \bigl(c_d \ln \mu_d(\theta) - \mu_d(\theta) - \ln c_d!\bigr)$. Its gradient is $\sum_d (c_d - \mu_d)\,\nabla\mu_d / \mu_d$: each residual is divided by $\mu_d$, the variance of $c_d$. Least squares on raw counts has gradient proportional to $\sum_d (c_d - \mu_d)\,\nabla\mu_d$, without the division, so it overweights the days with large counts, near the peak. The square-root transformation approximately restores the weighting of the likelihood.</span>
+<span id="cb14-307"><a href="#cb14-307" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-308"><a href="#cb14-308" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-309"><a href="#cb14-309" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb14-310"><a href="#cb14-310" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 2</span></span>
+<span id="cb14-311"><a href="#cb14-311" aria-hidden="true" tabindex="-1"></a>Using the proposition on the exponential phase, show that early data determine the *number* of initially infected people $N i_0$ only in combination with $\beta$. If the reporting fraction $\rho$ is unknown, which combination is determined?</span>
+<span id="cb14-312"><a href="#cb14-312" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-313"><a href="#cb14-313" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-314"><a href="#cb14-314" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb14-315"><a href="#cb14-315" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb14-316"><a href="#cb14-316" aria-hidden="true" tabindex="-1"></a>The early incidence depends on $r$ and $A = \beta N i_0 (1 - e^{-r})/r$. With $r$ known, the data fix $\beta N i_0$, not $N i_0$. With reported cases $\rho\mu_d$, the data fix $\rho \beta N i_0$. Neither $\rho$ nor $N$ nor $\beta$ can be separated from the others using the exponential phase alone.</span>
+<span id="cb14-317"><a href="#cb14-317" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-318"><a href="#cb14-318" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-319"><a href="#cb14-319" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb14-320"><a href="#cb14-320" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 3</span></span>
+<span id="cb14-321"><a href="#cb14-321" aria-hidden="true" tabindex="-1"></a>Early in an outbreak cases double every 4 days. Estimate $R_0$ if the mean infectious period is 5 days, and again if it is 10 days. What does the comparison say about reporting $R_0$ from growth data alone?</span>
+<span id="cb14-322"><a href="#cb14-322" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-323"><a href="#cb14-323" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-324"><a href="#cb14-324" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb14-325"><a href="#cb14-325" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb14-326"><a href="#cb14-326" aria-hidden="true" tabindex="-1"></a>$r = \ln 2/4 \approx 0.173$ per day. With $1/\gamma = 5$ days, $R_0 = 1 + r/\gamma \approx 1.87$; with $1/\gamma = 10$ days, $R_0 \approx 2.73$. The same growth curve is compatible with very different $R_0$, and hence very different final sizes and herd immunity thresholds. An estimate of $R_0$ from growth data is only as good as the independent estimate of the generation interval behind it <span class="co">[</span><span class="ot">@wallinga2007generation</span><span class="co">]</span>.</span>
+<span id="cb14-327"><a href="#cb14-327" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb14-328"><a href="#cb14-328" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-329"><a href="#cb14-329" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb14-330"><a href="#cb14-330" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-331"><a href="#cb14-331" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">Predicting the Peak</span><span class="co">](peak-prediction.qmd)</span>{.btn .btn-primary}</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

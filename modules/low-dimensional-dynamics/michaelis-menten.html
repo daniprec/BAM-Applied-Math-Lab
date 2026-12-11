@@ -855,13 +855,23 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#small-and-large-concentration-regimes" id="toc-small-and-large-concentration-regimes" class="nav-link active" data-scroll-target="#small-and-large-concentration-regimes">Small and Large Concentration Regimes</a></li>
-  <li><a href="#implement-the-saturating-rate-law" id="toc-implement-the-saturating-rate-law" class="nav-link" data-scroll-target="#implement-the-saturating-rate-law">Implement the Saturating Rate Law</a></li>
-  <li><a href="#sec-reference" id="toc-sec-reference" class="nav-link" data-scroll-target="#sec-reference">Reference Implementation</a></li>
-  <li><a href="#sec-render-figure" id="toc-sec-render-figure" class="nav-link" data-scroll-target="#sec-render-figure">Render-time Figure</a></li>
-  <li><a href="#interpret-the-parameters" id="toc-interpret-the-parameters" class="nav-link" data-scroll-target="#interpret-the-parameters">Interpret the Parameters</a></li>
-  <li><a href="#sec-exploration" id="toc-sec-exploration" class="nav-link" data-scroll-target="#sec-exploration">Exploration</a></li>
-  <li><a href="#sec-run-locally" id="toc-sec-run-locally" class="nav-link" data-scroll-target="#sec-run-locally">Run Locally</a></li>
+  <li><a href="#two-models-with-the-same-rate-law" id="toc-two-models-with-the-same-rate-law" class="nav-link active" data-scroll-target="#two-models-with-the-same-rate-law">Two models with the same rate law</a>
+  <ul>
+  <li><a href="#small-and-large-concentration-regimes" id="toc-small-and-large-concentration-regimes" class="nav-link" data-scroll-target="#small-and-large-concentration-regimes">Small and large concentration regimes</a></li>
+  <li><a href="#an-exact-implicit-solution" id="toc-an-exact-implicit-solution" class="nav-link" data-scroll-target="#an-exact-implicit-solution">An exact (implicit) solution</a></li>
+  </ul></li>
+  <li><a href="#prediction" id="toc-prediction" class="nav-link" data-scroll-target="#prediction">Prediction</a></li>
+  <li><a href="#implementation" id="toc-implementation" class="nav-link" data-scroll-target="#implementation">Implementation</a>
+  <ul>
+  <li><a href="#sec-reference" id="toc-sec-reference" class="nav-link" data-scroll-target="#sec-reference">Reference implementation</a></li>
+  <li><a href="#sec-render-figure" id="toc-sec-render-figure" class="nav-link" data-scroll-target="#sec-render-figure">Render-time figure</a></li>
+  </ul></li>
+  <li><a href="#verification" id="toc-verification" class="nav-link" data-scroll-target="#verification">Verification</a></li>
+  <li><a href="#sec-exploration" id="toc-sec-exploration" class="nav-link" data-scroll-target="#sec-exploration">Experiment</a></li>
+  <li><a href="#interpretation" id="toc-interpretation" class="nav-link" data-scroll-target="#interpretation">Interpretation</a>
+  <ul>
+  <li><a href="#sec-run-locally" id="toc-sec-run-locally" class="nav-link" data-scroll-target="#sec-run-locally">Run locally</a></li>
+  </ul></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/daniprec/BAM-Applied-Math-Lab/edit/main/modules/low-dimensional-dynamics/michaelis-menten.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/daniprec/BAM-Applied-Math-Lab/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -873,7 +883,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../modules/low-dimensional-dynamics/index.html">Module 1: Low-Dimensional Dynamics</a></li><li class="breadcrumb-item"><a href="../../modules/low-dimensional-dynamics/michaelis-menten.html">Michaelis-Menten Kinetics</a></li></ol></nav>
 <div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title">Michaelis-Menten Kinetics</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
-<p class="subtitle lead">Module 1: Low-Dimensional Dynamics</p>
+<p class="subtitle lead">Module 1: Low-Dimensional Dynamics · Session 3 (laboratory, optional)</p>
 </div>
 
 
@@ -900,31 +910,62 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This page is optional. It applies the <a href="../../modules/low-dimensional-dynamics/budworm-implementation.html">budworm workflow</a> to a second rate law, with saturation instead of bistability.</p>
+<p>This page is optional. It applies the <a href="../../modules/low-dimensional-dynamics/budworm-implementation.html">budworm workflow</a> to a second rate law, with saturation instead of bistability, and it gives you a second problem with a known answer to verify your solver on.</p>
 </div>
 </div>
-<p>Michaelis-Menten kinetics is one of the standard examples of a saturating nonlinear rate law <span class="citation" data-cites="michaelis1913kinetik">(<a href="#ref-michaelis1913kinetik" role="doc-biblioref">Michaelis and Menten 1913</a>)</span>. The classical instantaneous rate is</p>
-<p><span class="math display">\[
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reading
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Recommended:</strong> <span class="citation" data-cites="murray2002mathematical">Murray (<a href="#ref-murray2002mathematical" role="doc-biblioref">2002</a>)</span>, Section 6.1, for the enzyme reaction behind the rate law and its quasi-steady-state derivation.</li>
+<li><strong>Further reading:</strong> <span class="citation" data-cites="michaelis1913kinetik">Michaelis and Menten (<a href="#ref-michaelis1913kinetik" role="doc-biblioref">1913</a>)</span>, the original paper.</li>
+</ul>
+</div>
+</div>
+<p>Michaelis-Menten kinetics is one of the standard examples of a saturating nonlinear rate law <span class="citation" data-cites="michaelis1913kinetik">(<a href="#ref-michaelis1913kinetik" role="doc-biblioref">Michaelis and Menten 1913</a>)</span>. An enzyme converts a substrate into a product. When the enzyme is scarce compared with the substrate, the rate at which substrate is consumed depends on its concentration <span class="math inline">\(s\)</span> as</p>
+<p><span id="eq-mm-rate"><span class="math display">\[
 v(s) = \frac{V_{\max} s}{K_m + s},
-\]</span></p>
-<p>where <span class="math inline">\(V_{\max}\)</span> is the maximum rate and <span class="math inline">\(K_m\)</span> is the Michaelis constant.</p>
-<p>In the reference script used in this course, the same saturating expression is reused as a simple teaching ODE,</p>
-<p><span id="eq-ode-1d-michaelis-menten-1"><span class="math display">\[
-\dot s = \frac{V_{\max}s}{K_m + s}
 \tag{1}\]</span></span></p>
-<p>This is not a full enzyme-substrate mass-action model. It is a compact one-dimensional example that lets you study how saturation changes both the rate curve and the time evolution of the state variable.</p>
-<section id="small-and-large-concentration-regimes" class="level2">
-<h2 class="anchored" data-anchor-id="small-and-large-concentration-regimes">Small and Large Concentration Regimes</h2>
-<p>The rate law has two useful asymptotic regimes:</p>
+<p>where <span class="math inline">\(V_{\max}\)</span> is the maximum rate and <span class="math inline">\(K_m\)</span> is the Michaelis constant, the concentration at which the rate is half its maximum <span class="citation" data-cites="murray2002mathematical">(<a href="#ref-murray2002mathematical" role="doc-biblioref">Murray 2002, sec. 6.1</a>)</span>. The shape is the same as the Holling type II functional response of <a href="../../modules/low-dimensional-dynamics/budworm-model.html">The Spruce Budworm Model</a>: an enzyme, like a predator, is limited by the time it needs to handle each item.</p>
+<section id="two-models-with-the-same-rate-law" class="level2">
+<h2 class="anchored" data-anchor-id="two-models-with-the-same-rate-law">Two models with the same rate law</h2>
+<p>The physically meaningful model is the <strong>depletion</strong> of the substrate:</p>
+<p><span id="eq-mm-depletion"><span class="math display">\[
+\dot s = -\frac{V_{\max}s}{K_m + s}, \qquad s(0) = s_0 &gt; 0 .
+\tag{2}\]</span></span></p>
+<p>The reference script in <code>amlab/odes_1d/michaelis_menten.py</code> instead uses the same expression with a positive sign,</p>
+<p><span id="eq-ode-1d-michaelis-menten-1"><span class="math display">\[
+\dot s = \frac{V_{\max}s}{K_m + s},
+\tag{3}\]</span></span></p>
+<p>as a compact teaching example of how saturation shapes both the rate curve and the time evolution. It is not a model of an enzyme reaction: its <span class="math inline">\(s\)</span> grows without bound. We use both below, and you should always know which one you are solving.</p>
+<section id="small-and-large-concentration-regimes" class="level3">
+<h3 class="anchored" data-anchor-id="small-and-large-concentration-regimes">Small and large concentration regimes</h3>
+<p>The rate law has two asymptotic regimes:</p>
 <p><span class="math display">\[
 v(s) \approx \frac{V_{\max}}{K_m} s \quad \text{for } s \ll K_m,
 \qquad
 v(s) \approx V_{\max} \quad \text{for } s \gg K_m.
 \]</span></p>
-<p>So the system is approximately linear at small <span class="math inline">\(s\)</span> and nearly constant-rate at large <span class="math inline">\(s\)</span>.</p>
+<p>So <a href="#eq-mm-depletion" class="quarto-xref">Equation&nbsp;2</a> behaves like exponential decay at rate <span class="math inline">\(V_{\max}/K_m\)</span> when the substrate is scarce, and like a linear decrease at the constant rate <span class="math inline">\(V_{\max}\)</span> when it is abundant.</p>
 </section>
-<section id="implement-the-saturating-rate-law" class="level2">
-<h2 class="anchored" data-anchor-id="implement-the-saturating-rate-law">Implement the Saturating Rate Law</h2>
+<section id="an-exact-implicit-solution" class="level3">
+<h3 class="anchored" data-anchor-id="an-exact-implicit-solution">An exact (implicit) solution</h3>
+<p><a href="#eq-mm-depletion" class="quarto-xref">Equation&nbsp;2</a> is separable. Writing <span class="math inline">\(\frac{K_m + s}{s}\,ds = -V_{\max}\,dt\)</span> and integrating from <span class="math inline">\(0\)</span> to <span class="math inline">\(t\)</span>,</p>
+<p><span id="eq-mm-implicit"><span class="math display">\[
+K_m \ln\frac{s(t)}{s_0} + s(t) - s_0 = -V_{\max}\,t .
+\tag{4}\]</span></span></p>
+<p>This does not give <span class="math inline">\(s(t)\)</span> in elementary functions, but it gives a conserved quantity: along the exact solution, <span class="math inline">\(Q(t) = K_m\ln(s/s_0) + s - s_0 + V_{\max}t\)</span> is identically zero. That makes <a href="#eq-mm-implicit" class="quarto-xref">Equation&nbsp;4</a> an excellent test for a numerical solver.</p>
+</section>
+</section>
+<section id="prediction" class="level2">
+<h2 class="anchored" data-anchor-id="prediction">Prediction</h2>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -935,14 +976,11 @@ v(s) \approx V_{\max} \quad \text{for } s \gg K_m.
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Complete the right-hand side of the teaching ODE <a href="#eq-ode-1d-michaelis-menten-1" class="quarto-xref">Equation&nbsp;1</a>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> michaelis_menten(t, s, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>):</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    dsdt <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span><span class="co">: saturating rate law</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dsdt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For <a href="#eq-mm-depletion" class="quarto-xref">Equation&nbsp;2</a> with <span class="math inline">\(V_{\max} = 1\)</span>, <span class="math inline">\(K_m = 0.5\)</span> and <span class="math inline">\(s_0 = 5\)</span>, sketch <span class="math inline">\(s(t)\)</span>. Roughly when does the decrease stop being linear? Does <span class="math inline">\(s\)</span> ever reach zero?</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -951,29 +989,69 @@ v(s) \approx V_{\max} \quad \text{for } s \gg K_m.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>At first <span class="math inline">\(s \gg K_m\)</span>, so <span class="math inline">\(s\)</span> decreases almost linearly at rate <span class="math inline">\(V_{\max} = 1\)</span>. When <span class="math inline">\(s\)</span> becomes comparable with <span class="math inline">\(K_m\)</span>, around <span class="math inline">\(t \approx 4\)</span>, the decrease slows down and becomes exponential with rate <span class="math inline">\(V_{\max}/K_m = 2\)</span>. Since <span class="math inline">\(s = 0\)</span> is an equilibrium, the solution never reaches it in finite time, by uniqueness.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="implementation" class="level2">
+<h2 class="anchored" data-anchor-id="implementation">Implementation</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Complete the right-hand sides of both models.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> michaelis_menten(t, s, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    dsdt <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span><span class="co">: saturating rate law, teaching version (positive sign)</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dsdt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> substrate_depletion(t, s, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    dsdt <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span><span class="co">: substrate consumed by the enzyme</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dsdt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> michaelis_menten(t, s, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>):</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Saturating teaching ODE ds/dt = vmax * s / (km + s)."""</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (vmax <span class="op">*</span> s) <span class="op">/</span> (km <span class="op">+</span> s)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (vmax <span class="op">*</span> s) <span class="op">/</span> (km <span class="op">+</span> s)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> substrate_depletion(t, s, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>):</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Substrate depletion ds/dt = -vmax * s / (km + s)."""</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>(vmax <span class="op">*</span> s) <span class="op">/</span> (km <span class="op">+</span> s)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
-</section>
-<section id="sec-reference" class="level2">
-<h2 class="anchored" data-anchor-id="sec-reference">Reference Implementation</h2>
-<p>See:</p>
+<section id="sec-reference" class="level3">
+<h3 class="anchored" data-anchor-id="sec-reference">Reference implementation</h3>
+<p>See <code>amlab/odes_1d/michaelis_menten.py</code>. The helper <code>plot_michaelis_menten(...)</code> integrates the teaching ODE <a href="#eq-ode-1d-michaelis-menten-1" class="quarto-xref">Equation&nbsp;3</a> and produces</p>
 <ul>
-<li><code>amlab/odes_1d/michaelis_menten.py</code></li>
-</ul>
-<p>The helper <code>plot_michaelis_menten(...)</code> produces:</p>
-<ul>
-<li><span class="math inline">\(s(t)\)</span> over time</li>
-<li><span class="math inline">\(v(s)\)</span> with guides at <span class="math inline">\(s=K_m\)</span> and <span class="math inline">\(v=V_{\max}/2\)</span></li>
+<li><span class="math inline">\(s(t)\)</span> over time;</li>
+<li><span class="math inline">\(v(s)\)</span> with guides at <span class="math inline">\(s=K_m\)</span> and <span class="math inline">\(v=V_{\max}/2\)</span>.</li>
 </ul>
 </section>
-<section id="sec-render-figure" class="level2">
-<h2 class="anchored" data-anchor-id="sec-render-figure">Render-time Figure</h2>
+<section id="sec-render-figure" class="level3">
+<h3 class="anchored" data-anchor-id="sec-render-figure">Render-time figure</h3>
 <div id="cell-fig-mm" class="cell" data-fig-height="6" data-fig-width="8" data-execution_count="1">
 <div class="cell-output cell-output-display">
 <div id="fig-mm" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -982,23 +1060,44 @@ v(s) \approx V_{\max} \quad \text{for } s \gg K_m.
 <img src="michaelis-menten_files/figure-html/fig-mm-output-1.png" width="645" height="459" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Michaelis-Menten: time series <span class="math inline">\(s(t)\)</span> and rate curve <span class="math inline">\(v(s)\)</span>.
+Figure&nbsp;1: Michaelis-Menten teaching ODE: time series <span class="math inline">\(s(t)\)</span> and rate curve <span class="math inline">\(v(s)\)</span>, with the half-saturation point marked.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
 </section>
-<section id="interpret-the-parameters" class="level2">
-<h2 class="anchored" data-anchor-id="interpret-the-parameters">Interpret the Parameters</h2>
-<ul>
-<li>Increasing <span class="math inline">\(V_{\max}\)</span> raises the saturation plateau.</li>
-<li>Increasing <span class="math inline">\(K_m\)</span> shifts the curve so larger values of <span class="math inline">\(s\)</span> are needed before the rate is close to saturation.</li>
-<li>In the teaching ODE used here, larger <span class="math inline">\(V_{\max}\)</span> also makes the state variable evolve faster in time.</li>
-</ul>
+</section>
+<section id="verification" class="level2">
+<h2 class="anchored" data-anchor-id="verification">Verification</h2>
+<p>Integrate the depletion model and evaluate the conserved quantity <span class="math inline">\(Q(t)\)</span> of <a href="#eq-mm-implicit" class="quarto-xref">Equation&nbsp;4</a> along the numerical solution. It should be zero up to the solver’s error, and it should shrink when the tolerance is tightened.</p>
+<div id="16bb5430" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> substrate_depletion(t, s, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>):</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Substrate depletion ds/dt = -vmax * s / (km + s)."""</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>(vmax <span class="op">*</span> s) <span class="op">/</span> (km <span class="op">+</span> s)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>vmax, km, s0 <span class="op">=</span> <span class="fl">1.0</span>, <span class="fl">0.5</span>, <span class="fl">5.0</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>t_eval <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">8</span>, <span class="dv">200</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> rtol <span class="kw">in</span> [<span class="fl">1e-3</span>, <span class="fl">1e-6</span>, <span class="fl">1e-9</span>]:</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    sol <span class="op">=</span> solve_ivp(substrate_depletion, (<span class="dv">0</span>, <span class="dv">8</span>), [s0], args<span class="op">=</span>(vmax, km),</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>                    t_eval<span class="op">=</span>t_eval, rtol<span class="op">=</span>rtol, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> sol.y[<span class="dv">0</span>]</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    q <span class="op">=</span> km <span class="op">*</span> np.log(s <span class="op">/</span> s0) <span class="op">+</span> s <span class="op">-</span> s0 <span class="op">+</span> vmax <span class="op">*</span> sol.t</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"rtol = </span><span class="sc">{</span>rtol<span class="sc">:.0e}</span><span class="ss">: max |Q| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">max</span>(np.<span class="bu">abs</span>(q))<span class="sc">:.1e}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>rtol = 1e-03: max |Q| = 2.8e-04
+rtol = 1e-06: max |Q| = 4.6e-06
+rtol = 1e-09: max |Q| = 2.3e-08</code></pre>
+</div>
+</div>
 </section>
 <section id="sec-exploration" class="level2">
-<h2 class="anchored" data-anchor-id="sec-exploration">Exploration</h2>
+<h2 class="anchored" data-anchor-id="sec-exploration">Experiment</h2>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1009,15 +1108,15 @@ Figure&nbsp;1: Michaelis-Menten: time series <span class="math inline">\(s(t)\)<
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Use <code>plot_michaelis_menten</code> to answer both questions.</p>
 <ol type="1">
 <li>Increase <span class="math inline">\(V_{\max}\)</span> and observe how the rate curve changes.</li>
 <li>Increase <span class="math inline">\(K_m\)</span> (lower affinity). How does the saturation point shift?</li>
+<li>For the depletion model, how does the time needed to consume 90% of the substrate depend on <span class="math inline">\(K_m\)</span>? Use <a href="#eq-mm-implicit" class="quarto-xref">Equation&nbsp;4</a> to answer exactly.</li>
 </ol>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1026,34 +1125,48 @@ Figure&nbsp;1: Michaelis-Menten: time series <span class="math inline">\(s(t)\)<
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Doubling <span class="math inline">\(V_{\max}\)</span> doubles <span class="math inline">\(v(s)\)</span> at every <span class="math inline">\(s\)</span>: the plateau rises and the half-saturation level <span class="math inline">\(V_{\max}/2\)</span> rises with it, but it is still reached at <span class="math inline">\(s = K_m\)</span>. Increasing <span class="math inline">\(K_m\)</span> moves the half-saturation point to the right, so you need a larger <span class="math inline">\(s\)</span> before the rate is close to <span class="math inline">\(V_{\max}\)</span>. The initial slope <span class="math inline">\(V_{\max}/K_m\)</span> falls.</p>
-<div id="1c825653" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_1d.michaelis_menten <span class="im">import</span> michaelis_menten</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> np.array([<span class="fl">0.5</span>, <span class="fl">1.0</span>, <span class="fl">5.0</span>])</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> vmax, km <span class="kw">in</span> [(<span class="fl">1.0</span>, <span class="fl">0.5</span>), (<span class="fl">2.0</span>, <span class="fl">0.5</span>), (<span class="fl">1.0</span>, <span class="fl">2.0</span>)]:</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"vmax=</span><span class="sc">{</span>vmax<span class="sc">}</span><span class="ss">, km=</span><span class="sc">{</span>km<span class="sc">}</span><span class="ss">: v(s) = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">round</span>(michaelis_menten(<span class="dv">0</span>, s, vmax, km), <span class="dv">3</span>)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For item 3, set <span class="math inline">\(s = s_0/10\)</span> in <a href="#eq-mm-implicit" class="quarto-xref">Equation&nbsp;4</a>: <span class="math inline">\(t_{90} = \left(K_m\ln 10 + 0.9\,s_0\right)/V_{\max}\)</span>. It grows linearly with <span class="math inline">\(K_m\)</span>; the term <span class="math inline">\(0.9\,s_0/V_{\max}\)</span> is the time the enzyme would need working at full speed.</p>
+<div id="e0108dfe" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_1d.michaelis_menten <span class="im">import</span> michaelis_menten</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> np.array([<span class="fl">0.5</span>, <span class="fl">1.0</span>, <span class="fl">5.0</span>])</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> vmax_, km_ <span class="kw">in</span> [(<span class="fl">1.0</span>, <span class="fl">0.5</span>), (<span class="fl">2.0</span>, <span class="fl">0.5</span>), (<span class="fl">1.0</span>, <span class="fl">2.0</span>)]:</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"vmax=</span><span class="sc">{</span>vmax_<span class="sc">}</span><span class="ss">, km=</span><span class="sc">{</span>km_<span class="sc">}</span><span class="ss">: v(s) = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">round</span>(michaelis_menten(<span class="dv">0</span>, s, vmax_, km_), <span class="dv">3</span>)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> km_ <span class="kw">in</span> [<span class="fl">0.5</span>, <span class="fl">2.0</span>]:</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    exact <span class="op">=</span> (km_ <span class="op">*</span> np.log(<span class="dv">10</span>) <span class="op">+</span> <span class="fl">0.9</span> <span class="op">*</span> s0) <span class="op">/</span> vmax</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    sol <span class="op">=</span> solve_ivp(substrate_depletion, (<span class="dv">0</span>, <span class="dv">20</span>), [s0], args<span class="op">=</span>(vmax, km_), dense_output<span class="op">=</span><span class="va">True</span>, rtol<span class="op">=</span><span class="fl">1e-9</span>, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    tt <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">20</span>, <span class="dv">200001</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    t90 <span class="op">=</span> tt[np.argmax(sol.sol(tt)[<span class="dv">0</span>] <span class="op">&lt;</span> s0 <span class="op">/</span> <span class="dv">10</span>)]</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"km = </span><span class="sc">{</span>km_<span class="sc">}</span><span class="ss">: t90 numerical </span><span class="sc">{</span>t90<span class="sc">:.3f}</span><span class="ss">, exact </span><span class="sc">{</span>exact<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>vmax=1.0, km=0.5: v(s) = [0.5   0.667 0.909]
 vmax=2.0, km=0.5: v(s) = [1.    1.333 1.818]
-vmax=1.0, km=2.0: v(s) = [0.2   0.333 0.714]</code></pre>
+vmax=1.0, km=2.0: v(s) = [0.2   0.333 0.714]
+km = 0.5: t90 numerical 5.651, exact 5.651
+km = 2.0: t90 numerical 9.105, exact 9.105</code></pre>
 </div>
 </div>
 </div>
 </div>
 </div>
 </section>
-<section id="sec-run-locally" class="level2">
-<h2 class="anchored" data-anchor-id="sec-run-locally">Run Locally</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> amlab/odes_1d/michaelis_menten.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="interpretation">Interpretation</h2>
+<p>Saturation produces two regimes with different dynamics, and <span class="math inline">\(K_m\)</span> marks the crossover between them. In the depletion model the enzyme works at constant speed while substrate is plentiful and slows down exponentially once it is scarce. Unlike the budworm, there is a single equilibrium (<span class="math inline">\(s = 0\)</span>) and no threshold: saturation alone does not create bistability. In the budworm it was the combination of saturating predation with logistic growth that did.</p>
+<section id="sec-run-locally" class="level3">
+<h3 class="anchored" data-anchor-id="sec-run-locally">Run locally</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> amlab/odes_1d/michaelis_menten.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
 </section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
-<p>In the classical mechanism the substrate is consumed, so <span class="math inline">\(s\)</span> decreases. The teaching ODE above has a positive rate and makes <span class="math inline">\(s\)</span> grow without bound. Use it only to study the shape of the saturating law, not as a model of an enzyme reaction.</p>
+<ul>
+<li>The rate law <a href="#eq-mm-rate" class="quarto-xref">Equation&nbsp;1</a> is itself an approximation. It follows from the full mass-action mechanism of enzyme, substrate and complex only when the enzyme concentration is small compared with the substrate, so that the complex reaches a quasi-steady state quickly <span class="citation" data-cites="murray2002mathematical">(<a href="#ref-murray2002mathematical" role="doc-biblioref">Murray 2002, sec. 6.1</a>)</span>.</li>
+<li>The teaching ODE <a href="#eq-ode-1d-michaelis-menten-1" class="quarto-xref">Equation&nbsp;3</a> has a positive rate and makes <span class="math inline">\(s\)</span> grow without bound. Use it only to study the shape of the saturating law, not as a model of an enzyme reaction.</li>
+</ul>
 
 
 <!-- -->
@@ -1064,6 +1177,9 @@ vmax=1.0, km=2.0: v(s) = [0.2   0.333 0.714]</code></pre>
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-michaelis1913kinetik" class="csl-entry" role="listitem">
 Michaelis, Leonor, and Maud L. Menten. 1913. <span>“Die Kinetik Der Invertinwirkung.”</span> <em>Biochemische Zeitschrift</em> 49: 333–69.
+</div>
+<div id="ref-murray2002mathematical" class="csl-entry" role="listitem">
+Murray, James D. 2002. <em>Mathematical Biology <span>I</span>: An Introduction</em>. 3rd ed. Vol. 17. Interdisciplinary Applied Mathematics. Springer. <a href="https://doi.org/10.1007/b98868">https://doi.org/10.1007/b98868</a>.
 </div>
 </div></section></div></main> <!-- /main -->
 <button type="button" class="ie-theme-toggle" id="ie-theme-toggle">
@@ -1704,139 +1820,209 @@ Michaelis, Leonor, and Maud L. Menten. 1913. <span>“Die Kinetik Der Invertinwi
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Michaelis-Menten Kinetics"</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics"</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## Optional extension</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>This page is optional. It applies the <span class="co">[</span><span class="ot">budworm workflow</span><span class="co">](budworm-implementation.qmd)</span> to a second rate law, with saturation instead of bistability.</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>Michaelis-Menten kinetics is one of the standard examples of a saturating nonlinear rate law <span class="co">[</span><span class="ot">@michaelis1913kinetik</span><span class="co">]</span>. The classical instantaneous rate is</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>v(s) = \frac{V_{\max} s}{K_m + s},</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>where $V_{\max}$ is the maximum rate and $K_m$ is the Michaelis constant.</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>In the reference script used in this course, the same saturating expression is reused as a simple teaching ODE,</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>\dot s = \frac{V_{\max}s}{K_m + s}</span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>$$ {#eq-ode-1d-michaelis-menten-1}</span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>This is not a full enzyme-substrate mass-action model. It is a compact one-dimensional example that lets you study how saturation changes both the rate curve and the time evolution of the state variable.</span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a><span class="fu">## Small and Large Concentration Regimes</span></span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>The rate law has two useful asymptotic regimes:</span>
-<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>v(s) \approx \frac{V_{\max}}{K_m} s \quad \text{for } s \ll K_m,</span>
-<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>\qquad</span>
-<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>v(s) \approx V_{\max} \quad \text{for } s \gg K_m.</span>
-<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>So the system is approximately linear at small $s$ and nearly constant-rate at large $s$.</span>
-<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implement the Saturating Rate Law</span></span>
-<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
-<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>Complete the right-hand side of the teaching ODE @eq-ode-1d-michaelis-menten-1.</span>
-<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
-<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> michaelis_menten(t, s, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>):</span>
-<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>    dsdt <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span><span class="co">: saturating rate law</span></span>
-<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dsdt</span>
-<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb6-55"><a href="#cb6-55" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
-<span id="cb6-56"><a href="#cb6-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-57"><a href="#cb6-57" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
-<span id="cb6-58"><a href="#cb6-58" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> michaelis_menten(t, s, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>):</span>
-<span id="cb6-59"><a href="#cb6-59" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Saturating teaching ODE ds/dt = vmax * s / (km + s)."""</span></span>
-<span id="cb6-60"><a href="#cb6-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (vmax <span class="op">*</span> s) <span class="op">/</span> (km <span class="op">+</span> s)</span>
-<span id="cb6-61"><a href="#cb6-61" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-62"><a href="#cb6-62" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb6-63"><a href="#cb6-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-64"><a href="#cb6-64" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reference Implementation {#sec-reference}</span></span>
-<span id="cb6-65"><a href="#cb6-65" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-66"><a href="#cb6-66" aria-hidden="true" tabindex="-1"></a>See:</span>
-<span id="cb6-67"><a href="#cb6-67" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-68"><a href="#cb6-68" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`amlab/odes_1d/michaelis_menten.py`</span></span>
-<span id="cb6-69"><a href="#cb6-69" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-70"><a href="#cb6-70" aria-hidden="true" tabindex="-1"></a>The helper <span class="in">`plot_michaelis_menten(...)`</span> produces:</span>
-<span id="cb6-71"><a href="#cb6-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-72"><a href="#cb6-72" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$s(t)$ over time</span>
-<span id="cb6-73"><a href="#cb6-73" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$v(s)$ with guides at $s=K_m$ and $v=V_{\max}/2$</span>
-<span id="cb6-74"><a href="#cb6-74" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-75"><a href="#cb6-75" aria-hidden="true" tabindex="-1"></a><span class="fu">## Render-time Figure {#sec-render-figure}</span></span>
-<span id="cb6-76"><a href="#cb6-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-79"><a href="#cb6-79" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb6-80"><a href="#cb6-80" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-mm</span></span>
-<span id="cb6-81"><a href="#cb6-81" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Michaelis-Menten: time series $s(t)$ and rate curve $v(s)$."</span></span>
-<span id="cb6-82"><a href="#cb6-82" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 8</span></span>
-<span id="cb6-83"><a href="#cb6-83" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 6</span></span>
-<span id="cb6-84"><a href="#cb6-84" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb6-85"><a href="#cb6-85" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb6-86"><a href="#cb6-86" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-87"><a href="#cb6-87" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_1d.michaelis_menten <span class="im">import</span> plot_michaelis_menten</span>
-<span id="cb6-88"><a href="#cb6-88" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-89"><a href="#cb6-89" aria-hidden="true" tabindex="-1"></a>plot_michaelis_menten(s0<span class="op">=</span><span class="fl">1.0</span>, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>, t_show<span class="op">=</span><span class="dv">2</span>)</span>
-<span id="cb6-90"><a href="#cb6-90" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb6-91"><a href="#cb6-91" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
-<span id="cb6-92"><a href="#cb6-92" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-93"><a href="#cb6-93" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-94"><a href="#cb6-94" aria-hidden="true" tabindex="-1"></a><span class="fu">## Interpret the Parameters</span></span>
-<span id="cb6-95"><a href="#cb6-95" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-96"><a href="#cb6-96" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Increasing $V_{\max}$ raises the saturation plateau.</span>
-<span id="cb6-97"><a href="#cb6-97" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Increasing $K_m$ shifts the curve so larger values of $s$ are needed before the rate is close to saturation.</span>
-<span id="cb6-98"><a href="#cb6-98" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>In the teaching ODE used here, larger $V_{\max}$ also makes the state variable evolve faster in time.</span>
-<span id="cb6-99"><a href="#cb6-99" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-100"><a href="#cb6-100" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exploration {#sec-exploration}</span></span>
-<span id="cb6-101"><a href="#cb6-101" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-102"><a href="#cb6-102" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb6-103"><a href="#cb6-103" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
-<span id="cb6-104"><a href="#cb6-104" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-105"><a href="#cb6-105" aria-hidden="true" tabindex="-1"></a>Use <span class="in">`plot_michaelis_menten`</span> to answer both questions.</span>
-<span id="cb6-106"><a href="#cb6-106" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-107"><a href="#cb6-107" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Increase $V_{\max}$ and observe how the rate curve changes.</span>
-<span id="cb6-108"><a href="#cb6-108" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Increase $K_m$ (lower affinity). How does the saturation point shift?</span>
-<span id="cb6-109"><a href="#cb6-109" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb6-110"><a href="#cb6-110" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-111"><a href="#cb6-111" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb6-112"><a href="#cb6-112" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
-<span id="cb6-113"><a href="#cb6-113" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-114"><a href="#cb6-114" aria-hidden="true" tabindex="-1"></a>Doubling $V_{\max}$ doubles $v(s)$ at every $s$: the plateau rises and the half-saturation level $V_{\max}/2$ rises with it, but it is still reached at $s = K_m$. Increasing $K_m$ moves the half-saturation point to the right, so you need a larger $s$ before the rate is close to $V_{\max}$. The initial slope $V_{\max}/K_m$ falls.</span>
-<span id="cb6-115"><a href="#cb6-115" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-118"><a href="#cb6-118" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb6-119"><a href="#cb6-119" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb6-120"><a href="#cb6-120" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-121"><a href="#cb6-121" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_1d.michaelis_menten <span class="im">import</span> michaelis_menten</span>
-<span id="cb6-122"><a href="#cb6-122" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-123"><a href="#cb6-123" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> np.array([<span class="fl">0.5</span>, <span class="fl">1.0</span>, <span class="fl">5.0</span>])</span>
-<span id="cb6-124"><a href="#cb6-124" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> vmax, km <span class="kw">in</span> [(<span class="fl">1.0</span>, <span class="fl">0.5</span>), (<span class="fl">2.0</span>, <span class="fl">0.5</span>), (<span class="fl">1.0</span>, <span class="fl">2.0</span>)]:</span>
-<span id="cb6-125"><a href="#cb6-125" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"vmax=</span><span class="sc">{</span>vmax<span class="sc">}</span><span class="ss">, km=</span><span class="sc">{</span>km<span class="sc">}</span><span class="ss">: v(s) = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">round</span>(michaelis_menten(<span class="dv">0</span>, s, vmax, km), <span class="dv">3</span>)<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb6-126"><a href="#cb6-126" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-127"><a href="#cb6-127" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb6-128"><a href="#cb6-128" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-129"><a href="#cb6-129" aria-hidden="true" tabindex="-1"></a><span class="fu">## Run Locally {#sec-run-locally}</span></span>
-<span id="cb6-130"><a href="#cb6-130" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-131"><a href="#cb6-131" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
-<span id="cb6-132"><a href="#cb6-132" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> amlab/odes_1d/michaelis_menten.py</span>
-<span id="cb6-133"><a href="#cb6-133" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-134"><a href="#cb6-134" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-135"><a href="#cb6-135" aria-hidden="true" tabindex="-1"></a><span class="fu">## Limitations</span></span>
-<span id="cb6-136"><a href="#cb6-136" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-137"><a href="#cb6-137" aria-hidden="true" tabindex="-1"></a>In the classical mechanism the substrate is consumed, so $s$ decreases. The teaching ODE above has a positive rate and makes $s$ grow without bound. Use it only to study the shape of the saturating law, not as a model of an enzyme reaction.</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Michaelis-Menten Kinetics"</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics · Session 3 (laboratory, optional)"</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## Optional extension</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>This page is optional. It applies the <span class="co">[</span><span class="ot">budworm workflow</span><span class="co">](budworm-implementation.qmd)</span> to a second rate law, with saturation instead of bistability, and it gives you a second problem with a known answer to verify your solver on.</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reading</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Recommended:** @murray2002mathematical, Section 6.1, for the enzyme reaction behind the rate law and its quasi-steady-state derivation.</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Further reading:** @michaelis1913kinetik, the original paper.</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>Michaelis-Menten kinetics is one of the standard examples of a saturating nonlinear rate law <span class="co">[</span><span class="ot">@michaelis1913kinetik</span><span class="co">]</span>. An enzyme converts a substrate into a product. When the enzyme is scarce compared with the substrate, the rate at which substrate is consumed depends on its concentration $s$ as</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>v(s) = \frac{V_{\max} s}{K_m + s},</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>$$ {#eq-mm-rate}</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>where $V_{\max}$ is the maximum rate and $K_m$ is the Michaelis constant, the concentration at which the rate is half its maximum <span class="co">[</span><span class="ot">@murray2002mathematical, Section 6.1</span><span class="co">]</span>. The shape is the same as the Holling type II functional response of <span class="co">[</span><span class="ot">The Spruce Budworm Model</span><span class="co">](budworm-model.qmd)</span>: an enzyme, like a predator, is limited by the time it needs to handle each item.</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="fu">## Two models with the same rate law</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>The physically meaningful model is the **depletion** of the substrate:</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>\dot s = -\frac{V_{\max}s}{K_m + s}, \qquad s(0) = s_0 &gt; 0 .</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>$$ {#eq-mm-depletion}</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>The reference script in <span class="in">`amlab/odes_1d/michaelis_menten.py`</span> instead uses the same expression with a positive sign,</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>\dot s = \frac{V_{\max}s}{K_m + s},</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>$$ {#eq-ode-1d-michaelis-menten-1}</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>as a compact teaching example of how saturation shapes both the rate curve and the time evolution. It is not a model of an enzyme reaction: its $s$ grows without bound. We use both below, and you should always know which one you are solving.</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a><span class="fu">### Small and large concentration regimes</span></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>The rate law has two asymptotic regimes:</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>v(s) \approx \frac{V_{\max}}{K_m} s \quad \text{for } s \ll K_m,</span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>\qquad</span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>v(s) \approx V_{\max} \quad \text{for } s \gg K_m.</span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a>So @eq-mm-depletion behaves like exponential decay at rate $V_{\max}/K_m$ when the substrate is scarce, and like a linear decrease at the constant rate $V_{\max}$ when it is abundant.</span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a><span class="fu">### An exact (implicit) solution</span></span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a>@eq-mm-depletion is separable. Writing $\frac{K_m + s}{s}\,ds = -V_{\max}\,dt$ and integrating from $0$ to $t$,</span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a>K_m \ln\frac{s(t)}{s_0} + s(t) - s_0 = -V_{\max}\,t .</span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>$$ {#eq-mm-implicit}</span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a>This does not give $s(t)$ in elementary functions, but it gives a conserved quantity: along the exact solution, $Q(t) = K_m\ln(s/s_0) + s - s_0 + V_{\max}t$ is identically zero. That makes @eq-mm-implicit an excellent test for a numerical solver.</span>
+<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a><span class="fu">## Prediction</span></span>
+<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a>For @eq-mm-depletion with $V_{\max} = 1$, $K_m = 0.5$ and $s_0 = 5$, sketch $s(t)$. Roughly when does the decrease stop being linear? Does $s$ ever reach zero?</span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a>At first $s \gg K_m$, so $s$ decreases almost linearly at rate $V_{\max} = 1$. When $s$ becomes comparable with $K_m$, around $t \approx 4$, the decrease slows down and becomes exponential with rate $V_{\max}/K_m = 2$. Since $s = 0$ is an equilibrium, the solution never reaches it in finite time, by uniqueness.</span>
+<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-75"><a href="#cb8-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-76"><a href="#cb8-76" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implementation</span></span>
+<span id="cb8-77"><a href="#cb8-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-78"><a href="#cb8-78" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb8-79"><a href="#cb8-79" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb8-80"><a href="#cb8-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-81"><a href="#cb8-81" aria-hidden="true" tabindex="-1"></a>Complete the right-hand sides of both models.</span>
+<span id="cb8-82"><a href="#cb8-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-83"><a href="#cb8-83" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb8-84"><a href="#cb8-84" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> michaelis_menten(t, s, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>):</span>
+<span id="cb8-85"><a href="#cb8-85" aria-hidden="true" tabindex="-1"></a>    dsdt <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span><span class="co">: saturating rate law, teaching version (positive sign)</span></span>
+<span id="cb8-86"><a href="#cb8-86" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dsdt</span>
+<span id="cb8-87"><a href="#cb8-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-88"><a href="#cb8-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-89"><a href="#cb8-89" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> substrate_depletion(t, s, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>):</span>
+<span id="cb8-90"><a href="#cb8-90" aria-hidden="true" tabindex="-1"></a>    dsdt <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span><span class="co">: substrate consumed by the enzyme</span></span>
+<span id="cb8-91"><a href="#cb8-91" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> dsdt</span>
+<span id="cb8-92"><a href="#cb8-92" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-93"><a href="#cb8-93" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-94"><a href="#cb8-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-95"><a href="#cb8-95" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb8-96"><a href="#cb8-96" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb8-97"><a href="#cb8-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-98"><a href="#cb8-98" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb8-99"><a href="#cb8-99" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> michaelis_menten(t, s, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>):</span>
+<span id="cb8-100"><a href="#cb8-100" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Saturating teaching ODE ds/dt = vmax * s / (km + s)."""</span></span>
+<span id="cb8-101"><a href="#cb8-101" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (vmax <span class="op">*</span> s) <span class="op">/</span> (km <span class="op">+</span> s)</span>
+<span id="cb8-102"><a href="#cb8-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-103"><a href="#cb8-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-104"><a href="#cb8-104" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> substrate_depletion(t, s, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>):</span>
+<span id="cb8-105"><a href="#cb8-105" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Substrate depletion ds/dt = -vmax * s / (km + s)."""</span></span>
+<span id="cb8-106"><a href="#cb8-106" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>(vmax <span class="op">*</span> s) <span class="op">/</span> (km <span class="op">+</span> s)</span>
+<span id="cb8-107"><a href="#cb8-107" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-108"><a href="#cb8-108" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-109"><a href="#cb8-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-110"><a href="#cb8-110" aria-hidden="true" tabindex="-1"></a><span class="fu">### Reference implementation {#sec-reference}</span></span>
+<span id="cb8-111"><a href="#cb8-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-112"><a href="#cb8-112" aria-hidden="true" tabindex="-1"></a>See <span class="in">`amlab/odes_1d/michaelis_menten.py`</span>. The helper <span class="in">`plot_michaelis_menten(...)`</span> integrates the teaching ODE @eq-ode-1d-michaelis-menten-1 and produces</span>
+<span id="cb8-113"><a href="#cb8-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-114"><a href="#cb8-114" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$s(t)$ over time;</span>
+<span id="cb8-115"><a href="#cb8-115" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$v(s)$ with guides at $s=K_m$ and $v=V_{\max}/2$.</span>
+<span id="cb8-116"><a href="#cb8-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-117"><a href="#cb8-117" aria-hidden="true" tabindex="-1"></a><span class="fu">### Render-time figure {#sec-render-figure}</span></span>
+<span id="cb8-118"><a href="#cb8-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-121"><a href="#cb8-121" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb8-122"><a href="#cb8-122" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-mm</span></span>
+<span id="cb8-123"><a href="#cb8-123" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Michaelis-Menten teaching ODE: time series $s(t)$ and rate curve $v(s)$, with the half-saturation point marked."</span></span>
+<span id="cb8-124"><a href="#cb8-124" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 8</span></span>
+<span id="cb8-125"><a href="#cb8-125" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb8-126"><a href="#cb8-126" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb8-127"><a href="#cb8-127" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb8-128"><a href="#cb8-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-129"><a href="#cb8-129" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_1d.michaelis_menten <span class="im">import</span> plot_michaelis_menten</span>
+<span id="cb8-130"><a href="#cb8-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-131"><a href="#cb8-131" aria-hidden="true" tabindex="-1"></a>plot_michaelis_menten(s0<span class="op">=</span><span class="fl">1.0</span>, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>, t_show<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb8-132"><a href="#cb8-132" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb8-133"><a href="#cb8-133" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
+<span id="cb8-134"><a href="#cb8-134" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-135"><a href="#cb8-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-136"><a href="#cb8-136" aria-hidden="true" tabindex="-1"></a><span class="fu">## Verification</span></span>
+<span id="cb8-137"><a href="#cb8-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-138"><a href="#cb8-138" aria-hidden="true" tabindex="-1"></a>Integrate the depletion model and evaluate the conserved quantity $Q(t)$ of @eq-mm-implicit along the numerical solution. It should be zero up to the solver's error, and it should shrink when the tolerance is tightened.</span>
+<span id="cb8-139"><a href="#cb8-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-142"><a href="#cb8-142" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb8-143"><a href="#cb8-143" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb8-144"><a href="#cb8-144" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
+<span id="cb8-145"><a href="#cb8-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-146"><a href="#cb8-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-147"><a href="#cb8-147" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> substrate_depletion(t, s, vmax<span class="op">=</span><span class="fl">1.0</span>, km<span class="op">=</span><span class="fl">0.5</span>):</span>
+<span id="cb8-148"><a href="#cb8-148" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Substrate depletion ds/dt = -vmax * s / (km + s)."""</span></span>
+<span id="cb8-149"><a href="#cb8-149" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>(vmax <span class="op">*</span> s) <span class="op">/</span> (km <span class="op">+</span> s)</span>
+<span id="cb8-150"><a href="#cb8-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-151"><a href="#cb8-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-152"><a href="#cb8-152" aria-hidden="true" tabindex="-1"></a>vmax, km, s0 <span class="op">=</span> <span class="fl">1.0</span>, <span class="fl">0.5</span>, <span class="fl">5.0</span></span>
+<span id="cb8-153"><a href="#cb8-153" aria-hidden="true" tabindex="-1"></a>t_eval <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">8</span>, <span class="dv">200</span>)</span>
+<span id="cb8-154"><a href="#cb8-154" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> rtol <span class="kw">in</span> [<span class="fl">1e-3</span>, <span class="fl">1e-6</span>, <span class="fl">1e-9</span>]:</span>
+<span id="cb8-155"><a href="#cb8-155" aria-hidden="true" tabindex="-1"></a>    sol <span class="op">=</span> solve_ivp(substrate_depletion, (<span class="dv">0</span>, <span class="dv">8</span>), [s0], args<span class="op">=</span>(vmax, km),</span>
+<span id="cb8-156"><a href="#cb8-156" aria-hidden="true" tabindex="-1"></a>                    t_eval<span class="op">=</span>t_eval, rtol<span class="op">=</span>rtol, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb8-157"><a href="#cb8-157" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> sol.y[<span class="dv">0</span>]</span>
+<span id="cb8-158"><a href="#cb8-158" aria-hidden="true" tabindex="-1"></a>    q <span class="op">=</span> km <span class="op">*</span> np.log(s <span class="op">/</span> s0) <span class="op">+</span> s <span class="op">-</span> s0 <span class="op">+</span> vmax <span class="op">*</span> sol.t</span>
+<span id="cb8-159"><a href="#cb8-159" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"rtol = </span><span class="sc">{</span>rtol<span class="sc">:.0e}</span><span class="ss">: max |Q| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">max</span>(np.<span class="bu">abs</span>(q))<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
+<span id="cb8-160"><a href="#cb8-160" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-161"><a href="#cb8-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-162"><a href="#cb8-162" aria-hidden="true" tabindex="-1"></a><span class="fu">## Experiment {#sec-exploration}</span></span>
+<span id="cb8-163"><a href="#cb8-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-164"><a href="#cb8-164" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb8-165"><a href="#cb8-165" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb8-166"><a href="#cb8-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-167"><a href="#cb8-167" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Increase $V_{\max}$ and observe how the rate curve changes.</span>
+<span id="cb8-168"><a href="#cb8-168" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Increase $K_m$ (lower affinity). How does the saturation point shift?</span>
+<span id="cb8-169"><a href="#cb8-169" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>For the depletion model, how does the time needed to consume 90% of the substrate depend on $K_m$? Use @eq-mm-implicit to answer exactly.</span>
+<span id="cb8-170"><a href="#cb8-170" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-171"><a href="#cb8-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-172"><a href="#cb8-172" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb8-173"><a href="#cb8-173" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb8-174"><a href="#cb8-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-175"><a href="#cb8-175" aria-hidden="true" tabindex="-1"></a>Doubling $V_{\max}$ doubles $v(s)$ at every $s$: the plateau rises and the half-saturation level $V_{\max}/2$ rises with it, but it is still reached at $s = K_m$. Increasing $K_m$ moves the half-saturation point to the right, so you need a larger $s$ before the rate is close to $V_{\max}$. The initial slope $V_{\max}/K_m$ falls.</span>
+<span id="cb8-176"><a href="#cb8-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-177"><a href="#cb8-177" aria-hidden="true" tabindex="-1"></a>For item 3, set $s = s_0/10$ in @eq-mm-implicit: $t_{90} = \left(K_m\ln 10 + 0.9\,s_0\right)/V_{\max}$. It grows linearly with $K_m$; the term $0.9\,s_0/V_{\max}$ is the time the enzyme would need working at full speed.</span>
+<span id="cb8-178"><a href="#cb8-178" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-181"><a href="#cb8-181" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb8-182"><a href="#cb8-182" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_1d.michaelis_menten <span class="im">import</span> michaelis_menten</span>
+<span id="cb8-183"><a href="#cb8-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-184"><a href="#cb8-184" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> np.array([<span class="fl">0.5</span>, <span class="fl">1.0</span>, <span class="fl">5.0</span>])</span>
+<span id="cb8-185"><a href="#cb8-185" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> vmax_, km_ <span class="kw">in</span> [(<span class="fl">1.0</span>, <span class="fl">0.5</span>), (<span class="fl">2.0</span>, <span class="fl">0.5</span>), (<span class="fl">1.0</span>, <span class="fl">2.0</span>)]:</span>
+<span id="cb8-186"><a href="#cb8-186" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"vmax=</span><span class="sc">{</span>vmax_<span class="sc">}</span><span class="ss">, km=</span><span class="sc">{</span>km_<span class="sc">}</span><span class="ss">: v(s) = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">round</span>(michaelis_menten(<span class="dv">0</span>, s, vmax_, km_), <span class="dv">3</span>)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb8-187"><a href="#cb8-187" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> km_ <span class="kw">in</span> [<span class="fl">0.5</span>, <span class="fl">2.0</span>]:</span>
+<span id="cb8-188"><a href="#cb8-188" aria-hidden="true" tabindex="-1"></a>    exact <span class="op">=</span> (km_ <span class="op">*</span> np.log(<span class="dv">10</span>) <span class="op">+</span> <span class="fl">0.9</span> <span class="op">*</span> s0) <span class="op">/</span> vmax</span>
+<span id="cb8-189"><a href="#cb8-189" aria-hidden="true" tabindex="-1"></a>    sol <span class="op">=</span> solve_ivp(substrate_depletion, (<span class="dv">0</span>, <span class="dv">20</span>), [s0], args<span class="op">=</span>(vmax, km_), dense_output<span class="op">=</span><span class="va">True</span>, rtol<span class="op">=</span><span class="fl">1e-9</span>, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb8-190"><a href="#cb8-190" aria-hidden="true" tabindex="-1"></a>    tt <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">20</span>, <span class="dv">200001</span>)</span>
+<span id="cb8-191"><a href="#cb8-191" aria-hidden="true" tabindex="-1"></a>    t90 <span class="op">=</span> tt[np.argmax(sol.sol(tt)[<span class="dv">0</span>] <span class="op">&lt;</span> s0 <span class="op">/</span> <span class="dv">10</span>)]</span>
+<span id="cb8-192"><a href="#cb8-192" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"km = </span><span class="sc">{</span>km_<span class="sc">}</span><span class="ss">: t90 numerical </span><span class="sc">{</span>t90<span class="sc">:.3f}</span><span class="ss">, exact </span><span class="sc">{</span>exact<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb8-193"><a href="#cb8-193" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-194"><a href="#cb8-194" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-195"><a href="#cb8-195" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-196"><a href="#cb8-196" aria-hidden="true" tabindex="-1"></a><span class="fu">## Interpretation</span></span>
+<span id="cb8-197"><a href="#cb8-197" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-198"><a href="#cb8-198" aria-hidden="true" tabindex="-1"></a>Saturation produces two regimes with different dynamics, and $K_m$ marks the crossover between them. In the depletion model the enzyme works at constant speed while substrate is plentiful and slows down exponentially once it is scarce. Unlike the budworm, there is a single equilibrium ($s = 0$) and no threshold: saturation alone does not create bistability. In the budworm it was the combination of saturating predation with logistic growth that did.</span>
+<span id="cb8-199"><a href="#cb8-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-200"><a href="#cb8-200" aria-hidden="true" tabindex="-1"></a><span class="fu">### Run locally {#sec-run-locally}</span></span>
+<span id="cb8-201"><a href="#cb8-201" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-202"><a href="#cb8-202" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb8-203"><a href="#cb8-203" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> amlab/odes_1d/michaelis_menten.py</span>
+<span id="cb8-204"><a href="#cb8-204" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-205"><a href="#cb8-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-206"><a href="#cb8-206" aria-hidden="true" tabindex="-1"></a><span class="fu">## Limitations</span></span>
+<span id="cb8-207"><a href="#cb8-207" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-208"><a href="#cb8-208" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The rate law @eq-mm-rate is itself an approximation. It follows from the full mass-action mechanism of enzyme, substrate and complex only when the enzyme concentration is small compared with the substrate, so that the complex reaches a quasi-steady state quickly <span class="co">[</span><span class="ot">@murray2002mathematical, Section 6.1</span><span class="co">]</span>.</span>
+<span id="cb8-209"><a href="#cb8-209" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The teaching ODE @eq-ode-1d-michaelis-menten-1 has a positive rate and makes $s$ grow without bound. Use it only to study the shape of the saturating law, not as a model of an enzyme reaction.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

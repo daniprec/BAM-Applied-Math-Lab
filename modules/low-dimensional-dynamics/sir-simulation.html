@@ -857,11 +857,14 @@ window.Quarto = {
   <ul>
   <li><a href="#prediction" id="toc-prediction" class="nav-link active" data-scroll-target="#prediction">Prediction</a></li>
   <li><a href="#implementation" id="toc-implementation" class="nav-link" data-scroll-target="#implementation">Implementation</a></li>
-  <li><a href="#validation" id="toc-validation" class="nav-link" data-scroll-target="#validation">Validation</a></li>
+  <li><a href="#verification" id="toc-verification" class="nav-link" data-scroll-target="#verification">Verification</a></li>
   <li><a href="#what-to-look-for" id="toc-what-to-look-for" class="nav-link" data-scroll-target="#what-to-look-for">What to look for</a></li>
   <li><a href="#experiment" id="toc-experiment" class="nav-link" data-scroll-target="#experiment">Experiment</a></li>
   <li><a href="#interpretation" id="toc-interpretation" class="nav-link" data-scroll-target="#interpretation">Interpretation</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
   <li><a href="#run-locally" id="toc-run-locally" class="nav-link" data-scroll-target="#run-locally">Run locally</a></li>
+  <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/daniprec/BAM-Applied-Math-Lab/edit/main/modules/low-dimensional-dynamics/sir-simulation.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/daniprec/BAM-Applied-Math-Lab/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -872,7 +875,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title">Simulating the SIR Model</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
-<p class="subtitle lead">Module 1: Low-Dimensional Dynamics</p>
+<p class="subtitle lead">Module 1: Low-Dimensional Dynamics · Session 6</p>
 </div>
 
 
@@ -900,9 +903,30 @@ window.Quarto = {
 </div>
 <div class="callout-body-container callout-body">
 <ul>
-<li><strong>Compulsory:</strong> <span class="citation" data-cites="castro2020turning">Castro et al. (<a href="#ref-castro2020turning" role="doc-biblioref">2020</a>)</span>.</li>
-<li><strong>Course material:</strong> <a href="../../modules/low-dimensional-dynamics/compartmental-models.html">Compartmental Models</a>, <a href="../../modules/low-dimensional-dynamics/reproduction-number.html">The Reproduction Number</a>, <a href="../../modules/low-dimensional-dynamics/final-size.html">The Final Size of an Epidemic</a>.</li>
+<li><strong>Course material:</strong> the four pages of this lab, and the session 5 pages <a href="../../modules/low-dimensional-dynamics/compartmental-models.html">Compartmental Models</a>, <a href="../../modules/low-dimensional-dynamics/reproduction-number.html">The Reproduction Number</a> and <a href="../../modules/low-dimensional-dynamics/final-size.html">The Final Size of an Epidemic</a>.</li>
+<li><strong>Recommended:</strong> <span class="citation" data-cites="castro2020turning">Castro et al. (<a href="#ref-castro2020turning" role="doc-biblioref">2020</a>)</span>, the paper behind the second half of the lab. Read the abstract, the section on the SCIR model and Fig. 4 (pp.&nbsp;26190–26193).</li>
+<li><strong>Further reading:</strong> <span class="citation" data-cites="chowell2017fitting">Chowell (<a href="#ref-chowell2017fitting" role="doc-biblioref">2017</a>)</span>, a primer on fitting epidemic models with quantified uncertainty; <span class="citation" data-cites="keeling2008modeling">Keeling and Rohani (<a href="#ref-keeling2008modeling" role="doc-biblioref">2008</a>)</span>, Chapter 2, for the SIR model and its variants; <span class="citation" data-cites="cori2013new">Cori et al. (<a href="#ref-cori2013new" role="doc-biblioref">2013</a>)</span> and <span class="citation" data-cites="gostic2020practical"><span class="nocase">Gostic et al.</span> (<a href="#ref-gostic2020practical" role="doc-biblioref">2020</a>)</span>, on estimating the time-varying reproduction number.</li>
 </ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>After this session you should be able to:</p>
+<ol type="1">
+<li>Implement the SIR and SIS models with <code>solve_ivp</code> and verify the numerical solution against conserved quantities and exact formulas.</li>
+<li>Write the observation model that links an ODE solution to daily case counts, and fit it by nonlinear least squares.</li>
+<li>Define structural and practical identifiability, and explain why the early phase of an epidemic determines the growth rate but not <span class="math inline">\(R_0\)</span>.</li>
+<li>Define the time-varying reproduction number <span class="math inline">\(R_t\)</span> and relate it to the growth rate of the incidence.</li>
+<li>Explain, with the argument of <span class="citation" data-cites="castro2020turning">Castro et al. (<a href="#ref-castro2020turning" role="doc-biblioref">2020</a>)</span>, why the peak of an expanding epidemic cannot be forecast precisely, and report a forecast as a range rather than a single date.</li>
+</ol>
 </div>
 </div>
 <div class="callout callout-style-default callout-important callout-titled">
@@ -918,13 +942,36 @@ window.Quarto = {
 <p>Simulate SIR and SIS (this page and the next), fit the SIR model to incidence data, and test how well the peak can be predicted from early data.</p>
 </div>
 </div>
-<p>The SIR model is a small system of three ODEs <span class="citation" data-cites="kermack1927contribution keeling2008modeling">(<a href="#ref-kermack1927contribution" role="doc-biblioref">Kermack and McKendrick 1927</a>; <a href="#ref-keeling2008modeling" role="doc-biblioref">Keeling and Rohani 2008</a>)</span>. The <code>solve_ivp</code> workflow from <a href="../../modules/low-dimensional-dynamics/solve-ivp.html">Solving Initial Value Problems</a> applies unchanged: the state is now a vector.</p>
-<p><span class="math display">\[
+<p>The SIR model is a small system of three ODEs <span class="citation" data-cites="kermack1927contribution keeling2008modeling">(<a href="#ref-kermack1927contribution" role="doc-biblioref">Kermack and McKendrick 1927</a>; <a href="#ref-keeling2008modeling" role="doc-biblioref">Keeling and Rohani 2008, chap. 2</a>)</span>. The <code>solve_ivp</code> workflow from <a href="../../modules/low-dimensional-dynamics/solve-ivp.html">Solving Initial Value Problems</a> applies unchanged: the state is now a vector. <span id="eq-sir-lab"><span class="math display">\[
 \dot S = -\beta SI, \qquad \dot I = \beta SI - \gamma I, \qquad \dot R = \gamma I .
-\]</span></p>
-<p>The state has three components, but <span class="math inline">\(S + I + R = 1\)</span> is conserved, so only two are independent.</p>
+\tag{1}\]</span></span> Here <span class="math inline">\(S, I, R\)</span> are fractions of a closed population, <span class="math inline">\(\beta\)</span> is the transmission rate and <span class="math inline">\(\gamma\)</span> the recovery rate, both per day. Adding the three equations gives <span class="math inline">\(\frac{d}{dt}(S+I+R) = 0\)</span>, so <span class="math inline">\(S + I + R = 1\)</span> is conserved and only two components are independent.</p>
 <section id="prediction" class="level2">
 <h2 class="anchored" data-anchor-id="prediction">Prediction</h2>
+<p>Two exact results from session 5 tell you what the simulation must produce. Both follow from a conserved quantity.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Proposition (a first integral of the SIR model)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(R_0 = \beta/\gamma\)</span>. Along every solution of <a href="#eq-sir-lab" class="quarto-xref">Equation&nbsp;1</a> with <span class="math inline">\(S &gt; 0\)</span> the function <span class="math display">\[
+V(S, I) = S + I - \frac{1}{R_0}\ln S
+\]</span> is constant.</p>
+</div>
+</div>
+<p><em>Proof.</em> <span class="math inline">\(\dot V = \dot S + \dot I - \dot S/(R_0 S) = -\gamma I + \gamma I = 0\)</span>, since <span class="math inline">\(\dot S + \dot I = -\gamma I\)</span> and <span class="math inline">\(\dot S/(R_0 S) = -\gamma I\)</span>. <span class="math inline">\(\square\)</span></p>
+<p>Consequences <span class="citation" data-cites="hethcote2000mathematics keeling2008modeling">(<a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000</a>; <a href="#ref-keeling2008modeling" role="doc-biblioref">Keeling and Rohani 2008, chap. 2</a>)</span>:</p>
+<ul>
+<li><strong>Peak.</strong> <span class="math inline">\(\dot I = \gamma I (R_0 S - 1)\)</span> vanishes when <span class="math inline">\(S = 1/R_0\)</span>. Equating <span class="math inline">\(V\)</span> at <span class="math inline">\(t=0\)</span> and at the peak gives <span id="eq-imax"><span class="math display">\[
+I_{\max} = I_0 + S_0 - \frac{1}{R_0}\bigl(1 + \ln(R_0 S_0)\bigr), \qquad R_0 S_0 &gt; 1 .
+\tag{2}\]</span></span></li>
+<li><strong>Final size.</strong> As <span class="math inline">\(t \to \infty\)</span>, <span class="math inline">\(I \to 0\)</span>. Equating <span class="math inline">\(V\)</span> at <span class="math inline">\(t=0\)</span> and <span class="math inline">\(t=\infty\)</span> (with <span class="math inline">\(I_0 \to 0\)</span>) gives the final size relation <span class="math inline">\(\ln(S_0/S_\infty) = R_0(1 - S_\infty)\)</span> of <a href="../../modules/low-dimensional-dynamics/final-size.html">The Final Size of an Epidemic</a>.</li>
+<li><strong>Early growth.</strong> While <span class="math inline">\(S \approx S_0 \approx 1\)</span>, <span class="math inline">\(\dot I \approx (\beta - \gamma) I\)</span>, so <span class="math inline">\(I(t) \approx I_0 e^{(\beta - \gamma)t}\)</span> with doubling time <span class="math inline">\(\ln 2/(\beta - \gamma)\)</span>.</li>
+</ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -935,11 +982,11 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>For <span class="math inline">\(\beta = 0.3\)</span>, <span class="math inline">\(\gamma = 0.1\)</span>, <span class="math inline">\(S(0) = 0.99\)</span>, <span class="math inline">\(I(0) = 0.01\)</span>, use the formulas from <a href="../../modules/low-dimensional-dynamics/reproduction-number.html">The Reproduction Number</a> and <a href="../../modules/low-dimensional-dynamics/final-size.html">The Final Size of an Epidemic</a> to predict the peak prevalence <span class="math inline">\(I_{\max}\)</span> and the final size before you simulate.</p>
+<p>For <span class="math inline">\(\beta = 0.3\)</span>, <span class="math inline">\(\gamma = 0.1\)</span>, <span class="math inline">\(S(0) = 0.99\)</span>, <span class="math inline">\(I(0) = 0.01\)</span>, use <a href="#eq-imax" class="quarto-xref">Equation&nbsp;2</a> and the final size relation to predict the peak prevalence <span class="math inline">\(I_{\max}\)</span> and the final size before you simulate.</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -948,10 +995,10 @@ window.Quarto = {
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Here <span class="math inline">\(R_0 = 3\)</span>. The peak prevalence is <span class="math inline">\(I_{\max} = I_0 + S_0 - \frac{1}{R_0}\bigl(1 + \ln(R_0 S_0)\bigr) \approx 0.304\)</span>, reached when <span class="math inline">\(S = 1/R_0 \approx 0.333\)</span>. The final size relation <span class="math inline">\(\ln(S_0/S_\infty) = R_0 (1 - S_\infty)\)</span> gives <span class="math inline">\(S_\infty \approx 0.059\)</span>, so about 93% of the susceptibles are infected and <span class="math inline">\(R_\infty \approx 0.94\)</span>.</p>
-<div id="6dee2310" class="cell" data-execution_count="1">
+<div id="6d1dab7e" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> final_size, peak_prevalence</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"I_max = </span><span class="sc">{</span>peak_prevalence(<span class="fl">3.0</span>, <span class="fl">0.99</span>, <span class="fl">0.01</span>)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
@@ -987,7 +1034,7 @@ final size = 0.931</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -996,7 +1043,7 @@ final size = 0.931</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sir_model(t, y, beta, gamma):</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    s, i, r <span class="op">=</span> y</span>
@@ -1031,10 +1078,10 @@ Figure&nbsp;1: SIR dynamics for beta = 0.3, gamma = 0.1 (R0 = 3), S(0) = 0.99, I
 </div>
 </div>
 </section>
-<section id="validation" class="level2">
-<h2 class="anchored" data-anchor-id="validation">Validation</h2>
-<p>Check three facts against the theory: <span class="math inline">\(S + I + R\)</span> stays equal to 1, the peak of <span class="math inline">\(I\)</span> matches the formula, and the peak happens when <span class="math inline">\(S = 1/R_0\)</span>.</p>
-<div id="bb40499f" class="cell" data-execution_count="3">
+<section id="verification" class="level2">
+<h2 class="anchored" data-anchor-id="verification">Verification</h2>
+<p>Verification asks whether the code solves the equations you wrote down (see <a href="../../modules/low-dimensional-dynamics/modeling-workflow.html">The Modelling Workflow</a>). Check four facts against the theory: <span class="math inline">\(S + I + R\)</span> stays equal to 1, the first integral <span class="math inline">\(V\)</span> stays constant, the peak of <span class="math inline">\(I\)</span> matches <a href="#eq-imax" class="quarto-xref">Equation&nbsp;2</a>, and the peak happens when <span class="math inline">\(S = 1/R_0\)</span>. With tight tolerances, every discrepancy should be of the order of the tolerance.</p>
+<div id="daadd428" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1044,11 +1091,14 @@ Figure&nbsp;1: SIR dynamics for beta = 0.3, gamma = 0.1 (R0 = 3), S(0) = 0.99, I
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> solve_ivp(sir_model, (<span class="dv">0</span>, <span class="dv">160</span>), [<span class="fl">0.99</span>, <span class="fl">0.01</span>, <span class="fl">0.0</span>], args<span class="op">=</span>(<span class="fl">0.3</span>, <span class="fl">0.1</span>),</span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>                t_eval<span class="op">=</span>np.linspace(<span class="dv">0</span>, <span class="dv">160</span>, <span class="dv">4001</span>), rtol<span class="op">=</span><span class="fl">1e-9</span>, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>s, i, r <span class="op">=</span> sol.y</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"max |S+I+R-1| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">max</span>(np.<span class="bu">abs</span>(s <span class="op">+</span> i <span class="op">+</span> r <span class="op">-</span> <span class="dv">1</span>))<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"I_max simulated = </span><span class="sc">{</span>i<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.4f}</span><span class="ss">, formula = </span><span class="sc">{</span>peak_prevalence(<span class="fl">3.0</span>, <span class="fl">0.99</span>, <span class="fl">0.01</span>)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"S at the peak = </span><span class="sc">{</span>s[i.argmax()]<span class="sc">:.4f}</span><span class="ss">, 1/R0 = </span><span class="sc">{</span><span class="dv">1</span> <span class="op">/</span> <span class="dv">3</span><span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> s <span class="op">+</span> i <span class="op">-</span> np.log(s) <span class="op">/</span> <span class="dv">3</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"max |S+I+R-1| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">max</span>(np.<span class="bu">abs</span>(s <span class="op">+</span> i <span class="op">+</span> r <span class="op">-</span> <span class="dv">1</span>))<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"max |V(t)-V(0)| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">max</span>(np.<span class="bu">abs</span>(v <span class="op">-</span> v[<span class="dv">0</span>]))<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"I_max simulated = </span><span class="sc">{</span>i<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.4f}</span><span class="ss">, formula = </span><span class="sc">{</span>peak_prevalence(<span class="fl">3.0</span>, <span class="fl">0.99</span>, <span class="fl">0.01</span>)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"S at the peak = </span><span class="sc">{</span>s[i.argmax()]<span class="sc">:.4f}</span><span class="ss">, 1/R0 = </span><span class="sc">{</span><span class="dv">1</span> <span class="op">/</span> <span class="dv">3</span><span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>max |S+I+R-1| = 2.2e-16
+<pre><code>max |S+I+R-1| = 6.7e-16
+max |V(t)-V(0)| = 1.5e-09
 I_max simulated = 0.3038, formula = 0.3038
 S at the peak = 0.3331, 1/R0 = 0.3333</code></pre>
 </div>
@@ -1057,8 +1107,8 @@ S at the peak = 0.3331, 1/R0 = 0.3333</code></pre>
 <section id="what-to-look-for" class="level2">
 <h2 class="anchored" data-anchor-id="what-to-look-for">What to look for</h2>
 <ul>
-<li>The susceptible fraction decreases monotonically.</li>
-<li>The infected fraction rises, peaks and then falls.</li>
+<li>The susceptible fraction decreases monotonically, since <span class="math inline">\(\dot S = -\beta S I &lt; 0\)</span>.</li>
+<li>The infected fraction rises while <span class="math inline">\(S &gt; 1/R_0\)</span>, peaks and then falls.</li>
 <li>The recovered fraction grows monotonically.</li>
 <li>Changing <span class="math inline">\(\beta\)</span> mostly affects how fast the outbreak grows.</li>
 <li>Changing <span class="math inline">\(\gamma\)</span> mostly affects how quickly the outbreak resolves.</li>
@@ -1085,7 +1135,7 @@ S at the peak = 0.3331, 1/R0 = 0.3333</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1094,10 +1144,10 @@ S at the peak = 0.3331, 1/R0 = 0.3333</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>With <span class="math inline">\(\beta = 0.45\)</span> (<span class="math inline">\(R_0 = 4.5\)</span>) the peak rises from 0.30 to 0.45 and comes earlier, near day 17 instead of day 27. With <span class="math inline">\(\gamma = 0.15\)</span> (<span class="math inline">\(R_0 = 2\)</span>) the peak drops to 0.16 and the final size to 0.80; the epidemic is smaller, and it dies out a little sooner. With <span class="math inline">\(I(0) = 10^{-5}\)</span> the peak height (0.30) and the final size (0.94) barely change, but the peak moves from day 27 to about day 61.</p>
-<div id="385a2bae" class="cell" data-execution_count="4">
+<div id="042e5618" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> beta, gamma, i0 <span class="kw">in</span> [(<span class="fl">0.3</span>, <span class="fl">0.1</span>, <span class="fl">1e-2</span>), (<span class="fl">0.45</span>, <span class="fl">0.1</span>, <span class="fl">1e-2</span>), (<span class="fl">0.3</span>, <span class="fl">0.15</span>, <span class="fl">1e-2</span>), (<span class="fl">0.3</span>, <span class="fl">0.1</span>, <span class="fl">1e-5</span>)]:</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    run <span class="op">=</span> solve_ivp(sir_model, (<span class="dv">0</span>, <span class="dv">300</span>), [<span class="dv">1</span> <span class="op">-</span> i0, i0, <span class="fl">0.0</span>], args<span class="op">=</span>(beta, gamma),</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>                    t_eval<span class="op">=</span>np.linspace(<span class="dv">0</span>, <span class="dv">300</span>, <span class="dv">30001</span>), rtol<span class="op">=</span><span class="fl">1e-9</span>, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
@@ -1117,7 +1167,16 @@ beta=0.3, gamma=0.1, I0=1e-05: peak 0.30 on day 61, final R 0.94</code></pre>
 </section>
 <section id="interpretation" class="level2">
 <h2 class="anchored" data-anchor-id="interpretation">Interpretation</h2>
-<p><span class="math inline">\(\beta\)</span> and <span class="math inline">\(\gamma\)</span> enter the shape of the outbreak mainly through <span class="math inline">\(R_0 = \beta/\gamma\)</span> (peak height, final size) and <span class="math inline">\(\beta - \gamma\)</span> (early growth rate). The initial seed <span class="math inline">\(I(0)\)</span> shifts the curve in time but hardly changes its shape.</p>
+<p><span class="math inline">\(\beta\)</span> and <span class="math inline">\(\gamma\)</span> enter the shape of the outbreak mainly through <span class="math inline">\(R_0 = \beta/\gamma\)</span> (peak height, final size) and <span class="math inline">\(\beta - \gamma\)</span> (early growth rate). The initial seed <span class="math inline">\(I(0)\)</span> shifts the curve in time but hardly changes its shape. The shift has a simple explanation: during the exponential phase <span class="math inline">\(I(t) \approx I_0 e^{(\beta-\gamma)t}\)</span>, so dividing <span class="math inline">\(I_0\)</span> by 1000 delays the epidemic by about <span class="math inline">\(\ln(1000)/(\beta - \gamma) \approx 35\)</span> days, which is what the experiment shows (day 61 instead of day 27).</p>
+<p>This observation is the seed of the rest of the lab. If two very different parameter sets produce the same exponential phase, early data cannot tell them apart, and anything that depends on the parameters separately, such as the time of the peak, is poorly determined.</p>
+</section>
+<section id="limitations" class="level2">
+<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
+<ul>
+<li>The model assumes homogeneous mixing and constant rates. Interventions and behaviour change make <span class="math inline">\(\beta\)</span> depend on time, which <span class="citation" data-cites="castro2020turning">Castro et al. (<a href="#ref-castro2020turning" role="doc-biblioref">2020</a>)</span> model with an extra compartment for confined individuals (<a href="../../modules/low-dimensional-dynamics/peak-prediction.html">Predicting the Peak</a>).</li>
+<li>The infectious period is exponentially distributed with mean <span class="math inline">\(1/\gamma\)</span>: an individual who has been infectious for a week is as likely to recover tomorrow as one infected yesterday. Models with a latent class (SEIR) or with gamma-distributed periods change the timing but not the qualitative picture <span class="citation" data-cites="keeling2008modeling">(<a href="#ref-keeling2008modeling" role="doc-biblioref">Keeling and Rohani 2008, chap. 2</a>)</span>.</li>
+<li>The model is deterministic. At the start of an outbreak, when there are few infected individuals, chance matters, and an introduction with <span class="math inline">\(R_0 &gt; 1\)</span> can still die out.</li>
+</ul>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1128,14 +1187,99 @@ beta=0.3, gamma=0.1, I0=1e-05: peak 0.30 on day 61, final R 0.94</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Add Streamlit sliders for <span class="math inline">\(\beta\)</span>, <span class="math inline">\(\gamma\)</span> and <span class="math inline">\(I(0)\)</span>, following <a href="../../modules/low-dimensional-dynamics/budworm-streamlit.html">Budworm: a Streamlit App</a>. Show the peak prevalence formula next to the plot.</p>
+<p>Add Streamlit sliders for <span class="math inline">\(\beta\)</span>, <span class="math inline">\(\gamma\)</span> and <span class="math inline">\(I(0)\)</span>, following <a href="../../modules/low-dimensional-dynamics/budworm-streamlit.html">Budworm: a Streamlit App</a>. Show the peak prevalence formula <a href="#eq-imax" class="quarto-xref">Equation&nbsp;2</a> next to the plot.</p>
+</div>
+</div>
+</section>
+<section id="exercises" class="level2">
+<h2 class="anchored" data-anchor-id="exercises">Exercises</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise 1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Show that <span class="math inline">\(I_{\max}\)</span> in <a href="#eq-imax" class="quarto-xref">Equation&nbsp;2</a> is an increasing function of <span class="math inline">\(R_0\)</span> when <span class="math inline">\(S_0 = 1\)</span>, <span class="math inline">\(I_0 = 0\)</span>, and compute its limit as <span class="math inline">\(R_0 \to \infty\)</span>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>With <span class="math inline">\(S_0 = 1\)</span>, <span class="math inline">\(I_0 = 0\)</span>: <span class="math inline">\(I_{\max}(R_0) = 1 - (1 + \ln R_0)/R_0\)</span>. Its derivative is <span class="math inline">\(\frac{d}{dR_0}\bigl[-(1+\ln R_0)/R_0\bigr] = \ln R_0 / R_0^2 &gt; 0\)</span> for <span class="math inline">\(R_0 &gt; 1\)</span>. As <span class="math inline">\(R_0 \to \infty\)</span>, <span class="math inline">\((1 + \ln R_0)/R_0 \to 0\)</span>, so <span class="math inline">\(I_{\max} \to 1\)</span>: with a very transmissible infection almost everyone is infected at the same time.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise 2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Plot the level curves of <span class="math inline">\(V(S, I)\)</span> in the triangle <span class="math inline">\(S, I \ge 0\)</span>, <span class="math inline">\(S + I \le 1\)</span> for <span class="math inline">\(R_0 = 3\)</span>, and overlay the trajectory of <a href="#fig-sir" class="quarto-xref">Figure&nbsp;1</a>. What does the plot say about the possible fates of an epidemic?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Every trajectory lies on a level curve of <span class="math inline">\(V\)</span>, so the level curves <em>are</em> the trajectories in the <span class="math inline">\((S, I)\)</span> plane. Each curve starts near the line <span class="math inline">\(I = 0\)</span> at large <span class="math inline">\(S\)</span>, rises to a maximum at <span class="math inline">\(S = 1/R_0\)</span>, and returns to <span class="math inline">\(I = 0\)</span> at a smaller value <span class="math inline">\(S_\infty &lt; 1/R_0\)</span>. The plot shows at a glance that every epidemic ends with susceptibles left, and that the peak always occurs at <span class="math inline">\(S = 1/R_0\)</span>, whatever the initial condition.</p>
+<div id="59e0ac3a" class="cell" data-fig-height="4" data-fig-width="5" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>S, I <span class="op">=</span> np.meshgrid(np.linspace(<span class="fl">0.01</span>, <span class="dv">1</span>, <span class="dv">300</span>), np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">300</span>))</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>V <span class="op">=</span> np.where(S <span class="op">+</span> I <span class="op">&lt;=</span> <span class="dv">1</span>, S <span class="op">+</span> I <span class="op">-</span> np.log(S) <span class="op">/</span> <span class="dv">3</span>, np.nan)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">5</span>, <span class="dv">4</span>))</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>ax.contour(S, I, V, levels<span class="op">=</span><span class="dv">15</span>, colors<span class="op">=</span><span class="st">"0.6"</span>, linewidths<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>ax.plot(s, i, <span class="st">"tab:red"</span>, lw<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="st">"trajectory of the figure above"</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">1</span> <span class="op">/</span> <span class="dv">3</span>, color<span class="op">=</span><span class="st">"k"</span>, ls<span class="op">=</span><span class="st">":"</span>, label<span class="op">=</span><span class="st">"S = 1/R0"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"S"</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"I"</span>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="sir-simulation_files/figure-html/cell-6-output-1.png" width="470" height="374" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div>
 </section>
 <section id="run-locally" class="level2">
 <h2 class="anchored" data-anchor-id="run-locally">Run locally</h2>
 <p>To run the standalone script and show the plot:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> amlab/odes_1d/sir_model.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> amlab/odes_1d/sir_model.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="next" class="level2">
+<h2 class="anchored" data-anchor-id="next">Next</h2>
+<p><a href="../../modules/low-dimensional-dynamics/sis-simulation.html" class="btn btn-primary">Simulating the SIS Model</a></p>
 
 
 <!-- -->
@@ -1146,6 +1290,18 @@ beta=0.3, gamma=0.1, I0=1e-05: peak 0.30 on day 61, final R 0.94</code></pre>
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-castro2020turning" class="csl-entry" role="listitem">
 Castro, Mario, Saúl Ares, José A. Cuesta, and Susanna Manrubia. 2020. <span>“The Turning Point and End of an Expanding Epidemic Cannot Be Precisely Forecast.”</span> <em>Proceedings of the National Academy of Sciences</em> 117 (42): 26190–96. <a href="https://doi.org/10.1073/pnas.2007868117">https://doi.org/10.1073/pnas.2007868117</a>.
+</div>
+<div id="ref-chowell2017fitting" class="csl-entry" role="listitem">
+Chowell, Gerardo. 2017. <span>“Fitting Dynamic Models to Epidemic Outbreaks with Quantified Uncertainty: A Primer for Parameter Uncertainty, Identifiability, and Forecasts.”</span> <em>Infectious Disease Modelling</em> 2 (3): 379–98. <a href="https://doi.org/10.1016/j.idm.2017.08.001">https://doi.org/10.1016/j.idm.2017.08.001</a>.
+</div>
+<div id="ref-cori2013new" class="csl-entry" role="listitem">
+Cori, Anne, Neil M. Ferguson, Christophe Fraser, and Simon Cauchemez. 2013. <span>“A New Framework and Software to Estimate Time-Varying Reproduction Numbers During Epidemics.”</span> <em>American Journal of Epidemiology</em> 178 (9): 1505–12. <a href="https://doi.org/10.1093/aje/kwt133">https://doi.org/10.1093/aje/kwt133</a>.
+</div>
+<div id="ref-gostic2020practical" class="csl-entry" role="listitem">
+<span class="nocase">Gostic, Katelyn M., Lauren McGough, Edward B. Baskerville, Sam Abbott, et al.</span> 2020. <span>“Practical Considerations for Measuring the Effective Reproductive Number, <span><span class="math inline">\(R_t\)</span></span>.”</span> <em>PLOS Computational Biology</em> 16 (12): e1008409. <a href="https://doi.org/10.1371/journal.pcbi.1008409">https://doi.org/10.1371/journal.pcbi.1008409</a>.
+</div>
+<div id="ref-hethcote2000mathematics" class="csl-entry" role="listitem">
+Hethcote, Herbert W. 2000. <span>“The Mathematics of Infectious Diseases.”</span> <em>SIAM Review</em> 42 (4): 599–653. <a href="https://doi.org/10.1137/S0036144500371907">https://doi.org/10.1137/S0036144500371907</a>.
 </div>
 <div id="ref-keeling2008modeling" class="csl-entry" role="listitem">
 Keeling, Matt J., and Pejman Rohani. 2008. <em>Modeling Infectious Diseases in Humans and Animals</em>. Princeton University Press.
@@ -1780,181 +1936,265 @@ Kermack, William O., and Anderson G. McKendrick. 1927. <span>“A Contribution t
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Simulating the SIR Model"</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics"</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reading</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Compulsory:** @castro2020turning.</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Course material:** <span class="co">[</span><span class="ot">Compartmental Models</span><span class="co">](compartmental-models.qmd)</span>, <span class="co">[</span><span class="ot">The Reproduction Number</span><span class="co">](reproduction-number.qmd)</span>, <span class="co">[</span><span class="ot">The Final Size of an Epidemic</span><span class="co">](final-size.qmd)</span>.</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="fu">## Core activity</span></span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>Simulate SIR and SIS (this page and the next), fit the SIR model to incidence data, and test how well the peak can be predicted from early data.</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>The SIR model is a small system of three ODEs <span class="co">[</span><span class="ot">@kermack1927contribution; @keeling2008modeling</span><span class="co">]</span>. The <span class="in">`solve_ivp`</span> workflow from <span class="co">[</span><span class="ot">Solving Initial Value Problems</span><span class="co">](solve-ivp.qmd)</span> applies unchanged: the state is now a vector.</span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>\dot S = -\beta SI, \qquad \dot I = \beta SI - \gamma I, \qquad \dot R = \gamma I .</span>
-<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>The state has three components, but $S + I + R = 1$ is conserved, so only two are independent.</span>
-<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="fu">## Prediction</span></span>
-<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
-<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>For $\beta = 0.3$, $\gamma = 0.1$, $S(0) = 0.99$, $I(0) = 0.01$, use the formulas from <span class="co">[</span><span class="ot">The Reproduction Number</span><span class="co">](reproduction-number.qmd)</span> and <span class="co">[</span><span class="ot">The Final Size of an Epidemic</span><span class="co">](final-size.qmd)</span> to predict the peak prevalence $I_{\max}$ and the final size before you simulate.</span>
-<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
-<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>Here $R_0 = 3$. The peak prevalence is $I_{\max} = I_0 + S_0 - \frac{1}{R_0}\bigl(1 + \ln(R_0 S_0)\bigr) \approx 0.304$, reached when $S = 1/R_0 \approx 0.333$. The final size relation $\ln(S_0/S_\infty) = R_0 (1 - S_\infty)$ gives $S_\infty \approx 0.059$, so about 93% of the susceptibles are infected and $R_\infty \approx 0.94$.</span>
-<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> final_size, peak_prevalence</span>
-<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"I_max = </span><span class="sc">{</span>peak_prevalence(<span class="fl">3.0</span>, <span class="fl">0.99</span>, <span class="fl">0.01</span>)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"final size = </span><span class="sc">{</span>final_size(<span class="fl">3.0</span>, <span class="fl">0.99</span>)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implementation</span></span>
-<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
-<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a>Complete the right-hand side of the SIR model. The solver only needs one function that returns the three derivatives.</span>
-<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
-<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sir_model(t, y, beta, gamma):</span>
-<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a>    s, i, r <span class="op">=</span> y</span>
-<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a>    dsdt <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span></span>
-<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a>    didt <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span></span>
-<span id="cb11-61"><a href="#cb11-61" aria-hidden="true" tabindex="-1"></a>    drdt <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span></span>
-<span id="cb11-62"><a href="#cb11-62" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [dsdt, didt, drdt]</span>
-<span id="cb11-63"><a href="#cb11-63" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb11-64"><a href="#cb11-64" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb11-65"><a href="#cb11-65" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-66"><a href="#cb11-66" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
-<span id="cb11-68"><a href="#cb11-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-69"><a href="#cb11-69" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
-<span id="cb11-70"><a href="#cb11-70" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sir_model(t, y, beta, gamma):</span>
-<span id="cb11-71"><a href="#cb11-71" aria-hidden="true" tabindex="-1"></a>    s, i, r <span class="op">=</span> y</span>
-<span id="cb11-72"><a href="#cb11-72" aria-hidden="true" tabindex="-1"></a>    dsdt <span class="op">=</span> <span class="op">-</span>beta <span class="op">*</span> s <span class="op">*</span> i</span>
-<span id="cb11-73"><a href="#cb11-73" aria-hidden="true" tabindex="-1"></a>    didt <span class="op">=</span> beta <span class="op">*</span> s <span class="op">*</span> i <span class="op">-</span> gamma <span class="op">*</span> i</span>
-<span id="cb11-74"><a href="#cb11-74" aria-hidden="true" tabindex="-1"></a>    drdt <span class="op">=</span> gamma <span class="op">*</span> i</span>
-<span id="cb11-75"><a href="#cb11-75" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [dsdt, didt, drdt]</span>
-<span id="cb11-76"><a href="#cb11-76" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb11-77"><a href="#cb11-77" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb11-78"><a href="#cb11-78" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-79"><a href="#cb11-79" aria-hidden="true" tabindex="-1"></a>The solver call follows the usual pattern:</span>
-<span id="cb11-80"><a href="#cb11-80" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-81"><a href="#cb11-81" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
-<span id="cb11-82"><a href="#cb11-82" aria-hidden="true" tabindex="-1"></a>solution <span class="op">=</span> solve_ivp(</span>
-<span id="cb11-83"><a href="#cb11-83" aria-hidden="true" tabindex="-1"></a>    sir_model,</span>
-<span id="cb11-84"><a href="#cb11-84" aria-hidden="true" tabindex="-1"></a>    t_span<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">160</span>),</span>
-<span id="cb11-85"><a href="#cb11-85" aria-hidden="true" tabindex="-1"></a>    y0<span class="op">=</span>[<span class="fl">0.99</span>, <span class="fl">0.01</span>, <span class="fl">0.0</span>],</span>
-<span id="cb11-86"><a href="#cb11-86" aria-hidden="true" tabindex="-1"></a>    args<span class="op">=</span>(<span class="fl">0.3</span>, <span class="fl">0.1</span>),</span>
-<span id="cb11-87"><a href="#cb11-87" aria-hidden="true" tabindex="-1"></a>    t_eval<span class="op">=</span>np.linspace(<span class="dv">0</span>, <span class="dv">160</span>, <span class="dv">1000</span>),</span>
-<span id="cb11-88"><a href="#cb11-88" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb11-89"><a href="#cb11-89" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb11-90"><a href="#cb11-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-91"><a href="#cb11-91" aria-hidden="true" tabindex="-1"></a>The reference implementation <span class="in">`amlab/odes_1d/sir_model.py`</span> provides <span class="in">`sir_model`</span> and the plotting helper <span class="in">`plot_sir_model`</span>.</span>
-<span id="cb11-92"><a href="#cb11-92" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-95"><a href="#cb11-95" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb11-96"><a href="#cb11-96" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-sir</span></span>
-<span id="cb11-97"><a href="#cb11-97" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "SIR dynamics for beta = 0.3, gamma = 0.1 (R0 = 3), S(0) = 0.99, I(0) = 0.01."</span></span>
-<span id="cb11-98"><a href="#cb11-98" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 8</span></span>
-<span id="cb11-99"><a href="#cb11-99" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4</span></span>
-<span id="cb11-100"><a href="#cb11-100" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb11-101"><a href="#cb11-101" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb11-102"><a href="#cb11-102" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-103"><a href="#cb11-103" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_1d.sir_model <span class="im">import</span> plot_sir_model</span>
-<span id="cb11-104"><a href="#cb11-104" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-105"><a href="#cb11-105" aria-hidden="true" tabindex="-1"></a>plot_sir_model(beta<span class="op">=</span><span class="fl">0.3</span>, gamma<span class="op">=</span><span class="fl">0.1</span>, s0<span class="op">=</span><span class="fl">0.99</span>, i0<span class="op">=</span><span class="fl">0.01</span>, r0<span class="op">=</span><span class="fl">0.0</span>, t_show<span class="op">=</span><span class="dv">160</span>)</span>
-<span id="cb11-106"><a href="#cb11-106" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb11-107"><a href="#cb11-107" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
-<span id="cb11-108"><a href="#cb11-108" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb11-109"><a href="#cb11-109" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-110"><a href="#cb11-110" aria-hidden="true" tabindex="-1"></a><span class="fu">## Validation</span></span>
-<span id="cb11-111"><a href="#cb11-111" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-112"><a href="#cb11-112" aria-hidden="true" tabindex="-1"></a>Check three facts against the theory: $S + I + R$ stays equal to 1, the peak of $I$ matches the formula, and the peak happens when $S = 1/R_0$.</span>
-<span id="cb11-113"><a href="#cb11-113" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-116"><a href="#cb11-116" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb11-117"><a href="#cb11-117" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb11-118"><a href="#cb11-118" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
-<span id="cb11-119"><a href="#cb11-119" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-120"><a href="#cb11-120" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> peak_prevalence</span>
-<span id="cb11-121"><a href="#cb11-121" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_1d.sir_model <span class="im">import</span> sir_model</span>
-<span id="cb11-122"><a href="#cb11-122" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-123"><a href="#cb11-123" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> solve_ivp(sir_model, (<span class="dv">0</span>, <span class="dv">160</span>), [<span class="fl">0.99</span>, <span class="fl">0.01</span>, <span class="fl">0.0</span>], args<span class="op">=</span>(<span class="fl">0.3</span>, <span class="fl">0.1</span>),</span>
-<span id="cb11-124"><a href="#cb11-124" aria-hidden="true" tabindex="-1"></a>                t_eval<span class="op">=</span>np.linspace(<span class="dv">0</span>, <span class="dv">160</span>, <span class="dv">4001</span>), rtol<span class="op">=</span><span class="fl">1e-9</span>, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
-<span id="cb11-125"><a href="#cb11-125" aria-hidden="true" tabindex="-1"></a>s, i, r <span class="op">=</span> sol.y</span>
-<span id="cb11-126"><a href="#cb11-126" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"max |S+I+R-1| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">max</span>(np.<span class="bu">abs</span>(s <span class="op">+</span> i <span class="op">+</span> r <span class="op">-</span> <span class="dv">1</span>))<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
-<span id="cb11-127"><a href="#cb11-127" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"I_max simulated = </span><span class="sc">{</span>i<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.4f}</span><span class="ss">, formula = </span><span class="sc">{</span>peak_prevalence(<span class="fl">3.0</span>, <span class="fl">0.99</span>, <span class="fl">0.01</span>)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
-<span id="cb11-128"><a href="#cb11-128" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"S at the peak = </span><span class="sc">{</span>s[i.argmax()]<span class="sc">:.4f}</span><span class="ss">, 1/R0 = </span><span class="sc">{</span><span class="dv">1</span> <span class="op">/</span> <span class="dv">3</span><span class="sc">:.4f}</span><span class="ss">"</span>)</span>
-<span id="cb11-129"><a href="#cb11-129" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb11-130"><a href="#cb11-130" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-131"><a href="#cb11-131" aria-hidden="true" tabindex="-1"></a><span class="fu">## What to look for</span></span>
-<span id="cb11-132"><a href="#cb11-132" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-133"><a href="#cb11-133" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The susceptible fraction decreases monotonically.</span>
-<span id="cb11-134"><a href="#cb11-134" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The infected fraction rises, peaks and then falls.</span>
-<span id="cb11-135"><a href="#cb11-135" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The recovered fraction grows monotonically.</span>
-<span id="cb11-136"><a href="#cb11-136" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Changing $\beta$ mostly affects how fast the outbreak grows.</span>
-<span id="cb11-137"><a href="#cb11-137" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Changing $\gamma$ mostly affects how quickly the outbreak resolves.</span>
-<span id="cb11-138"><a href="#cb11-138" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-139"><a href="#cb11-139" aria-hidden="true" tabindex="-1"></a><span class="fu">## Experiment</span></span>
-<span id="cb11-140"><a href="#cb11-140" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-141"><a href="#cb11-141" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb11-142"><a href="#cb11-142" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
-<span id="cb11-143"><a href="#cb11-143" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-144"><a href="#cb11-144" aria-hidden="true" tabindex="-1"></a>Start from $\beta = 0.3$, $\gamma = 0.1$, $I(0) = 0.01$ and change one thing at a time.</span>
-<span id="cb11-145"><a href="#cb11-145" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-146"><a href="#cb11-146" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Increase $\beta$ with $\gamma$ fixed. What happens to the height and the time of the peak?</span>
-<span id="cb11-147"><a href="#cb11-147" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Increase $\gamma$ with $\beta$ fixed. Does the epidemic end sooner? Is it smaller?</span>
-<span id="cb11-148"><a href="#cb11-148" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Change $I(0)$ from $10^{-2}$ to $10^{-5}$. Which quantities change: peak height, peak time, final size?</span>
-<span id="cb11-149"><a href="#cb11-149" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb11-150"><a href="#cb11-150" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-151"><a href="#cb11-151" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb11-152"><a href="#cb11-152" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
-<span id="cb11-153"><a href="#cb11-153" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-154"><a href="#cb11-154" aria-hidden="true" tabindex="-1"></a>With $\beta = 0.45$ ($R_0 = 4.5$) the peak rises from 0.30 to 0.45 and comes earlier, near day 17 instead of day 27. With $\gamma = 0.15$ ($R_0 = 2$) the peak drops to 0.16 and the final size to 0.80; the epidemic is smaller, and it dies out a little sooner. With $I(0) = 10^{-5}$ the peak height (0.30) and the final size (0.94) barely change, but the peak moves from day 27 to about day 61.</span>
-<span id="cb11-155"><a href="#cb11-155" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-158"><a href="#cb11-158" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb11-159"><a href="#cb11-159" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> beta, gamma, i0 <span class="kw">in</span> [(<span class="fl">0.3</span>, <span class="fl">0.1</span>, <span class="fl">1e-2</span>), (<span class="fl">0.45</span>, <span class="fl">0.1</span>, <span class="fl">1e-2</span>), (<span class="fl">0.3</span>, <span class="fl">0.15</span>, <span class="fl">1e-2</span>), (<span class="fl">0.3</span>, <span class="fl">0.1</span>, <span class="fl">1e-5</span>)]:</span>
-<span id="cb11-160"><a href="#cb11-160" aria-hidden="true" tabindex="-1"></a>    run <span class="op">=</span> solve_ivp(sir_model, (<span class="dv">0</span>, <span class="dv">300</span>), [<span class="dv">1</span> <span class="op">-</span> i0, i0, <span class="fl">0.0</span>], args<span class="op">=</span>(beta, gamma),</span>
-<span id="cb11-161"><a href="#cb11-161" aria-hidden="true" tabindex="-1"></a>                    t_eval<span class="op">=</span>np.linspace(<span class="dv">0</span>, <span class="dv">300</span>, <span class="dv">30001</span>), rtol<span class="op">=</span><span class="fl">1e-9</span>, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
-<span id="cb11-162"><a href="#cb11-162" aria-hidden="true" tabindex="-1"></a>    i_run <span class="op">=</span> run.y[<span class="dv">1</span>]</span>
-<span id="cb11-163"><a href="#cb11-163" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"beta=</span><span class="sc">{</span>beta<span class="sc">}</span><span class="ss">, gamma=</span><span class="sc">{</span>gamma<span class="sc">}</span><span class="ss">, I0=</span><span class="sc">{</span>i0<span class="sc">:.0e}</span><span class="ss">: peak </span><span class="sc">{</span>i_run<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss"> "</span></span>
-<span id="cb11-164"><a href="#cb11-164" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"on day </span><span class="sc">{</span>run<span class="sc">.</span>t[i_run.argmax()]<span class="sc">:.0f}</span><span class="ss">, final R </span><span class="sc">{</span>run<span class="sc">.</span>y[<span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
-<span id="cb11-165"><a href="#cb11-165" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb11-166"><a href="#cb11-166" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb11-167"><a href="#cb11-167" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-168"><a href="#cb11-168" aria-hidden="true" tabindex="-1"></a><span class="fu">## Interpretation</span></span>
-<span id="cb11-169"><a href="#cb11-169" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-170"><a href="#cb11-170" aria-hidden="true" tabindex="-1"></a>$\beta$ and $\gamma$ enter the shape of the outbreak mainly through $R_0 = \beta/\gamma$ (peak height, final size) and $\beta - \gamma$ (early growth rate). The initial seed $I(0)$ shifts the curve in time but hardly changes its shape.</span>
-<span id="cb11-171"><a href="#cb11-171" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-172"><a href="#cb11-172" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
-<span id="cb11-173"><a href="#cb11-173" aria-hidden="true" tabindex="-1"></a><span class="fu">## Optional extension</span></span>
-<span id="cb11-174"><a href="#cb11-174" aria-hidden="true" tabindex="-1"></a>Add Streamlit sliders for $\beta$, $\gamma$ and $I(0)$, following <span class="co">[</span><span class="ot">Budworm: a Streamlit App</span><span class="co">](budworm-streamlit.qmd)</span>. Show the peak prevalence formula next to the plot.</span>
-<span id="cb11-175"><a href="#cb11-175" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb11-176"><a href="#cb11-176" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-177"><a href="#cb11-177" aria-hidden="true" tabindex="-1"></a><span class="fu">## Run locally</span></span>
-<span id="cb11-178"><a href="#cb11-178" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-179"><a href="#cb11-179" aria-hidden="true" tabindex="-1"></a>To run the standalone script and show the plot:</span>
-<span id="cb11-180"><a href="#cb11-180" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-181"><a href="#cb11-181" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
-<span id="cb11-182"><a href="#cb11-182" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> amlab/odes_1d/sir_model.py</span>
-<span id="cb11-183"><a href="#cb11-183" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Simulating the SIR Model"</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics · Session 6"</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reading</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Course material:** the four pages of this lab, and the session 5 pages <span class="co">[</span><span class="ot">Compartmental Models</span><span class="co">](compartmental-models.qmd)</span>, <span class="co">[</span><span class="ot">The Reproduction Number</span><span class="co">](reproduction-number.qmd)</span> and <span class="co">[</span><span class="ot">The Final Size of an Epidemic</span><span class="co">](final-size.qmd)</span>.</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Recommended:** @castro2020turning, the paper behind the second half of the lab. Read the abstract, the section on the SCIR model and Fig. 4 (pp. 26190–26193).</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Further reading:** @chowell2017fitting, a primer on fitting epidemic models with quantified uncertainty; @keeling2008modeling, Chapter 2, for the SIR model and its variants; @cori2013new and @gostic2020practical, on estimating the time-varying reproduction number.</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="fu">## Learning objectives</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>After this session you should be able to:</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Implement the SIR and SIS models with <span class="in">`solve_ivp`</span> and verify the numerical solution against conserved quantities and exact formulas.</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Write the observation model that links an ODE solution to daily case counts, and fit it by nonlinear least squares.</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Define structural and practical identifiability, and explain why the early phase of an epidemic determines the growth rate but not $R_0$.</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Define the time-varying reproduction number $R_t$ and relate it to the growth rate of the incidence.</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>Explain, with the argument of @castro2020turning, why the peak of an expanding epidemic cannot be forecast precisely, and report a forecast as a range rather than a single date.</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a><span class="fu">## Core activity</span></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>Simulate SIR and SIS (this page and the next), fit the SIR model to incidence data, and test how well the peak can be predicted from early data.</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>The SIR model is a small system of three ODEs <span class="co">[</span><span class="ot">@kermack1927contribution; @keeling2008modeling, Chapter 2</span><span class="co">]</span>. The <span class="in">`solve_ivp`</span> workflow from <span class="co">[</span><span class="ot">Solving Initial Value Problems</span><span class="co">](solve-ivp.qmd)</span> applies unchanged: the state is now a vector.</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>\dot S = -\beta SI, \qquad \dot I = \beta SI - \gamma I, \qquad \dot R = \gamma I .</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>$$ {#eq-sir-lab}</span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>Here $S, I, R$ are fractions of a closed population, $\beta$ is the transmission rate and $\gamma$ the recovery rate, both per day. Adding the three equations gives $\frac{d}{dt}(S+I+R) = 0$, so $S + I + R = 1$ is conserved and only two components are independent.</span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a><span class="fu">## Prediction</span></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>Two exact results from session 5 tell you what the simulation must produce. Both follow from a conserved quantity.</span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a><span class="fu">## Proposition (a first integral of the SIR model)</span></span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a>Let $R_0 = \beta/\gamma$. Along every solution of @eq-sir-lab with $S &gt; 0$ the function</span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a>V(S, I) = S + I - \frac{1}{R_0}\ln S</span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a>is constant.</span>
+<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a>*Proof.* $\dot V = \dot S + \dot I - \dot S/(R_0 S) = -\gamma I + \gamma I = 0$, since $\dot S + \dot I = -\gamma I$ and $\dot S/(R_0 S) = -\gamma I$. $\square$</span>
+<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a>Consequences <span class="co">[</span><span class="ot">@hethcote2000mathematics; @keeling2008modeling, Chapter 2</span><span class="co">]</span>:</span>
+<span id="cb12-52"><a href="#cb12-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-53"><a href="#cb12-53" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Peak.** $\dot I = \gamma I (R_0 S - 1)$ vanishes when $S = 1/R_0$. Equating $V$ at $t=0$ and at the peak gives</span>
+<span id="cb12-54"><a href="#cb12-54" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb12-55"><a href="#cb12-55" aria-hidden="true" tabindex="-1"></a>I_{\max} = I_0 + S_0 - \frac{1}{R_0}\bigl(1 + \ln(R_0 S_0)\bigr), \qquad R_0 S_0 &gt; 1 .</span>
+<span id="cb12-56"><a href="#cb12-56" aria-hidden="true" tabindex="-1"></a>$$ {#eq-imax}</span>
+<span id="cb12-57"><a href="#cb12-57" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Final size.** As $t \to \infty$, $I \to 0$. Equating $V$ at $t=0$ and $t=\infty$ (with $I_0 \to 0$) gives the final size relation $\ln(S_0/S_\infty) = R_0(1 - S_\infty)$ of <span class="co">[</span><span class="ot">The Final Size of an Epidemic</span><span class="co">](final-size.qmd)</span>.</span>
+<span id="cb12-58"><a href="#cb12-58" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Early growth.** While $S \approx S_0 \approx 1$, $\dot I \approx (\beta - \gamma) I$, so $I(t) \approx I_0 e^{(\beta - \gamma)t}$ with doubling time $\ln 2/(\beta - \gamma)$.</span>
+<span id="cb12-59"><a href="#cb12-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-60"><a href="#cb12-60" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb12-61"><a href="#cb12-61" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb12-62"><a href="#cb12-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-63"><a href="#cb12-63" aria-hidden="true" tabindex="-1"></a>For $\beta = 0.3$, $\gamma = 0.1$, $S(0) = 0.99$, $I(0) = 0.01$, use @eq-imax and the final size relation to predict the peak prevalence $I_{\max}$ and the final size before you simulate.</span>
+<span id="cb12-64"><a href="#cb12-64" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-65"><a href="#cb12-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-66"><a href="#cb12-66" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb12-67"><a href="#cb12-67" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb12-68"><a href="#cb12-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-69"><a href="#cb12-69" aria-hidden="true" tabindex="-1"></a>Here $R_0 = 3$. The peak prevalence is $I_{\max} = I_0 + S_0 - \frac{1}{R_0}\bigl(1 + \ln(R_0 S_0)\bigr) \approx 0.304$, reached when $S = 1/R_0 \approx 0.333$. The final size relation $\ln(S_0/S_\infty) = R_0 (1 - S_\infty)$ gives $S_\infty \approx 0.059$, so about 93% of the susceptibles are infected and $R_\infty \approx 0.94$.</span>
+<span id="cb12-70"><a href="#cb12-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-73"><a href="#cb12-73" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb12-74"><a href="#cb12-74" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> final_size, peak_prevalence</span>
+<span id="cb12-75"><a href="#cb12-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-76"><a href="#cb12-76" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"I_max = </span><span class="sc">{</span>peak_prevalence(<span class="fl">3.0</span>, <span class="fl">0.99</span>, <span class="fl">0.01</span>)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb12-77"><a href="#cb12-77" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"final size = </span><span class="sc">{</span>final_size(<span class="fl">3.0</span>, <span class="fl">0.99</span>)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb12-78"><a href="#cb12-78" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb12-79"><a href="#cb12-79" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-80"><a href="#cb12-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-81"><a href="#cb12-81" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implementation</span></span>
+<span id="cb12-82"><a href="#cb12-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-83"><a href="#cb12-83" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb12-84"><a href="#cb12-84" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb12-85"><a href="#cb12-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-86"><a href="#cb12-86" aria-hidden="true" tabindex="-1"></a>Complete the right-hand side of the SIR model. The solver only needs one function that returns the three derivatives.</span>
+<span id="cb12-87"><a href="#cb12-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-88"><a href="#cb12-88" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb12-89"><a href="#cb12-89" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sir_model(t, y, beta, gamma):</span>
+<span id="cb12-90"><a href="#cb12-90" aria-hidden="true" tabindex="-1"></a>    s, i, r <span class="op">=</span> y</span>
+<span id="cb12-91"><a href="#cb12-91" aria-hidden="true" tabindex="-1"></a>    dsdt <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span></span>
+<span id="cb12-92"><a href="#cb12-92" aria-hidden="true" tabindex="-1"></a>    didt <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span></span>
+<span id="cb12-93"><a href="#cb12-93" aria-hidden="true" tabindex="-1"></a>    drdt <span class="op">=</span> <span class="co"># </span><span class="al">TODO</span></span>
+<span id="cb12-94"><a href="#cb12-94" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [dsdt, didt, drdt]</span>
+<span id="cb12-95"><a href="#cb12-95" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb12-96"><a href="#cb12-96" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-97"><a href="#cb12-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-98"><a href="#cb12-98" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb12-99"><a href="#cb12-99" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb12-100"><a href="#cb12-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-101"><a href="#cb12-101" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb12-102"><a href="#cb12-102" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sir_model(t, y, beta, gamma):</span>
+<span id="cb12-103"><a href="#cb12-103" aria-hidden="true" tabindex="-1"></a>    s, i, r <span class="op">=</span> y</span>
+<span id="cb12-104"><a href="#cb12-104" aria-hidden="true" tabindex="-1"></a>    dsdt <span class="op">=</span> <span class="op">-</span>beta <span class="op">*</span> s <span class="op">*</span> i</span>
+<span id="cb12-105"><a href="#cb12-105" aria-hidden="true" tabindex="-1"></a>    didt <span class="op">=</span> beta <span class="op">*</span> s <span class="op">*</span> i <span class="op">-</span> gamma <span class="op">*</span> i</span>
+<span id="cb12-106"><a href="#cb12-106" aria-hidden="true" tabindex="-1"></a>    drdt <span class="op">=</span> gamma <span class="op">*</span> i</span>
+<span id="cb12-107"><a href="#cb12-107" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [dsdt, didt, drdt]</span>
+<span id="cb12-108"><a href="#cb12-108" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb12-109"><a href="#cb12-109" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-110"><a href="#cb12-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-111"><a href="#cb12-111" aria-hidden="true" tabindex="-1"></a>The solver call follows the usual pattern:</span>
+<span id="cb12-112"><a href="#cb12-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-113"><a href="#cb12-113" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb12-114"><a href="#cb12-114" aria-hidden="true" tabindex="-1"></a>solution <span class="op">=</span> solve_ivp(</span>
+<span id="cb12-115"><a href="#cb12-115" aria-hidden="true" tabindex="-1"></a>    sir_model,</span>
+<span id="cb12-116"><a href="#cb12-116" aria-hidden="true" tabindex="-1"></a>    t_span<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">160</span>),</span>
+<span id="cb12-117"><a href="#cb12-117" aria-hidden="true" tabindex="-1"></a>    y0<span class="op">=</span>[<span class="fl">0.99</span>, <span class="fl">0.01</span>, <span class="fl">0.0</span>],</span>
+<span id="cb12-118"><a href="#cb12-118" aria-hidden="true" tabindex="-1"></a>    args<span class="op">=</span>(<span class="fl">0.3</span>, <span class="fl">0.1</span>),</span>
+<span id="cb12-119"><a href="#cb12-119" aria-hidden="true" tabindex="-1"></a>    t_eval<span class="op">=</span>np.linspace(<span class="dv">0</span>, <span class="dv">160</span>, <span class="dv">1000</span>),</span>
+<span id="cb12-120"><a href="#cb12-120" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-121"><a href="#cb12-121" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb12-122"><a href="#cb12-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-123"><a href="#cb12-123" aria-hidden="true" tabindex="-1"></a>The reference implementation <span class="in">`amlab/odes_1d/sir_model.py`</span> provides <span class="in">`sir_model`</span> and the plotting helper <span class="in">`plot_sir_model`</span>.</span>
+<span id="cb12-124"><a href="#cb12-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-127"><a href="#cb12-127" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb12-128"><a href="#cb12-128" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-sir</span></span>
+<span id="cb12-129"><a href="#cb12-129" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "SIR dynamics for beta = 0.3, gamma = 0.1 (R0 = 3), S(0) = 0.99, I(0) = 0.01."</span></span>
+<span id="cb12-130"><a href="#cb12-130" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 8</span></span>
+<span id="cb12-131"><a href="#cb12-131" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4</span></span>
+<span id="cb12-132"><a href="#cb12-132" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb12-133"><a href="#cb12-133" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb12-134"><a href="#cb12-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-135"><a href="#cb12-135" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_1d.sir_model <span class="im">import</span> plot_sir_model</span>
+<span id="cb12-136"><a href="#cb12-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-137"><a href="#cb12-137" aria-hidden="true" tabindex="-1"></a>plot_sir_model(beta<span class="op">=</span><span class="fl">0.3</span>, gamma<span class="op">=</span><span class="fl">0.1</span>, s0<span class="op">=</span><span class="fl">0.99</span>, i0<span class="op">=</span><span class="fl">0.01</span>, r0<span class="op">=</span><span class="fl">0.0</span>, t_show<span class="op">=</span><span class="dv">160</span>)</span>
+<span id="cb12-138"><a href="#cb12-138" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb12-139"><a href="#cb12-139" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
+<span id="cb12-140"><a href="#cb12-140" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb12-141"><a href="#cb12-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-142"><a href="#cb12-142" aria-hidden="true" tabindex="-1"></a><span class="fu">## Verification</span></span>
+<span id="cb12-143"><a href="#cb12-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-144"><a href="#cb12-144" aria-hidden="true" tabindex="-1"></a>Verification asks whether the code solves the equations you wrote down (see <span class="co">[</span><span class="ot">The Modelling Workflow</span><span class="co">](modeling-workflow.qmd)</span>). Check four facts against the theory: $S + I + R$ stays equal to 1, the first integral $V$ stays constant, the peak of $I$ matches @eq-imax, and the peak happens when $S = 1/R_0$. With tight tolerances, every discrepancy should be of the order of the tolerance.</span>
+<span id="cb12-145"><a href="#cb12-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-148"><a href="#cb12-148" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb12-149"><a href="#cb12-149" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb12-150"><a href="#cb12-150" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
+<span id="cb12-151"><a href="#cb12-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-152"><a href="#cb12-152" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> peak_prevalence</span>
+<span id="cb12-153"><a href="#cb12-153" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_1d.sir_model <span class="im">import</span> sir_model</span>
+<span id="cb12-154"><a href="#cb12-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-155"><a href="#cb12-155" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> solve_ivp(sir_model, (<span class="dv">0</span>, <span class="dv">160</span>), [<span class="fl">0.99</span>, <span class="fl">0.01</span>, <span class="fl">0.0</span>], args<span class="op">=</span>(<span class="fl">0.3</span>, <span class="fl">0.1</span>),</span>
+<span id="cb12-156"><a href="#cb12-156" aria-hidden="true" tabindex="-1"></a>                t_eval<span class="op">=</span>np.linspace(<span class="dv">0</span>, <span class="dv">160</span>, <span class="dv">4001</span>), rtol<span class="op">=</span><span class="fl">1e-9</span>, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb12-157"><a href="#cb12-157" aria-hidden="true" tabindex="-1"></a>s, i, r <span class="op">=</span> sol.y</span>
+<span id="cb12-158"><a href="#cb12-158" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> s <span class="op">+</span> i <span class="op">-</span> np.log(s) <span class="op">/</span> <span class="dv">3</span></span>
+<span id="cb12-159"><a href="#cb12-159" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"max |S+I+R-1| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">max</span>(np.<span class="bu">abs</span>(s <span class="op">+</span> i <span class="op">+</span> r <span class="op">-</span> <span class="dv">1</span>))<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
+<span id="cb12-160"><a href="#cb12-160" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"max |V(t)-V(0)| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">max</span>(np.<span class="bu">abs</span>(v <span class="op">-</span> v[<span class="dv">0</span>]))<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
+<span id="cb12-161"><a href="#cb12-161" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"I_max simulated = </span><span class="sc">{</span>i<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.4f}</span><span class="ss">, formula = </span><span class="sc">{</span>peak_prevalence(<span class="fl">3.0</span>, <span class="fl">0.99</span>, <span class="fl">0.01</span>)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb12-162"><a href="#cb12-162" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"S at the peak = </span><span class="sc">{</span>s[i.argmax()]<span class="sc">:.4f}</span><span class="ss">, 1/R0 = </span><span class="sc">{</span><span class="dv">1</span> <span class="op">/</span> <span class="dv">3</span><span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb12-163"><a href="#cb12-163" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb12-164"><a href="#cb12-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-165"><a href="#cb12-165" aria-hidden="true" tabindex="-1"></a><span class="fu">## What to look for</span></span>
+<span id="cb12-166"><a href="#cb12-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-167"><a href="#cb12-167" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The susceptible fraction decreases monotonically, since $\dot S = -\beta S I &lt; 0$.</span>
+<span id="cb12-168"><a href="#cb12-168" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The infected fraction rises while $S &gt; 1/R_0$, peaks and then falls.</span>
+<span id="cb12-169"><a href="#cb12-169" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The recovered fraction grows monotonically.</span>
+<span id="cb12-170"><a href="#cb12-170" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Changing $\beta$ mostly affects how fast the outbreak grows.</span>
+<span id="cb12-171"><a href="#cb12-171" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Changing $\gamma$ mostly affects how quickly the outbreak resolves.</span>
+<span id="cb12-172"><a href="#cb12-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-173"><a href="#cb12-173" aria-hidden="true" tabindex="-1"></a><span class="fu">## Experiment</span></span>
+<span id="cb12-174"><a href="#cb12-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-175"><a href="#cb12-175" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb12-176"><a href="#cb12-176" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb12-177"><a href="#cb12-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-178"><a href="#cb12-178" aria-hidden="true" tabindex="-1"></a>Start from $\beta = 0.3$, $\gamma = 0.1$, $I(0) = 0.01$ and change one thing at a time.</span>
+<span id="cb12-179"><a href="#cb12-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-180"><a href="#cb12-180" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Increase $\beta$ with $\gamma$ fixed. What happens to the height and the time of the peak?</span>
+<span id="cb12-181"><a href="#cb12-181" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Increase $\gamma$ with $\beta$ fixed. Does the epidemic end sooner? Is it smaller?</span>
+<span id="cb12-182"><a href="#cb12-182" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Change $I(0)$ from $10^{-2}$ to $10^{-5}$. Which quantities change: peak height, peak time, final size?</span>
+<span id="cb12-183"><a href="#cb12-183" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-184"><a href="#cb12-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-185"><a href="#cb12-185" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb12-186"><a href="#cb12-186" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb12-187"><a href="#cb12-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-188"><a href="#cb12-188" aria-hidden="true" tabindex="-1"></a>With $\beta = 0.45$ ($R_0 = 4.5$) the peak rises from 0.30 to 0.45 and comes earlier, near day 17 instead of day 27. With $\gamma = 0.15$ ($R_0 = 2$) the peak drops to 0.16 and the final size to 0.80; the epidemic is smaller, and it dies out a little sooner. With $I(0) = 10^{-5}$ the peak height (0.30) and the final size (0.94) barely change, but the peak moves from day 27 to about day 61.</span>
+<span id="cb12-189"><a href="#cb12-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-192"><a href="#cb12-192" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb12-193"><a href="#cb12-193" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> beta, gamma, i0 <span class="kw">in</span> [(<span class="fl">0.3</span>, <span class="fl">0.1</span>, <span class="fl">1e-2</span>), (<span class="fl">0.45</span>, <span class="fl">0.1</span>, <span class="fl">1e-2</span>), (<span class="fl">0.3</span>, <span class="fl">0.15</span>, <span class="fl">1e-2</span>), (<span class="fl">0.3</span>, <span class="fl">0.1</span>, <span class="fl">1e-5</span>)]:</span>
+<span id="cb12-194"><a href="#cb12-194" aria-hidden="true" tabindex="-1"></a>    run <span class="op">=</span> solve_ivp(sir_model, (<span class="dv">0</span>, <span class="dv">300</span>), [<span class="dv">1</span> <span class="op">-</span> i0, i0, <span class="fl">0.0</span>], args<span class="op">=</span>(beta, gamma),</span>
+<span id="cb12-195"><a href="#cb12-195" aria-hidden="true" tabindex="-1"></a>                    t_eval<span class="op">=</span>np.linspace(<span class="dv">0</span>, <span class="dv">300</span>, <span class="dv">30001</span>), rtol<span class="op">=</span><span class="fl">1e-9</span>, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb12-196"><a href="#cb12-196" aria-hidden="true" tabindex="-1"></a>    i_run <span class="op">=</span> run.y[<span class="dv">1</span>]</span>
+<span id="cb12-197"><a href="#cb12-197" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"beta=</span><span class="sc">{</span>beta<span class="sc">}</span><span class="ss">, gamma=</span><span class="sc">{</span>gamma<span class="sc">}</span><span class="ss">, I0=</span><span class="sc">{</span>i0<span class="sc">:.0e}</span><span class="ss">: peak </span><span class="sc">{</span>i_run<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss"> "</span></span>
+<span id="cb12-198"><a href="#cb12-198" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"on day </span><span class="sc">{</span>run<span class="sc">.</span>t[i_run.argmax()]<span class="sc">:.0f}</span><span class="ss">, final R </span><span class="sc">{</span>run<span class="sc">.</span>y[<span class="dv">2</span>, <span class="op">-</span><span class="dv">1</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb12-199"><a href="#cb12-199" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb12-200"><a href="#cb12-200" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-201"><a href="#cb12-201" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-202"><a href="#cb12-202" aria-hidden="true" tabindex="-1"></a><span class="fu">## Interpretation</span></span>
+<span id="cb12-203"><a href="#cb12-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-204"><a href="#cb12-204" aria-hidden="true" tabindex="-1"></a>$\beta$ and $\gamma$ enter the shape of the outbreak mainly through $R_0 = \beta/\gamma$ (peak height, final size) and $\beta - \gamma$ (early growth rate). The initial seed $I(0)$ shifts the curve in time but hardly changes its shape. The shift has a simple explanation: during the exponential phase $I(t) \approx I_0 e^{(\beta-\gamma)t}$, so dividing $I_0$ by 1000 delays the epidemic by about $\ln(1000)/(\beta - \gamma) \approx 35$ days, which is what the experiment shows (day 61 instead of day 27).</span>
+<span id="cb12-205"><a href="#cb12-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-206"><a href="#cb12-206" aria-hidden="true" tabindex="-1"></a>This observation is the seed of the rest of the lab. If two very different parameter sets produce the same exponential phase, early data cannot tell them apart, and anything that depends on the parameters separately, such as the time of the peak, is poorly determined.</span>
+<span id="cb12-207"><a href="#cb12-207" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-208"><a href="#cb12-208" aria-hidden="true" tabindex="-1"></a><span class="fu">## Limitations</span></span>
+<span id="cb12-209"><a href="#cb12-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-210"><a href="#cb12-210" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The model assumes homogeneous mixing and constant rates. Interventions and behaviour change make $\beta$ depend on time, which @castro2020turning model with an extra compartment for confined individuals (<span class="co">[</span><span class="ot">Predicting the Peak</span><span class="co">](peak-prediction.qmd)</span>).</span>
+<span id="cb12-211"><a href="#cb12-211" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The infectious period is exponentially distributed with mean $1/\gamma$: an individual who has been infectious for a week is as likely to recover tomorrow as one infected yesterday. Models with a latent class (SEIR) or with gamma-distributed periods change the timing but not the qualitative picture <span class="co">[</span><span class="ot">@keeling2008modeling, Chapter 2</span><span class="co">]</span>.</span>
+<span id="cb12-212"><a href="#cb12-212" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The model is deterministic. At the start of an outbreak, when there are few infected individuals, chance matters, and an introduction with $R_0 &gt; 1$ can still die out.</span>
+<span id="cb12-213"><a href="#cb12-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-214"><a href="#cb12-214" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb12-215"><a href="#cb12-215" aria-hidden="true" tabindex="-1"></a><span class="fu">## Optional extension</span></span>
+<span id="cb12-216"><a href="#cb12-216" aria-hidden="true" tabindex="-1"></a>Add Streamlit sliders for $\beta$, $\gamma$ and $I(0)$, following <span class="co">[</span><span class="ot">Budworm: a Streamlit App</span><span class="co">](budworm-streamlit.qmd)</span>. Show the peak prevalence formula @eq-imax next to the plot.</span>
+<span id="cb12-217"><a href="#cb12-217" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-218"><a href="#cb12-218" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-219"><a href="#cb12-219" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercises</span></span>
+<span id="cb12-220"><a href="#cb12-220" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-221"><a href="#cb12-221" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb12-222"><a href="#cb12-222" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 1</span></span>
+<span id="cb12-223"><a href="#cb12-223" aria-hidden="true" tabindex="-1"></a>Show that $I_{\max}$ in @eq-imax is an increasing function of $R_0$ when $S_0 = 1$, $I_0 = 0$, and compute its limit as $R_0 \to \infty$.</span>
+<span id="cb12-224"><a href="#cb12-224" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-225"><a href="#cb12-225" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-226"><a href="#cb12-226" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb12-227"><a href="#cb12-227" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb12-228"><a href="#cb12-228" aria-hidden="true" tabindex="-1"></a>With $S_0 = 1$, $I_0 = 0$: $I_{\max}(R_0) = 1 - (1 + \ln R_0)/R_0$. Its derivative is $\frac{d}{dR_0}\bigl<span class="co">[</span><span class="ot">-(1+\ln R_0)/R_0\bigr</span><span class="co">]</span> = \ln R_0 / R_0^2 &gt; 0$ for $R_0 &gt; 1$. As $R_0 \to \infty$, $(1 + \ln R_0)/R_0 \to 0$, so $I_{\max} \to 1$: with a very transmissible infection almost everyone is infected at the same time.</span>
+<span id="cb12-229"><a href="#cb12-229" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-230"><a href="#cb12-230" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-231"><a href="#cb12-231" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb12-232"><a href="#cb12-232" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 2</span></span>
+<span id="cb12-233"><a href="#cb12-233" aria-hidden="true" tabindex="-1"></a>Plot the level curves of $V(S, I)$ in the triangle $S, I \ge 0$, $S + I \le 1$ for $R_0 = 3$, and overlay the trajectory of @fig-sir. What does the plot say about the possible fates of an epidemic?</span>
+<span id="cb12-234"><a href="#cb12-234" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-235"><a href="#cb12-235" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-236"><a href="#cb12-236" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb12-237"><a href="#cb12-237" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb12-238"><a href="#cb12-238" aria-hidden="true" tabindex="-1"></a>Every trajectory lies on a level curve of $V$, so the level curves *are* the trajectories in the $(S, I)$ plane. Each curve starts near the line $I = 0$ at large $S$, rises to a maximum at $S = 1/R_0$, and returns to $I = 0$ at a smaller value $S_\infty &lt; 1/R_0$. The plot shows at a glance that every epidemic ends with susceptibles left, and that the peak always occurs at $S = 1/R_0$, whatever the initial condition.</span>
+<span id="cb12-239"><a href="#cb12-239" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-242"><a href="#cb12-242" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb12-243"><a href="#cb12-243" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 5</span></span>
+<span id="cb12-244"><a href="#cb12-244" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4</span></span>
+<span id="cb12-245"><a href="#cb12-245" aria-hidden="true" tabindex="-1"></a>S, I <span class="op">=</span> np.meshgrid(np.linspace(<span class="fl">0.01</span>, <span class="dv">1</span>, <span class="dv">300</span>), np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">300</span>))</span>
+<span id="cb12-246"><a href="#cb12-246" aria-hidden="true" tabindex="-1"></a>V <span class="op">=</span> np.where(S <span class="op">+</span> I <span class="op">&lt;=</span> <span class="dv">1</span>, S <span class="op">+</span> I <span class="op">-</span> np.log(S) <span class="op">/</span> <span class="dv">3</span>, np.nan)</span>
+<span id="cb12-247"><a href="#cb12-247" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">5</span>, <span class="dv">4</span>))</span>
+<span id="cb12-248"><a href="#cb12-248" aria-hidden="true" tabindex="-1"></a>ax.contour(S, I, V, levels<span class="op">=</span><span class="dv">15</span>, colors<span class="op">=</span><span class="st">"0.6"</span>, linewidths<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb12-249"><a href="#cb12-249" aria-hidden="true" tabindex="-1"></a>ax.plot(s, i, <span class="st">"tab:red"</span>, lw<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="st">"trajectory of the figure above"</span>)</span>
+<span id="cb12-250"><a href="#cb12-250" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">1</span> <span class="op">/</span> <span class="dv">3</span>, color<span class="op">=</span><span class="st">"k"</span>, ls<span class="op">=</span><span class="st">":"</span>, label<span class="op">=</span><span class="st">"S = 1/R0"</span>)</span>
+<span id="cb12-251"><a href="#cb12-251" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"S"</span>)</span>
+<span id="cb12-252"><a href="#cb12-252" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"I"</span>)</span>
+<span id="cb12-253"><a href="#cb12-253" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb12-254"><a href="#cb12-254" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb12-255"><a href="#cb12-255" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb12-256"><a href="#cb12-256" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb12-257"><a href="#cb12-257" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb12-258"><a href="#cb12-258" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-259"><a href="#cb12-259" aria-hidden="true" tabindex="-1"></a><span class="fu">## Run locally</span></span>
+<span id="cb12-260"><a href="#cb12-260" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-261"><a href="#cb12-261" aria-hidden="true" tabindex="-1"></a>To run the standalone script and show the plot:</span>
+<span id="cb12-262"><a href="#cb12-262" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-263"><a href="#cb12-263" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb12-264"><a href="#cb12-264" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> amlab/odes_1d/sir_model.py</span>
+<span id="cb12-265"><a href="#cb12-265" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb12-266"><a href="#cb12-266" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-267"><a href="#cb12-267" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb12-268"><a href="#cb12-268" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-269"><a href="#cb12-269" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">Simulating the SIS Model</span><span class="co">](sis-simulation.qmd)</span>{.btn .btn-primary}</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

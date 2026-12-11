@@ -855,9 +855,24 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-initial-value-problem" id="toc-the-initial-value-problem" class="nav-link active" data-scroll-target="#the-initial-value-problem">The initial value problem</a></li>
+  <li><a href="#the-initial-value-problem" id="toc-the-initial-value-problem" class="nav-link active" data-scroll-target="#the-initial-value-problem">The initial value problem</a>
+  <ul>
+  <li><a href="#eulers-method" id="toc-eulers-method" class="nav-link" data-scroll-target="#eulers-method">Euler’s method</a></li>
+  <li><a href="#rungekutta-methods" id="toc-rungekutta-methods" class="nav-link" data-scroll-target="#rungekutta-methods">Runge–Kutta methods</a></li>
+  <li><a href="#adaptive-step-size" id="toc-adaptive-step-size" class="nav-link" data-scroll-target="#adaptive-step-size">Adaptive step size</a></li>
+  </ul></li>
+  <li><a href="#prediction" id="toc-prediction" class="nav-link" data-scroll-target="#prediction">Prediction</a></li>
+  <li><a href="#implementation" id="toc-implementation" class="nav-link" data-scroll-target="#implementation">Implementation</a>
+  <ul>
   <li><a href="#the-solve_ivp-pipeline" id="toc-the-solve_ivp-pipeline" class="nav-link" data-scroll-target="#the-solve_ivp-pipeline">The <code>solve_ivp</code> pipeline</a></li>
-  <li><a href="#validation" id="toc-validation" class="nav-link" data-scroll-target="#validation">Validation</a></li>
+  <li><a href="#fixed-step-methods-by-hand" id="toc-fixed-step-methods-by-hand" class="nav-link" data-scroll-target="#fixed-step-methods-by-hand">Fixed-step methods by hand</a></li>
+  </ul></li>
+  <li><a href="#verification" id="toc-verification" class="nav-link" data-scroll-target="#verification">Verification</a></li>
+  <li><a href="#experiment" id="toc-experiment" class="nav-link" data-scroll-target="#experiment">Experiment</a></li>
+  <li><a href="#interpretation" id="toc-interpretation" class="nav-link" data-scroll-target="#interpretation">Interpretation</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/daniprec/BAM-Applied-Math-Lab/edit/main/modules/low-dimensional-dynamics/solve-ivp.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/daniprec/BAM-Applied-Math-Lab/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -868,7 +883,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title">Solving Initial Value Problems</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
-<p class="subtitle lead">Module 1: Low-Dimensional Dynamics</p>
+<p class="subtitle lead">Module 1: Low-Dimensional Dynamics · Session 3 (laboratory)</p>
 </div>
 
 
@@ -896,82 +911,115 @@ window.Quarto = {
 </div>
 <div class="callout-body-container callout-body">
 <ul>
-<li><strong>Recommended:</strong> SciPy documentation for <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html"><code>solve_ivp</code></a>; <a href="https://docs.streamlit.io">Streamlit documentation</a>.</li>
-<li><strong>Course material:</strong> <span class="citation" data-cites="virtanen2020scipy">Virtanen et al. (<a href="#ref-virtanen2020scipy" role="doc-biblioref">2020</a>)</span>.</li>
+<li><strong>Compulsory:</strong> <span class="citation" data-cites="strogatz2024nonlinear">Strogatz (<a href="#ref-strogatz2024nonlinear" role="doc-biblioref">2024</a>)</span>, Section 2.8 (solving equations on the computer: Euler, improved Euler and fourth-order Runge–Kutta).</li>
+<li><strong>Recommended:</strong> the SciPy documentation for <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html"><code>solve_ivp</code></a> and <span class="citation" data-cites="virtanen2020scipy">Virtanen et al. (<a href="#ref-virtanen2020scipy" role="doc-biblioref">2020</a>)</span>; the <a href="https://docs.streamlit.io">Streamlit documentation</a>; <span class="citation" data-cites="sandve2013ten">Sandve et al. (<a href="#ref-sandve2013ten" role="doc-biblioref">2013</a>)</span>, on reproducible computational work.</li>
+<li><strong>Further reading:</strong> <span class="citation" data-cites="hairer1993solving">Hairer et al. (<a href="#ref-hairer1993solving" role="doc-biblioref">1993</a>)</span>, Chapter II, the standard reference on Runge–Kutta methods and step size control; <span class="citation" data-cites="dormand1980family">Dormand and Prince (<a href="#ref-dormand1980family" role="doc-biblioref">1980</a>)</span>, the paper behind SciPy’s default integrator; <span class="citation" data-cites="harris2020array">Harris et al. (<a href="#ref-harris2020array" role="doc-biblioref">2020</a>)</span> and <span class="citation" data-cites="hunter2007matplotlib">Hunter (<a href="#ref-hunter2007matplotlib" role="doc-biblioref">2007</a>)</span>, on NumPy and Matplotlib.</li>
 </ul>
 </div>
 </div>
-<p>This page builds the numerical workflow you will use in the whole course: define a right-hand side, choose an initial condition, integrate forward in time, and interpret the solution. There is no new mathematics. The core activity is the budworm pipeline in the next three pages.</p>
-<p>The workflow has five steps, and you will repeat them in every laboratory:</p>
-<ul>
-<li>write the right-hand side of the model;</li>
-<li>choose parameters, a time span and an initial condition;</li>
-<li>integrate with <code>solve_ivp</code>;</li>
-<li>plot the solution and interpret it;</li>
-<li>compare how the behaviour changes when you vary parameters or initial data.</li>
-</ul>
-<p>Once you understand this pipeline, you can reuse it almost unchanged for planar systems, coupled oscillators and PDE reductions later in the course.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>After this session you should be able to:</p>
+<ol type="1">
+<li>Write the right-hand side of an ODE in the form required by <code>scipy.integrate.solve_ivp</code>, integrate it, and plot the solution.</li>
+<li>Explain what the order of a numerical method means, and verify it numerically for Euler’s method and the fourth-order Runge–Kutta method.</li>
+<li>Explain what <code>rtol</code> and <code>atol</code> control in an adaptive solver, and check a numerical solution against a known answer before trusting it.</li>
+<li>Implement the budworm model, find its equilibria numerically, and confirm the predictions of session 2.</li>
+<li>Build a small Streamlit app in which a slider changes a parameter and the dynamics respond immediately.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Before you start
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>You need a working Python environment with the course packages (<code>numpy</code>, <code>scipy</code>, <code>matplotlib</code>, <code>streamlit</code>). Follow the instructions in the <a href="https://github.com/daniprec/BAM-Applied-Math-Lab#readme">README</a> of the course repository, then check that</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">"import numpy, scipy, matplotlib, streamlit; print('ok')"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>prints <code>ok</code>.</p>
+</div>
+</div>
+<p>This page builds the numerical workflow you will use in the whole course: define a right-hand side, choose an initial condition, integrate forward in time, and interpret the solution. The core activity of the lab is the budworm pipeline in the next three pages: <a href="../../modules/low-dimensional-dynamics/budworm-implementation.html">the model in code</a>, <a href="../../modules/low-dimensional-dynamics/budworm-integration.html">integration and time series</a> and <a href="../../modules/low-dimensional-dynamics/budworm-streamlit.html">a Streamlit app</a>.</p>
+<p>Every laboratory follows the six steps of <a href="../../modules/low-dimensional-dynamics/modeling-workflow.html">The Modelling Workflow</a>: <strong>prediction, implementation, verification, experiment, interpretation, limitations</strong>. You will see them as headings below.</p>
 <section id="the-initial-value-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-initial-value-problem">The initial value problem</h2>
 <p>The mathematical object is</p>
 <p><span id="eq-ivp"><span class="math display">\[
 \dot{\mathbf y} = \mathbf f(t, \mathbf y), \qquad \mathbf y(t_0) = \mathbf y_0 .
 \tag{1}\]</span></span></p>
-<p>In a scalar problem <span class="math inline">\(\mathbf y(t)\)</span> is one number; in a small system it is a vector. The code does not change.</p>
+<p>In a scalar problem <span class="math inline">\(\mathbf y(t)\)</span> is one number; in a small system it is a vector. The code does not change. By the Picard–Lindelöf theorem of <a href="../../modules/low-dimensional-dynamics/what-is-a-model.html">session 1</a>, <a href="#eq-ivp" class="quarto-xref">Equation&nbsp;1</a> has a unique solution on some interval when <span class="math inline">\(\mathbf f\)</span> is continuously differentiable. A numerical method approximates this solution at discrete times <span class="math inline">\(t_n = t_0 + nh\)</span>, where <span class="math inline">\(h\)</span> is the step size.</p>
+<section id="eulers-method" class="level3">
+<h3 class="anchored" data-anchor-id="eulers-method">Euler’s method</h3>
+<p>The simplest method replaces the derivative by a forward difference <span class="citation" data-cites="strogatz2024nonlinear">(<a href="#ref-strogatz2024nonlinear" role="doc-biblioref">Strogatz 2024, sec. 2.8</a>)</span>: <span id="eq-euler"><span class="math display">\[
+\mathbf y_{n+1} = \mathbf y_n + h\,\mathbf f(t_n, \mathbf y_n).
+\tag{2}\]</span></span> Geometrically, it follows the tangent line for a time <span class="math inline">\(h\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Definition (local error, order)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <em>local error</em> of a one-step method is the error made in a single step starting from the exact solution, <span class="math inline">\(\mathbf y(t_{n+1}) - \mathbf y_{n+1}\)</span> given <span class="math inline">\(\mathbf y_n = \mathbf y(t_n)\)</span>. A method has <em>order</em> <span class="math inline">\(p\)</span> if the local error is <span class="math inline">\(O(h^{p+1})\)</span> as <span class="math inline">\(h \to 0\)</span>.</p>
+</div>
+</div>
+<p>For Euler’s method, Taylor’s theorem gives <span class="math inline">\(\mathbf y(t_n + h) = \mathbf y(t_n) + h\,\dot{\mathbf y}(t_n) + \tfrac12 h^2\ddot{\mathbf y}(\xi)\)</span>, so the local error is <span class="math inline">\(O(h^2)\)</span> and the order is <span class="math inline">\(p = 1\)</span>.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Theorem (convergence of one-step methods)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Suppose <span class="math inline">\(\mathbf f\)</span> is continuously differentiable and the exact solution exists on <span class="math inline">\([t_0, T]\)</span>. If a one-step method has order <span class="math inline">\(p\)</span>, then the <em>global error</em> at time <span class="math inline">\(T\)</span> satisfies <span class="math display">\[
+\|\mathbf y(T) - \mathbf y_N\| \le C\,h^p, \qquad N = (T-t_0)/h,
+\]</span> for all sufficiently small <span class="math inline">\(h\)</span>, with a constant <span class="math inline">\(C\)</span> independent of <span class="math inline">\(h\)</span>.</p>
+</div>
+</div>
+<p>The idea of the proof is that about <span class="math inline">\(N \propto 1/h\)</span> local errors of size <span class="math inline">\(O(h^{p+1})\)</span> accumulate, and the Lipschitz continuity of <span class="math inline">\(\mathbf f\)</span> prevents them from being amplified by more than a bounded factor over a finite time interval; see <span class="citation" data-cites="hairer1993solving">Hairer et al. (<a href="#ref-hairer1993solving" role="doc-biblioref">1993</a>)</span>, Chapter II. So halving <span class="math inline">\(h\)</span> halves the global error of Euler’s method, but divides that of a fourth-order method by <span class="math inline">\(2^4 = 16\)</span>.</p>
 </section>
-<section id="the-solve_ivp-pipeline" class="level2">
-<h2 class="anchored" data-anchor-id="the-solve_ivp-pipeline">The <code>solve_ivp</code> pipeline</h2>
-<p><code>scipy.integrate.solve_ivp</code> takes</p>
-<ul>
-<li><code>fun(t, y, *args)</code>: the right-hand side. It must accept <code>t</code> first, even if the model does not depend on time.</li>
-<li><code>t_span = (t0, tf)</code>: the integration interval.</li>
-<li><code>y0</code>: the initial state, as a list or array.</li>
-<li><code>t_eval</code>: optional times at which you want the solution stored. Without it, you get the solver’s own steps.</li>
-<li><code>args</code>: a tuple of extra parameters passed to <code>fun</code>.</li>
-<li><code>method</code>: the integrator. The default <code>"RK45"</code> is the explicit Runge-Kutta pair of Dormand and Prince, of order 5 with an embedded order 4 error estimate used to adapt the step size <span class="citation" data-cites="dormand1980family">(<a href="#ref-dormand1980family" role="doc-biblioref">Dormand and Prince 1980</a>)</span>.</li>
-<li><code>rtol</code>, <code>atol</code>: relative and absolute error tolerances (defaults <code>1e-3</code> and <code>1e-6</code>).</li>
-</ul>
-<p>The default <code>RK45</code> method is a good first choice for most examples in this module. Later sessions make the choice of method part of the modelling discussion.</p>
-<p>The result <code>sol</code> has <code>sol.t</code> (times), <code>sol.y</code> (array of shape <code>(n_variables, n_times)</code>), and <code>sol.success</code>.</p>
-<p>Around the solver you use two more libraries. NumPy holds initial conditions, evaluation grids and the post-processing of trajectories. Matplotlib draws time series, parameter comparisons and rate plots.</p>
-<div id="c43cc0df" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> exponential_decay(t, y, lam):</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Right-hand side of dy/dt = -lam * y."""</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>lam <span class="op">*</span> y</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> solve_ivp(</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    exponential_decay,</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    t_span<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">10</span>),</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    y0<span class="op">=</span>[<span class="fl">2.0</span>],</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    t_eval<span class="op">=</span>np.linspace(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">200</span>),</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    args<span class="op">=</span>(<span class="fl">0.5</span>,),</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sol.success, sol.y.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>True (1, 200)</code></pre>
-</div>
-</div>
+<section id="rungekutta-methods" class="level3">
+<h3 class="anchored" data-anchor-id="rungekutta-methods">Runge–Kutta methods</h3>
+<p>Runge–Kutta methods evaluate <span class="math inline">\(\mathbf f\)</span> several times per step and combine the results so that the Taylor expansions agree to higher order. The classical fourth-order method is <span class="citation" data-cites="strogatz2024nonlinear">(<a href="#ref-strogatz2024nonlinear" role="doc-biblioref">Strogatz 2024, sec. 2.8</a>)</span> <span class="math display">\[
+\begin{aligned}
+\mathbf k_1 &amp;= \mathbf f(t_n, \mathbf y_n), &amp;
+\mathbf k_2 &amp;= \mathbf f\!\left(t_n + \tfrac h2, \mathbf y_n + \tfrac h2 \mathbf k_1\right),\\
+\mathbf k_3 &amp;= \mathbf f\!\left(t_n + \tfrac h2, \mathbf y_n + \tfrac h2 \mathbf k_2\right), &amp;
+\mathbf k_4 &amp;= \mathbf f(t_n + h, \mathbf y_n + h\mathbf k_3),
+\end{aligned}
+\]</span> <span id="eq-rk4"><span class="math display">\[
+\mathbf y_{n+1} = \mathbf y_n + \frac h6\left(\mathbf k_1 + 2\mathbf k_2 + 2\mathbf k_3 + \mathbf k_4\right).
+\tag{3}\]</span></span> It costs four evaluations of <span class="math inline">\(\mathbf f\)</span> per step and has order 4.</p>
 </section>
-<section id="validation" class="level2">
-<h2 class="anchored" data-anchor-id="validation">Validation</h2>
-<p>Always test the solver on a problem with a known answer before you trust it on a new model.</p>
-<div id="eeada290" class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>exact <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> np.exp(<span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> sol.t)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> rtol <span class="kw">in</span> [<span class="fl">1e-3</span>, <span class="fl">1e-6</span>, <span class="fl">1e-9</span>]:</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> solve_ivp(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], t_eval<span class="op">=</span>sol.t, args<span class="op">=</span>(<span class="fl">0.5</span>,), rtol<span class="op">=</span>rtol, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"rtol = </span><span class="sc">{</span>rtol<span class="sc">:.0e}</span><span class="ss">: max error = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">max</span>(np.<span class="bu">abs</span>(s.y[<span class="dv">0</span>] <span class="op">-</span> exact))<span class="sc">:.1e}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>rtol = 1e-03: max error = 4.2e-04
-rtol = 1e-06: max error = 4.6e-07
-rtol = 1e-09: max error = 4.0e-10</code></pre>
-</div>
-</div>
-<p>The error falls as you tighten <code>rtol</code>. If it does not, the right-hand side has a bug or the problem needs a different method.</p>
+<section id="adaptive-step-size" class="level3">
+<h3 class="anchored" data-anchor-id="adaptive-step-size">Adaptive step size</h3>
+<p>A fixed <span class="math inline">\(h\)</span> wastes effort where the solution is smooth and may be too large where it changes fast. <em>Embedded</em> Runge–Kutta pairs compute two approximations of different orders from the same evaluations of <span class="math inline">\(\mathbf f\)</span>; their difference estimates the local error, and the step is accepted only if the estimate is small enough, after which <span class="math inline">\(h\)</span> is adjusted for the next step <span class="citation" data-cites="hairer1993solving">(<a href="#ref-hairer1993solving" role="doc-biblioref">Hairer et al. 1993, II</a>)</span>. SciPy’s default method, <code>"RK45"</code>, is the pair of Dormand and Prince: it advances with a fifth-order formula and uses an embedded fourth-order formula for the error estimate <span class="citation" data-cites="dormand1980family virtanen2020scipy">(<a href="#ref-dormand1980family" role="doc-biblioref">Dormand and Prince 1980</a>; <a href="#ref-virtanen2020scipy" role="doc-biblioref">Virtanen et al. 2020</a>)</span>.</p>
+<p>The step is accepted when each component of the estimated local error is below <span class="math display">\[
+\texttt{atol} + \texttt{rtol}\cdot|y_i| ,
+\]</span> so <code>rtol</code> controls the relative error when <span class="math inline">\(|y_i|\)</span> is large and <code>atol</code> the absolute error when <span class="math inline">\(y_i\)</span> is close to zero. The tolerances bound the <em>local</em> error per step, not the global error, which is why you must still verify the result.</p>
+</section>
+</section>
+<section id="prediction" class="level2">
+<h2 class="anchored" data-anchor-id="prediction">Prediction</h2>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -982,11 +1030,11 @@ rtol = 1e-09: max error = 4.0e-10</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>args=(0.5)</code> without the comma raises an error. Explain why.</p>
+<p>For the test problem <span class="math inline">\(\dot y = -\lambda y\)</span>, <span class="math inline">\(y(0) = 2\)</span>, <span class="math inline">\(\lambda = 0.5\)</span>, the exact solution is <span class="math inline">\(y(t) = 2e^{-\lambda t}\)</span>. Before running any code, predict: (a) by what factor the error at <span class="math inline">\(t = 10\)</span> of Euler’s method changes when you halve <span class="math inline">\(h\)</span>; (b) the same for the fourth-order Runge–Kutta method; (c) what happens to the error of <code>solve_ivp</code> when you divide <code>rtol</code> by 1000.</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -995,9 +1043,239 @@ rtol = 1e-09: max error = 4.0e-10</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li>It is halved (order 1). (b) It is divided by about 16 (order 4). (c) It should fall by roughly a factor of 1000, as long as <code>atol</code> is small enough not to dominate. The verification below checks all three.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="implementation" class="level2">
+<h2 class="anchored" data-anchor-id="implementation">Implementation</h2>
+<section id="the-solve_ivp-pipeline" class="level3">
+<h3 class="anchored" data-anchor-id="the-solve_ivp-pipeline">The <code>solve_ivp</code> pipeline</h3>
+<p><code>scipy.integrate.solve_ivp</code> takes</p>
+<ul>
+<li><code>fun(t, y, *args)</code>: the right-hand side. It must accept <code>t</code> first, even if the model does not depend on time.</li>
+<li><code>t_span = (t0, tf)</code>: the integration interval.</li>
+<li><code>y0</code>: the initial state, as a list or array.</li>
+<li><code>t_eval</code>: optional times at which you want the solution stored. Without it, you get the solver’s own steps.</li>
+<li><code>args</code>: a tuple of extra parameters passed to <code>fun</code>.</li>
+<li><code>method</code>: the integrator. The default <code>"RK45"</code> is the Dormand–Prince pair described above.</li>
+<li><code>rtol</code>, <code>atol</code>: relative and absolute error tolerances (defaults <code>1e-3</code> and <code>1e-6</code>).</li>
+<li><code>dense_output=True</code>: also return a continuous interpolant <code>sol.sol(t)</code>, useful for locating events between output times.</li>
+</ul>
+<p>The result <code>sol</code> has <code>sol.t</code> (times), <code>sol.y</code> (array of shape <code>(n_variables, n_times)</code>), <code>sol.success</code>, and <code>sol.nfev</code> (the number of evaluations of <code>fun</code>, a measure of cost).</p>
+<p>Around the solver you use two more libraries. NumPy holds initial conditions, evaluation grids and the post-processing of trajectories <span class="citation" data-cites="harris2020array">(<a href="#ref-harris2020array" role="doc-biblioref">Harris et al. 2020</a>)</span>. Matplotlib draws time series, parameter comparisons and rate plots <span class="citation" data-cites="hunter2007matplotlib">(<a href="#ref-hunter2007matplotlib" role="doc-biblioref">Hunter 2007</a>)</span>.</p>
+<div id="af1fea0c" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> exponential_decay(t, y, lam):</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Right-hand side of dy/dt = -lam * y."""</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>lam <span class="op">*</span> y</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> solve_ivp(</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    exponential_decay,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    t_span<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">10</span>),</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    y0<span class="op">=</span>[<span class="fl">2.0</span>],</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    t_eval<span class="op">=</span>np.linspace(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">200</span>),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    args<span class="op">=</span>(<span class="fl">0.5</span>,),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sol.success, sol.y.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>True (1, 200)</code></pre>
+</div>
+</div>
+</section>
+<section id="fixed-step-methods-by-hand" class="level3">
+<h3 class="anchored" data-anchor-id="fixed-step-methods-by-hand">Fixed-step methods by hand</h3>
+<p>Writing a solver yourself, once, is the best way to understand what <code>solve_ivp</code> does. The two functions below implement <a href="#eq-euler" class="quarto-xref">Equation&nbsp;2</a> and <a href="#eq-rk4" class="quarto-xref">Equation&nbsp;3</a> for a scalar or vector problem. The course repository has similar reference versions in <code>amlab/utils/solver.py</code>.</p>
+<div id="d00a205e" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> euler(fun, t_span, y0, h, args<span class="op">=</span>()):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Forward Euler with fixed step h. Returns the times and the states."""</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> np.arange(t_span[<span class="dv">0</span>], t_span[<span class="dv">1</span>] <span class="op">+</span> h <span class="op">/</span> <span class="dv">2</span>, h)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> np.empty((<span class="bu">len</span>(t), np.size(y0)))</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    y[<span class="dv">0</span>] <span class="op">=</span> y0</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(t) <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        y[n <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> y[n] <span class="op">+</span> h <span class="op">*</span> fun(t[n], y[n], <span class="op">*</span>args)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t, y</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rk4(fun, t_span, y0, h, args<span class="op">=</span>()):</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Classical fourth-order Runge-Kutta with fixed step h."""</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> np.arange(t_span[<span class="dv">0</span>], t_span[<span class="dv">1</span>] <span class="op">+</span> h <span class="op">/</span> <span class="dv">2</span>, h)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> np.empty((<span class="bu">len</span>(t), np.size(y0)))</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    y[<span class="dv">0</span>] <span class="op">=</span> y0</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(t) <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>        k1 <span class="op">=</span> fun(t[n], y[n], <span class="op">*</span>args)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>        k2 <span class="op">=</span> fun(t[n] <span class="op">+</span> h <span class="op">/</span> <span class="dv">2</span>, y[n] <span class="op">+</span> h <span class="op">/</span> <span class="dv">2</span> <span class="op">*</span> k1, <span class="op">*</span>args)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>        k3 <span class="op">=</span> fun(t[n] <span class="op">+</span> h <span class="op">/</span> <span class="dv">2</span>, y[n] <span class="op">+</span> h <span class="op">/</span> <span class="dv">2</span> <span class="op">*</span> k2, <span class="op">*</span>args)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>        k4 <span class="op">=</span> fun(t[n] <span class="op">+</span> h, y[n] <span class="op">+</span> h <span class="op">*</span> k3, <span class="op">*</span>args)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>        y[n <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> y[n] <span class="op">+</span> h <span class="op">/</span> <span class="dv">6</span> <span class="op">*</span> (k1 <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> k2 <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> k3 <span class="op">+</span> k4)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t, y</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="verification" class="level2">
+<h2 class="anchored" data-anchor-id="verification">Verification</h2>
+<p>Always test a solver on a problem with a known answer before you trust it on a new model. First the fixed-step methods: halve <span class="math inline">\(h\)</span> repeatedly and look at the ratio of successive errors at <span class="math inline">\(t = 10\)</span>.</p>
+<div id="fcebc2b2" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>exact_10 <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> np.exp(<span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> <span class="dv">10</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'h'</span><span class="sc">:&gt;8}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Euler error'</span><span class="sc">:&gt;12}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'ratio'</span><span class="sc">:&gt;6}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'RK4 error'</span><span class="sc">:&gt;12}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'ratio'</span><span class="sc">:&gt;6}</span><span class="ss">"</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>prev <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> h <span class="kw">in</span> [<span class="fl">0.5</span>, <span class="fl">0.25</span>, <span class="fl">0.125</span>, <span class="fl">0.0625</span>]:</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    e_eu <span class="op">=</span> <span class="bu">abs</span>(euler(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], h, (<span class="fl">0.5</span>,))[<span class="dv">1</span>][<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>] <span class="op">-</span> exact_10)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    e_rk <span class="op">=</span> <span class="bu">abs</span>(rk4(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], h, (<span class="fl">0.5</span>,))[<span class="dv">1</span>][<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>] <span class="op">-</span> exact_10)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    r_eu, r_rk <span class="op">=</span> (<span class="st">""</span>, <span class="st">""</span>) <span class="cf">if</span> prev <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> (<span class="ss">f"</span><span class="sc">{</span>prev[<span class="dv">0</span>] <span class="op">/</span> e_eu<span class="sc">:.1f}</span><span class="ss">"</span>, <span class="ss">f"</span><span class="sc">{</span>prev[<span class="dv">1</span>] <span class="op">/</span> e_rk<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>h<span class="sc">:&gt;8}</span><span class="ss"> </span><span class="sc">{</span>e_eu<span class="sc">:&gt;12.2e}</span><span class="ss"> </span><span class="sc">{</span>r_eu<span class="sc">:&gt;6}</span><span class="ss"> </span><span class="sc">{</span>e_rk<span class="sc">:&gt;12.2e}</span><span class="ss"> </span><span class="sc">{</span>r_rk<span class="sc">:&gt;6}</span><span class="ss">"</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    prev <span class="op">=</span> (e_eu, e_rk)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       h  Euler error  ratio    RK4 error  ratio
+     0.5     7.13e-03            2.70e-06       
+    0.25     3.90e-03    1.8     1.52e-07   17.8
+   0.125     2.03e-03    1.9     9.03e-09   16.9
+  0.0625     1.03e-03    2.0     5.50e-10   16.4</code></pre>
+</div>
+</div>
+<p>The Euler ratios approach 2 and the RK4 ratios approach 16, as the convergence theorem predicts for orders 1 and 4. Now the adaptive solver: tighten <code>rtol</code> and watch the error and the cost.</p>
+<div id="adf5d5a6" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>exact <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> np.exp(<span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> sol.t)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> rtol <span class="kw">in</span> [<span class="fl">1e-3</span>, <span class="fl">1e-6</span>, <span class="fl">1e-9</span>]:</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> solve_ivp(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], t_eval<span class="op">=</span>sol.t, args<span class="op">=</span>(<span class="fl">0.5</span>,), rtol<span class="op">=</span>rtol, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> np.<span class="bu">max</span>(np.<span class="bu">abs</span>(s.y[<span class="dv">0</span>] <span class="op">-</span> exact))</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"rtol = </span><span class="sc">{</span>rtol<span class="sc">:.0e}</span><span class="ss">: max error = </span><span class="sc">{</span>err<span class="sc">:.1e}</span><span class="ss">, evaluations of f = </span><span class="sc">{</span>s<span class="sc">.</span>nfev<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>rtol = 1e-03: max error = 4.2e-04, evaluations of f = 44
+rtol = 1e-06: max error = 4.6e-07, evaluations of f = 140
+rtol = 1e-09: max error = 4.0e-10, evaluations of f = 518</code></pre>
+</div>
+</div>
+<p>The error falls as you tighten <code>rtol</code>, at the price of more evaluations of <span class="math inline">\(f\)</span>. If it does not fall, the right-hand side has a bug or the problem needs a different method.</p>
+</section>
+<section id="experiment" class="level2">
+<h2 class="anchored" data-anchor-id="experiment">Experiment</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li>For Euler’s method on the decay problem, find the largest step <span class="math inline">\(h\)</span> for which the numerical solution still decays monotonically to zero. What happens for <span class="math inline">\(h = 5\)</span>? (b) Compare the number of evaluations of <span class="math inline">\(f\)</span> that RK4 with <span class="math inline">\(h = 0.125\)</span> and <code>solve_ivp</code> with <code>rtol=1e-6</code> need on <span class="math inline">\([0, 10]\)</span>, and their errors. Which is more efficient here?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p>Euler gives <span class="math inline">\(y_{n+1} = (1 - \lambda h) y_n\)</span>. The solution decays monotonically if <span class="math inline">\(0 &lt; 1 - \lambda h &lt; 1\)</span>, that is <span class="math inline">\(h &lt; 1/\lambda = 2\)</span>; it decays with alternating sign for <span class="math inline">\(2 &lt; h &lt; 4\)</span>; and it grows in magnitude for <span class="math inline">\(h &gt; 4\)</span>. With <span class="math inline">\(h = 5\)</span> the factor is <span class="math inline">\(-1.5\)</span>: the numerical solution oscillates and explodes although the exact one decays. A method can be <em>unstable</em> for a perfectly well-behaved problem if the step is too large.</p></li>
+<li><p>RK4 uses <span class="math inline">\(4 \times 80 = 320\)</span> evaluations for an error of about <span class="math inline">\(10^{-8}\)</span>. The adaptive solver reaches an error of the same order with fewer than half as many evaluations, because it takes long steps where the solution is flat.</p></li>
+</ol>
+<div id="d6bc165f" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>t_e, y_e <span class="op">=</span> euler(exponential_decay, (<span class="dv">0</span>, <span class="dv">20</span>), [<span class="fl">2.0</span>], <span class="fl">5.0</span>, (<span class="fl">0.5</span>,))</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Euler with h = 5:"</span>, np.<span class="bu">round</span>(y_e[:, <span class="dv">0</span>], <span class="dv">2</span>))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> solve_ivp(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], args<span class="op">=</span>(<span class="fl">0.5</span>,), rtol<span class="op">=</span><span class="fl">1e-6</span>, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>e_rk <span class="op">=</span> <span class="bu">abs</span>(rk4(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], <span class="fl">0.125</span>, (<span class="fl">0.5</span>,))[<span class="dv">1</span>][<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>] <span class="op">-</span> exact_10)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"RK4 h = 0.125: 320 evaluations, error </span><span class="sc">{</span>e_rk<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"solve_ivp rtol = 1e-6: </span><span class="sc">{</span>s<span class="sc">.</span>nfev<span class="sc">}</span><span class="ss"> evaluations, error </span><span class="sc">{</span><span class="bu">abs</span>(s.y[<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>] <span class="op">-</span> exact_10)<span class="sc">:.1e}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Euler with h = 5: [ 2.   -3.    4.5  -6.75 10.12]
+RK4 h = 0.125: 320 evaluations, error 9.0e-09
+solve_ivp rtol = 1e-6: 140 evaluations, error 1.7e-08</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="interpretation">Interpretation</h2>
+<p>A numerical solution is an approximation with an error you can control and measure. The order of a method tells you how fast the error falls as you refine, and the verification tables are the evidence that your code achieves it. Adaptive solvers choose the step for you, but only to meet a <em>local</em> tolerance; you still check the global result against something you know.</p>
+</section>
+<section id="limitations" class="level2">
+<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
+<ul>
+<li><strong>Blow-up.</strong> If the exact solution ceases to exist, as for <span class="math inline">\(\dot x = x^2\)</span>, <span class="math inline">\(x(0)=1\)</span> at <span class="math inline">\(t = 1\)</span> (see <a href="../../modules/low-dimensional-dynamics/what-is-a-model.html">What Is a Mathematical Model?</a>), the solver will either stop with <code>sol.success = False</code> or produce huge numbers. The numerics cannot repair the model.</li>
+<li><strong>Stiffness.</strong> When a problem has very different timescales, explicit methods such as <code>RK45</code> need tiny steps for stability, not accuracy. Implicit methods (<code>method="Radau"</code>, <code>"BDF"</code> or <code>"LSODA"</code>) are then much faster. You will meet this with the neuron models of session 9.</li>
+<li><strong>Tolerances are not accuracy guarantees.</strong> They bound the local error per step. Long integrations, or solutions that pass close to an unstable equilibrium, can accumulate larger global errors.</li>
+</ul>
+</section>
+<section id="exercises" class="level2">
+<h2 class="anchored" data-anchor-id="exercises">Exercises</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise 1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>args=(0.5)</code> without the comma raises an error. Explain why.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>(0.5)</code> is just the number <code>0.5</code>, not a tuple. <code>solve_ivp</code> expects a tuple and unpacks it into <code>fun(t, y, *args)</code>. A one-element tuple needs a trailing comma: <code>(0.5,)</code>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise 2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Show that Euler’s method applied to <span class="math inline">\(\dot y = -\lambda y\)</span> gives <span class="math inline">\(y_N = y_0(1-\lambda h)^N\)</span>, and deduce directly that the error at a fixed time <span class="math inline">\(T = Nh\)</span> is <span class="math inline">\(O(h)\)</span>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Each step multiplies by <span class="math inline">\((1-\lambda h)\)</span>, so <span class="math inline">\(y_N = y_0(1-\lambda h)^{T/h}\)</span>. Taking logarithms, <span class="math inline">\(\frac Th\ln(1-\lambda h) = \frac Th\left(-\lambda h - \tfrac12\lambda^2h^2 + O(h^3)\right) = -\lambda T - \tfrac12\lambda^2 T h + O(h^2)\)</span>. Hence <span class="math inline">\(y_N = y_0 e^{-\lambda T}\left(1 - \tfrac12\lambda^2 T h + O(h^2)\right)\)</span>, and the error <span class="math inline">\(y(T) - y_N = \tfrac12\lambda^2 T y_0 e^{-\lambda T} h + O(h^2)\)</span> is proportional to <span class="math inline">\(h\)</span>.</p>
 </div>
 </div>
 </div>
@@ -1011,9 +1289,13 @@ rtol = 1e-09: max error = 4.0e-10</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Implement the forward Euler method <span class="math inline">\(y_{n+1} = y_n + \Delta t\, f(t_n, y_n)\)</span> for the decay problem. Halve <span class="math inline">\(\Delta t\)</span> several times and check that the error at <span class="math inline">\(t = 10\)</span> halves too (first-order convergence). The reference code in <code>amlab/utils/solver.py</code> contains Euler and Runge-Kutta versions.</p>
+<p>Implement the improved Euler (Heun) method, <span class="math inline">\(\tilde{\mathbf y} = \mathbf y_n + h\mathbf f(t_n,\mathbf y_n)\)</span>, <span class="math inline">\(\mathbf y_{n+1} = \mathbf y_n + \tfrac h2[\mathbf f(t_n,\mathbf y_n) + \mathbf f(t_{n+1},\tilde{\mathbf y})]\)</span> <span class="citation" data-cites="strogatz2024nonlinear">(<a href="#ref-strogatz2024nonlinear" role="doc-biblioref">Strogatz 2024, sec. 2.8</a>)</span>, and check numerically that its order is 2.</p>
 </div>
 </div>
+</section>
+<section id="next" class="level2">
+<h2 class="anchored" data-anchor-id="next">Next</h2>
+<p><a href="../../modules/low-dimensional-dynamics/budworm-implementation.html" class="btn btn-primary">Budworm: the Model in Code</a></p>
 
 
 <!-- -->
@@ -1024,6 +1306,21 @@ rtol = 1e-09: max error = 4.0e-10</code></pre>
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-dormand1980family" class="csl-entry" role="listitem">
 Dormand, J. R., and P. J. Prince. 1980. <span>“A Family of Embedded <span>Runge-Kutta</span> Formulae.”</span> <em>Journal of Computational and Applied Mathematics</em> 6 (1): 19–26. <a href="https://doi.org/10.1016/0771-050X(80)90013-3">https://doi.org/10.1016/0771-050X(80)90013-3</a>.
+</div>
+<div id="ref-hairer1993solving" class="csl-entry" role="listitem">
+Hairer, Ernst, Syvert P. Nørsett, and Gerhard Wanner. 1993. <em>Solving Ordinary Differential Equations <span>I</span>: Nonstiff Problems</em>. 2nd ed. Vol. 8. Springer Series in Computational Mathematics. Springer. <a href="https://doi.org/10.1007/978-3-540-78862-1">https://doi.org/10.1007/978-3-540-78862-1</a>.
+</div>
+<div id="ref-harris2020array" class="csl-entry" role="listitem">
+Harris, Charles R., K. Jarrod Millman, Stéfan J. van der Walt, et al. 2020. <span>“Array Programming with <span>NumPy</span>.”</span> <em>Nature</em> 585 (7825): 357–62. <a href="https://doi.org/10.1038/s41586-020-2649-2">https://doi.org/10.1038/s41586-020-2649-2</a>.
+</div>
+<div id="ref-hunter2007matplotlib" class="csl-entry" role="listitem">
+Hunter, John D. 2007. <span>“Matplotlib: A 2D Graphics Environment.”</span> <em>Computing in Science &amp; Engineering</em> 9 (3): 90–95. <a href="https://doi.org/10.1109/MCSE.2007.55">https://doi.org/10.1109/MCSE.2007.55</a>.
+</div>
+<div id="ref-sandve2013ten" class="csl-entry" role="listitem">
+Sandve, Geir Kjetil, Anton Nekrutenko, James Taylor, and Eivind Hovig. 2013. <span>“Ten Simple Rules for Reproducible Computational Research.”</span> <em>PLoS Computational Biology</em> 9 (10): e1003285. <a href="https://doi.org/10.1371/journal.pcbi.1003285">https://doi.org/10.1371/journal.pcbi.1003285</a>.
+</div>
+<div id="ref-strogatz2024nonlinear" class="csl-entry" role="listitem">
+Strogatz, Steven H. 2024. <em>Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering</em>. Chapman; Hall/CRC.
 </div>
 <div id="ref-virtanen2020scipy" class="csl-entry" role="listitem">
 Virtanen, Pauli, Ralf Gommers, Travis E. Oliphant, et al. 2020. <span>“SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python.”</span> <em>Nature Methods</em> 17 (3): 261–72. <a href="https://doi.org/10.1038/s41592-019-0686-2">https://doi.org/10.1038/s41592-019-0686-2</a>.
@@ -1655,105 +1952,276 @@ Virtanen, Pauli, Ralf Gommers, Travis E. Oliphant, et al. 2020. <span>“SciPy 1
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Solving Initial Value Problems"</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics"</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reading</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Recommended:** SciPy documentation for <span class="co">[</span><span class="ot">`solve_ivp`</span><span class="co">](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html)</span>; <span class="co">[</span><span class="ot">Streamlit documentation</span><span class="co">](https://docs.streamlit.io)</span>.</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Course material:** @virtanen2020scipy.</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>This page builds the numerical workflow you will use in the whole course: define a right-hand side, choose an initial condition, integrate forward in time, and interpret the solution. There is no new mathematics. The core activity is the budworm pipeline in the next three pages.</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>The workflow has five steps, and you will repeat them in every laboratory:</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>write the right-hand side of the model;</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>choose parameters, a time span and an initial condition;</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>integrate with <span class="in">`solve_ivp`</span>;</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>plot the solution and interpret it;</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>compare how the behaviour changes when you vary parameters or initial data.</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>Once you understand this pipeline, you can reuse it almost unchanged for planar systems, coupled oscillators and PDE reductions later in the course.</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="fu">## The initial value problem</span></span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>The mathematical object is</span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>\dot{\mathbf y} = \mathbf f(t, \mathbf y), \qquad \mathbf y(t_0) = \mathbf y_0 .</span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>$$ {#eq-ivp}</span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>In a scalar problem $\mathbf y(t)$ is one number; in a small system it is a vector. The code does not change.</span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## The `solve_ivp` pipeline</span></span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="in">`scipy.integrate.solve_ivp`</span> takes</span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`fun(t, y, *args)`</span>: the right-hand side. It must accept <span class="in">`t`</span> first, even if the model does not depend on time.</span>
-<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`t_span = (t0, tf)`</span>: the integration interval.</span>
-<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`y0`</span>: the initial state, as a list or array.</span>
-<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`t_eval`</span>: optional times at which you want the solution stored. Without it, you get the solver's own steps.</span>
-<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`args`</span>: a tuple of extra parameters passed to <span class="in">`fun`</span>.</span>
-<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`method`</span>: the integrator. The default <span class="in">`"RK45"`</span> is the explicit Runge-Kutta pair of Dormand and Prince, of order 5 with an embedded order 4 error estimate used to adapt the step size <span class="co">[</span><span class="ot">@dormand1980family</span><span class="co">]</span>.</span>
-<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`rtol`</span>, <span class="in">`atol`</span>: relative and absolute error tolerances (defaults <span class="in">`1e-3`</span> and <span class="in">`1e-6`</span>).</span>
-<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>The default <span class="in">`RK45`</span> method is a good first choice for most examples in this module. Later sessions make the choice of method part of the modelling discussion.</span>
-<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>The result <span class="in">`sol`</span> has <span class="in">`sol.t`</span> (times), <span class="in">`sol.y`</span> (array of shape <span class="in">`(n_variables, n_times)`</span>), and <span class="in">`sol.success`</span>.</span>
-<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>Around the solver you use two more libraries. NumPy holds initial conditions, evaluation grids and the post-processing of trajectories. Matplotlib draws time series, parameter comparisons and rate plots.</span>
-<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
-<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> exponential_decay(t, y, lam):</span>
-<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Right-hand side of dy/dt = -lam * y."""</span></span>
-<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>lam <span class="op">*</span> y</span>
-<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> solve_ivp(</span>
-<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>    exponential_decay,</span>
-<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>    t_span<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">10</span>),</span>
-<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>    y0<span class="op">=</span>[<span class="fl">2.0</span>],</span>
-<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>    t_eval<span class="op">=</span>np.linspace(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">200</span>),</span>
-<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>    args<span class="op">=</span>(<span class="fl">0.5</span>,),</span>
-<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sol.success, sol.y.shape)</span>
-<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a><span class="fu">## Validation</span></span>
-<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>Always test the solver on a problem with a known answer before you trust it on a new model.</span>
-<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>exact <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> np.exp(<span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> sol.t)</span>
-<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> rtol <span class="kw">in</span> [<span class="fl">1e-3</span>, <span class="fl">1e-6</span>, <span class="fl">1e-9</span>]:</span>
-<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> solve_ivp(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], t_eval<span class="op">=</span>sol.t, args<span class="op">=</span>(<span class="fl">0.5</span>,), rtol<span class="op">=</span>rtol, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
-<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"rtol = </span><span class="sc">{</span>rtol<span class="sc">:.0e}</span><span class="ss">: max error = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">max</span>(np.<span class="bu">abs</span>(s.y[<span class="dv">0</span>] <span class="op">-</span> exact))<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
-<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a>The error falls as you tighten <span class="in">`rtol`</span>. If it does not, the right-hand side has a bug or the problem needs a different method.</span>
-<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
-<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a><span class="in">`args=(0.5)`</span> without the comma raises an error. Explain why.</span>
-<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
-<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a><span class="in">`(0.5)`</span> is just the number <span class="in">`0.5`</span>, not a tuple. <span class="in">`solve_ivp`</span> expects a tuple and unpacks it into <span class="in">`fun(t, y, *args)`</span>. A one-element tuple needs a trailing comma: <span class="in">`(0.5,)`</span>.</span>
-<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
-<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a><span class="fu">## Optional extension</span></span>
-<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a>Implement the forward Euler method $y_{n+1} = y_n + \Delta t\, f(t_n, y_n)$ for the decay problem. Halve $\Delta t$ several times and check that the error at $t = 10$ halves too (first-order convergence). The reference code in <span class="in">`amlab/utils/solver.py`</span> contains Euler and Runge-Kutta versions.</span>
-<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a>:::</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Solving Initial Value Problems"</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics · Session 3 (laboratory)"</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reading</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Compulsory:** @strogatz2024nonlinear, Section 2.8 (solving equations on the computer: Euler, improved Euler and fourth-order Runge–Kutta).</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Recommended:** the SciPy documentation for <span class="co">[</span><span class="ot">`solve_ivp`</span><span class="co">](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html)</span> and @virtanen2020scipy; the <span class="co">[</span><span class="ot">Streamlit documentation</span><span class="co">](https://docs.streamlit.io)</span>; @sandve2013ten, on reproducible computational work.</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Further reading:** @hairer1993solving, Chapter II, the standard reference on Runge–Kutta methods and step size control; @dormand1980family, the paper behind SciPy's default integrator; @harris2020array and @hunter2007matplotlib, on NumPy and Matplotlib.</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="fu">## Learning objectives</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>After this session you should be able to:</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Write the right-hand side of an ODE in the form required by <span class="in">`scipy.integrate.solve_ivp`</span>, integrate it, and plot the solution.</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Explain what the order of a numerical method means, and verify it numerically for Euler's method and the fourth-order Runge–Kutta method.</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Explain what <span class="in">`rtol`</span> and <span class="in">`atol`</span> control in an adaptive solver, and check a numerical solution against a known answer before trusting it.</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Implement the budworm model, find its equilibria numerically, and confirm the predictions of session 2.</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>Build a small Streamlit app in which a slider changes a parameter and the dynamics respond immediately.</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="fu">## Before you start</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>You need a working Python environment with the course packages (<span class="in">`numpy`</span>, <span class="in">`scipy`</span>, <span class="in">`matplotlib`</span>, <span class="in">`streamlit`</span>). Follow the instructions in the <span class="co">[</span><span class="ot">README</span><span class="co">](https://github.com/daniprec/BAM-Applied-Math-Lab#readme)</span> of the course repository, then check that</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">"import numpy, scipy, matplotlib, streamlit; print('ok')"</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>prints <span class="in">`ok`</span>.</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>This page builds the numerical workflow you will use in the whole course: define a right-hand side, choose an initial condition, integrate forward in time, and interpret the solution. The core activity of the lab is the budworm pipeline in the next three pages: <span class="co">[</span><span class="ot">the model in code</span><span class="co">](budworm-implementation.qmd)</span>, <span class="co">[</span><span class="ot">integration and time series</span><span class="co">](budworm-integration.qmd)</span> and <span class="co">[</span><span class="ot">a Streamlit app</span><span class="co">](budworm-streamlit.qmd)</span>.</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>Every laboratory follows the six steps of <span class="co">[</span><span class="ot">The Modelling Workflow</span><span class="co">](modeling-workflow.qmd)</span>: **prediction, implementation, verification, experiment, interpretation, limitations**. You will see them as headings below.</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a><span class="fu">## The initial value problem</span></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>The mathematical object is</span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>\dot{\mathbf y} = \mathbf f(t, \mathbf y), \qquad \mathbf y(t_0) = \mathbf y_0 .</span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>$$ {#eq-ivp}</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>In a scalar problem $\mathbf y(t)$ is one number; in a small system it is a vector. The code does not change. By the Picard–Lindelöf theorem of <span class="co">[</span><span class="ot">session 1</span><span class="co">](what-is-a-model.qmd)</span>, @eq-ivp has a unique solution on some interval when $\mathbf f$ is continuously differentiable. A numerical method approximates this solution at discrete times $t_n = t_0 + nh$, where $h$ is the step size.</span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a><span class="fu">### Euler's method</span></span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>The simplest method replaces the derivative by a forward difference <span class="co">[</span><span class="ot">@strogatz2024nonlinear, Section 2.8</span><span class="co">]</span>:</span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>\mathbf y_{n+1} = \mathbf y_n + h\,\mathbf f(t_n, \mathbf y_n).</span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a>$$ {#eq-euler}</span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a>Geometrically, it follows the tangent line for a time $h$.</span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a><span class="fu">## Definition (local error, order)</span></span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a>The *local error* of a one-step method is the error made in a single step starting from the exact solution, $\mathbf y(t_{n+1}) - \mathbf y_{n+1}$ given $\mathbf y_n = \mathbf y(t_n)$. A method has *order* $p$ if the local error is $O(h^{p+1})$ as $h \to 0$.</span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-61"><a href="#cb11-61" aria-hidden="true" tabindex="-1"></a>For Euler's method, Taylor's theorem gives $\mathbf y(t_n + h) = \mathbf y(t_n) + h\,\dot{\mathbf y}(t_n) + \tfrac12 h^2\ddot{\mathbf y}(\xi)$, so the local error is $O(h^2)$ and the order is $p = 1$.</span>
+<span id="cb11-62"><a href="#cb11-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-63"><a href="#cb11-63" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb11-64"><a href="#cb11-64" aria-hidden="true" tabindex="-1"></a><span class="fu">## Theorem (convergence of one-step methods)</span></span>
+<span id="cb11-65"><a href="#cb11-65" aria-hidden="true" tabindex="-1"></a>Suppose $\mathbf f$ is continuously differentiable and the exact solution exists on $<span class="co">[</span><span class="ot">t_0, T</span><span class="co">]</span>$. If a one-step method has order $p$, then the *global error* at time $T$ satisfies</span>
+<span id="cb11-66"><a href="#cb11-66" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a><span class="sc">\|</span>\mathbf y(T) - \mathbf y_N<span class="sc">\|</span> \le C\,h^p, \qquad N = (T-t_0)/h,</span>
+<span id="cb11-68"><a href="#cb11-68" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb11-69"><a href="#cb11-69" aria-hidden="true" tabindex="-1"></a>for all sufficiently small $h$, with a constant $C$ independent of $h$.</span>
+<span id="cb11-70"><a href="#cb11-70" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-71"><a href="#cb11-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-72"><a href="#cb11-72" aria-hidden="true" tabindex="-1"></a>The idea of the proof is that about $N \propto 1/h$ local errors of size $O(h^{p+1})$ accumulate, and the Lipschitz continuity of $\mathbf f$ prevents them from being amplified by more than a bounded factor over a finite time interval; see @hairer1993solving, Chapter II. So halving $h$ halves the global error of Euler's method, but divides that of a fourth-order method by $2^4 = 16$.</span>
+<span id="cb11-73"><a href="#cb11-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-74"><a href="#cb11-74" aria-hidden="true" tabindex="-1"></a><span class="fu">### Runge–Kutta methods</span></span>
+<span id="cb11-75"><a href="#cb11-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-76"><a href="#cb11-76" aria-hidden="true" tabindex="-1"></a>Runge–Kutta methods evaluate $\mathbf f$ several times per step and combine the results so that the Taylor expansions agree to higher order. The classical fourth-order method is <span class="co">[</span><span class="ot">@strogatz2024nonlinear, Section 2.8</span><span class="co">]</span></span>
+<span id="cb11-77"><a href="#cb11-77" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb11-78"><a href="#cb11-78" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb11-79"><a href="#cb11-79" aria-hidden="true" tabindex="-1"></a>\mathbf k_1 &amp;= \mathbf f(t_n, \mathbf y_n), &amp;</span>
+<span id="cb11-80"><a href="#cb11-80" aria-hidden="true" tabindex="-1"></a>\mathbf k_2 &amp;= \mathbf f<span class="sc">\!</span>\left(t_n + \tfrac h2, \mathbf y_n + \tfrac h2 \mathbf k_1\right),<span class="sc">\\</span></span>
+<span id="cb11-81"><a href="#cb11-81" aria-hidden="true" tabindex="-1"></a>\mathbf k_3 &amp;= \mathbf f<span class="sc">\!</span>\left(t_n + \tfrac h2, \mathbf y_n + \tfrac h2 \mathbf k_2\right), &amp;</span>
+<span id="cb11-82"><a href="#cb11-82" aria-hidden="true" tabindex="-1"></a>\mathbf k_4 &amp;= \mathbf f(t_n + h, \mathbf y_n + h\mathbf k_3),</span>
+<span id="cb11-83"><a href="#cb11-83" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
+<span id="cb11-84"><a href="#cb11-84" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb11-85"><a href="#cb11-85" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb11-86"><a href="#cb11-86" aria-hidden="true" tabindex="-1"></a>\mathbf y_{n+1} = \mathbf y_n + \frac h6\left(\mathbf k_1 + 2\mathbf k_2 + 2\mathbf k_3 + \mathbf k_4\right).</span>
+<span id="cb11-87"><a href="#cb11-87" aria-hidden="true" tabindex="-1"></a>$$ {#eq-rk4}</span>
+<span id="cb11-88"><a href="#cb11-88" aria-hidden="true" tabindex="-1"></a>It costs four evaluations of $\mathbf f$ per step and has order 4.</span>
+<span id="cb11-89"><a href="#cb11-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-90"><a href="#cb11-90" aria-hidden="true" tabindex="-1"></a><span class="fu">### Adaptive step size</span></span>
+<span id="cb11-91"><a href="#cb11-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-92"><a href="#cb11-92" aria-hidden="true" tabindex="-1"></a>A fixed $h$ wastes effort where the solution is smooth and may be too large where it changes fast. *Embedded* Runge–Kutta pairs compute two approximations of different orders from the same evaluations of $\mathbf f$; their difference estimates the local error, and the step is accepted only if the estimate is small enough, after which $h$ is adjusted for the next step <span class="co">[</span><span class="ot">@hairer1993solving, Chapter II</span><span class="co">]</span>. SciPy's default method, <span class="in">`"RK45"`</span>, is the pair of Dormand and Prince: it advances with a fifth-order formula and uses an embedded fourth-order formula for the error estimate <span class="co">[</span><span class="ot">@dormand1980family; @virtanen2020scipy</span><span class="co">]</span>.</span>
+<span id="cb11-93"><a href="#cb11-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-94"><a href="#cb11-94" aria-hidden="true" tabindex="-1"></a>The step is accepted when each component of the estimated local error is below</span>
+<span id="cb11-95"><a href="#cb11-95" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb11-96"><a href="#cb11-96" aria-hidden="true" tabindex="-1"></a>\texttt{atol} + \texttt{rtol}\cdot|y_i| ,</span>
+<span id="cb11-97"><a href="#cb11-97" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb11-98"><a href="#cb11-98" aria-hidden="true" tabindex="-1"></a>so <span class="in">`rtol`</span> controls the relative error when $|y_i|$ is large and <span class="in">`atol`</span> the absolute error when $y_i$ is close to zero. The tolerances bound the *local* error per step, not the global error, which is why you must still verify the result.</span>
+<span id="cb11-99"><a href="#cb11-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-100"><a href="#cb11-100" aria-hidden="true" tabindex="-1"></a><span class="fu">## Prediction</span></span>
+<span id="cb11-101"><a href="#cb11-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-102"><a href="#cb11-102" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb11-103"><a href="#cb11-103" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb11-104"><a href="#cb11-104" aria-hidden="true" tabindex="-1"></a>For the test problem $\dot y = -\lambda y$, $y(0) = 2$, $\lambda = 0.5$, the exact solution is $y(t) = 2e^{-\lambda t}$. Before running any code, predict: (a) by what factor the error at $t = 10$ of Euler's method changes when you halve $h$; (b) the same for the fourth-order Runge–Kutta method; (c) what happens to the error of <span class="in">`solve_ivp`</span> when you divide <span class="in">`rtol`</span> by 1000.</span>
+<span id="cb11-105"><a href="#cb11-105" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-106"><a href="#cb11-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-107"><a href="#cb11-107" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb11-108"><a href="#cb11-108" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb11-109"><a href="#cb11-109" aria-hidden="true" tabindex="-1"></a>(a) It is halved (order 1). (b) It is divided by about 16 (order 4). (c) It should fall by roughly a factor of 1000, as long as <span class="in">`atol`</span> is small enough not to dominate. The verification below checks all three.</span>
+<span id="cb11-110"><a href="#cb11-110" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-111"><a href="#cb11-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-112"><a href="#cb11-112" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implementation</span></span>
+<span id="cb11-113"><a href="#cb11-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-114"><a href="#cb11-114" aria-hidden="true" tabindex="-1"></a><span class="fu">### The `solve_ivp` pipeline</span></span>
+<span id="cb11-115"><a href="#cb11-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-116"><a href="#cb11-116" aria-hidden="true" tabindex="-1"></a><span class="in">`scipy.integrate.solve_ivp`</span> takes</span>
+<span id="cb11-117"><a href="#cb11-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-118"><a href="#cb11-118" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`fun(t, y, *args)`</span>: the right-hand side. It must accept <span class="in">`t`</span> first, even if the model does not depend on time.</span>
+<span id="cb11-119"><a href="#cb11-119" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`t_span = (t0, tf)`</span>: the integration interval.</span>
+<span id="cb11-120"><a href="#cb11-120" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`y0`</span>: the initial state, as a list or array.</span>
+<span id="cb11-121"><a href="#cb11-121" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`t_eval`</span>: optional times at which you want the solution stored. Without it, you get the solver's own steps.</span>
+<span id="cb11-122"><a href="#cb11-122" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`args`</span>: a tuple of extra parameters passed to <span class="in">`fun`</span>.</span>
+<span id="cb11-123"><a href="#cb11-123" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`method`</span>: the integrator. The default <span class="in">`"RK45"`</span> is the Dormand–Prince pair described above.</span>
+<span id="cb11-124"><a href="#cb11-124" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`rtol`</span>, <span class="in">`atol`</span>: relative and absolute error tolerances (defaults <span class="in">`1e-3`</span> and <span class="in">`1e-6`</span>).</span>
+<span id="cb11-125"><a href="#cb11-125" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`dense_output=True`</span>: also return a continuous interpolant <span class="in">`sol.sol(t)`</span>, useful for locating events between output times.</span>
+<span id="cb11-126"><a href="#cb11-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-127"><a href="#cb11-127" aria-hidden="true" tabindex="-1"></a>The result <span class="in">`sol`</span> has <span class="in">`sol.t`</span> (times), <span class="in">`sol.y`</span> (array of shape <span class="in">`(n_variables, n_times)`</span>), <span class="in">`sol.success`</span>, and <span class="in">`sol.nfev`</span> (the number of evaluations of <span class="in">`fun`</span>, a measure of cost).</span>
+<span id="cb11-128"><a href="#cb11-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-129"><a href="#cb11-129" aria-hidden="true" tabindex="-1"></a>Around the solver you use two more libraries. NumPy holds initial conditions, evaluation grids and the post-processing of trajectories <span class="co">[</span><span class="ot">@harris2020array</span><span class="co">]</span>. Matplotlib draws time series, parameter comparisons and rate plots <span class="co">[</span><span class="ot">@hunter2007matplotlib</span><span class="co">]</span>.</span>
+<span id="cb11-130"><a href="#cb11-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-133"><a href="#cb11-133" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb11-134"><a href="#cb11-134" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb11-135"><a href="#cb11-135" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
+<span id="cb11-136"><a href="#cb11-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-137"><a href="#cb11-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-138"><a href="#cb11-138" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> exponential_decay(t, y, lam):</span>
+<span id="cb11-139"><a href="#cb11-139" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Right-hand side of dy/dt = -lam * y."""</span></span>
+<span id="cb11-140"><a href="#cb11-140" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>lam <span class="op">*</span> y</span>
+<span id="cb11-141"><a href="#cb11-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-142"><a href="#cb11-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-143"><a href="#cb11-143" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> solve_ivp(</span>
+<span id="cb11-144"><a href="#cb11-144" aria-hidden="true" tabindex="-1"></a>    exponential_decay,</span>
+<span id="cb11-145"><a href="#cb11-145" aria-hidden="true" tabindex="-1"></a>    t_span<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">10</span>),</span>
+<span id="cb11-146"><a href="#cb11-146" aria-hidden="true" tabindex="-1"></a>    y0<span class="op">=</span>[<span class="fl">2.0</span>],</span>
+<span id="cb11-147"><a href="#cb11-147" aria-hidden="true" tabindex="-1"></a>    t_eval<span class="op">=</span>np.linspace(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">200</span>),</span>
+<span id="cb11-148"><a href="#cb11-148" aria-hidden="true" tabindex="-1"></a>    args<span class="op">=</span>(<span class="fl">0.5</span>,),</span>
+<span id="cb11-149"><a href="#cb11-149" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-150"><a href="#cb11-150" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sol.success, sol.y.shape)</span>
+<span id="cb11-151"><a href="#cb11-151" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb11-152"><a href="#cb11-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-153"><a href="#cb11-153" aria-hidden="true" tabindex="-1"></a><span class="fu">### Fixed-step methods by hand</span></span>
+<span id="cb11-154"><a href="#cb11-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-155"><a href="#cb11-155" aria-hidden="true" tabindex="-1"></a>Writing a solver yourself, once, is the best way to understand what <span class="in">`solve_ivp`</span> does. The two functions below implement @eq-euler and @eq-rk4 for a scalar or vector problem. The course repository has similar reference versions in <span class="in">`amlab/utils/solver.py`</span>.</span>
+<span id="cb11-156"><a href="#cb11-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-159"><a href="#cb11-159" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb11-160"><a href="#cb11-160" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> euler(fun, t_span, y0, h, args<span class="op">=</span>()):</span>
+<span id="cb11-161"><a href="#cb11-161" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Forward Euler with fixed step h. Returns the times and the states."""</span></span>
+<span id="cb11-162"><a href="#cb11-162" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> np.arange(t_span[<span class="dv">0</span>], t_span[<span class="dv">1</span>] <span class="op">+</span> h <span class="op">/</span> <span class="dv">2</span>, h)</span>
+<span id="cb11-163"><a href="#cb11-163" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> np.empty((<span class="bu">len</span>(t), np.size(y0)))</span>
+<span id="cb11-164"><a href="#cb11-164" aria-hidden="true" tabindex="-1"></a>    y[<span class="dv">0</span>] <span class="op">=</span> y0</span>
+<span id="cb11-165"><a href="#cb11-165" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(t) <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb11-166"><a href="#cb11-166" aria-hidden="true" tabindex="-1"></a>        y[n <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> y[n] <span class="op">+</span> h <span class="op">*</span> fun(t[n], y[n], <span class="op">*</span>args)</span>
+<span id="cb11-167"><a href="#cb11-167" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t, y</span>
+<span id="cb11-168"><a href="#cb11-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-169"><a href="#cb11-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-170"><a href="#cb11-170" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rk4(fun, t_span, y0, h, args<span class="op">=</span>()):</span>
+<span id="cb11-171"><a href="#cb11-171" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Classical fourth-order Runge-Kutta with fixed step h."""</span></span>
+<span id="cb11-172"><a href="#cb11-172" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> np.arange(t_span[<span class="dv">0</span>], t_span[<span class="dv">1</span>] <span class="op">+</span> h <span class="op">/</span> <span class="dv">2</span>, h)</span>
+<span id="cb11-173"><a href="#cb11-173" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> np.empty((<span class="bu">len</span>(t), np.size(y0)))</span>
+<span id="cb11-174"><a href="#cb11-174" aria-hidden="true" tabindex="-1"></a>    y[<span class="dv">0</span>] <span class="op">=</span> y0</span>
+<span id="cb11-175"><a href="#cb11-175" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(t) <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb11-176"><a href="#cb11-176" aria-hidden="true" tabindex="-1"></a>        k1 <span class="op">=</span> fun(t[n], y[n], <span class="op">*</span>args)</span>
+<span id="cb11-177"><a href="#cb11-177" aria-hidden="true" tabindex="-1"></a>        k2 <span class="op">=</span> fun(t[n] <span class="op">+</span> h <span class="op">/</span> <span class="dv">2</span>, y[n] <span class="op">+</span> h <span class="op">/</span> <span class="dv">2</span> <span class="op">*</span> k1, <span class="op">*</span>args)</span>
+<span id="cb11-178"><a href="#cb11-178" aria-hidden="true" tabindex="-1"></a>        k3 <span class="op">=</span> fun(t[n] <span class="op">+</span> h <span class="op">/</span> <span class="dv">2</span>, y[n] <span class="op">+</span> h <span class="op">/</span> <span class="dv">2</span> <span class="op">*</span> k2, <span class="op">*</span>args)</span>
+<span id="cb11-179"><a href="#cb11-179" aria-hidden="true" tabindex="-1"></a>        k4 <span class="op">=</span> fun(t[n] <span class="op">+</span> h, y[n] <span class="op">+</span> h <span class="op">*</span> k3, <span class="op">*</span>args)</span>
+<span id="cb11-180"><a href="#cb11-180" aria-hidden="true" tabindex="-1"></a>        y[n <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> y[n] <span class="op">+</span> h <span class="op">/</span> <span class="dv">6</span> <span class="op">*</span> (k1 <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> k2 <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> k3 <span class="op">+</span> k4)</span>
+<span id="cb11-181"><a href="#cb11-181" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t, y</span>
+<span id="cb11-182"><a href="#cb11-182" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb11-183"><a href="#cb11-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-184"><a href="#cb11-184" aria-hidden="true" tabindex="-1"></a><span class="fu">## Verification</span></span>
+<span id="cb11-185"><a href="#cb11-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-186"><a href="#cb11-186" aria-hidden="true" tabindex="-1"></a>Always test a solver on a problem with a known answer before you trust it on a new model. First the fixed-step methods: halve $h$ repeatedly and look at the ratio of successive errors at $t = 10$.</span>
+<span id="cb11-187"><a href="#cb11-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-190"><a href="#cb11-190" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb11-191"><a href="#cb11-191" aria-hidden="true" tabindex="-1"></a>exact_10 <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> np.exp(<span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> <span class="dv">10</span>)</span>
+<span id="cb11-192"><a href="#cb11-192" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'h'</span><span class="sc">:&gt;8}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Euler error'</span><span class="sc">:&gt;12}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'ratio'</span><span class="sc">:&gt;6}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'RK4 error'</span><span class="sc">:&gt;12}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'ratio'</span><span class="sc">:&gt;6}</span><span class="ss">"</span>)</span>
+<span id="cb11-193"><a href="#cb11-193" aria-hidden="true" tabindex="-1"></a>prev <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb11-194"><a href="#cb11-194" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> h <span class="kw">in</span> [<span class="fl">0.5</span>, <span class="fl">0.25</span>, <span class="fl">0.125</span>, <span class="fl">0.0625</span>]:</span>
+<span id="cb11-195"><a href="#cb11-195" aria-hidden="true" tabindex="-1"></a>    e_eu <span class="op">=</span> <span class="bu">abs</span>(euler(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], h, (<span class="fl">0.5</span>,))[<span class="dv">1</span>][<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>] <span class="op">-</span> exact_10)</span>
+<span id="cb11-196"><a href="#cb11-196" aria-hidden="true" tabindex="-1"></a>    e_rk <span class="op">=</span> <span class="bu">abs</span>(rk4(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], h, (<span class="fl">0.5</span>,))[<span class="dv">1</span>][<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>] <span class="op">-</span> exact_10)</span>
+<span id="cb11-197"><a href="#cb11-197" aria-hidden="true" tabindex="-1"></a>    r_eu, r_rk <span class="op">=</span> (<span class="st">""</span>, <span class="st">""</span>) <span class="cf">if</span> prev <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> (<span class="ss">f"</span><span class="sc">{</span>prev[<span class="dv">0</span>] <span class="op">/</span> e_eu<span class="sc">:.1f}</span><span class="ss">"</span>, <span class="ss">f"</span><span class="sc">{</span>prev[<span class="dv">1</span>] <span class="op">/</span> e_rk<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
+<span id="cb11-198"><a href="#cb11-198" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>h<span class="sc">:&gt;8}</span><span class="ss"> </span><span class="sc">{</span>e_eu<span class="sc">:&gt;12.2e}</span><span class="ss"> </span><span class="sc">{</span>r_eu<span class="sc">:&gt;6}</span><span class="ss"> </span><span class="sc">{</span>e_rk<span class="sc">:&gt;12.2e}</span><span class="ss"> </span><span class="sc">{</span>r_rk<span class="sc">:&gt;6}</span><span class="ss">"</span>)</span>
+<span id="cb11-199"><a href="#cb11-199" aria-hidden="true" tabindex="-1"></a>    prev <span class="op">=</span> (e_eu, e_rk)</span>
+<span id="cb11-200"><a href="#cb11-200" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb11-201"><a href="#cb11-201" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-202"><a href="#cb11-202" aria-hidden="true" tabindex="-1"></a>The Euler ratios approach 2 and the RK4 ratios approach 16, as the convergence theorem predicts for orders 1 and 4. Now the adaptive solver: tighten <span class="in">`rtol`</span> and watch the error and the cost.</span>
+<span id="cb11-203"><a href="#cb11-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-206"><a href="#cb11-206" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb11-207"><a href="#cb11-207" aria-hidden="true" tabindex="-1"></a>exact <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> np.exp(<span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> sol.t)</span>
+<span id="cb11-208"><a href="#cb11-208" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> rtol <span class="kw">in</span> [<span class="fl">1e-3</span>, <span class="fl">1e-6</span>, <span class="fl">1e-9</span>]:</span>
+<span id="cb11-209"><a href="#cb11-209" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> solve_ivp(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], t_eval<span class="op">=</span>sol.t, args<span class="op">=</span>(<span class="fl">0.5</span>,), rtol<span class="op">=</span>rtol, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb11-210"><a href="#cb11-210" aria-hidden="true" tabindex="-1"></a>    err <span class="op">=</span> np.<span class="bu">max</span>(np.<span class="bu">abs</span>(s.y[<span class="dv">0</span>] <span class="op">-</span> exact))</span>
+<span id="cb11-211"><a href="#cb11-211" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"rtol = </span><span class="sc">{</span>rtol<span class="sc">:.0e}</span><span class="ss">: max error = </span><span class="sc">{</span>err<span class="sc">:.1e}</span><span class="ss">, evaluations of f = </span><span class="sc">{</span>s<span class="sc">.</span>nfev<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb11-212"><a href="#cb11-212" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb11-213"><a href="#cb11-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-214"><a href="#cb11-214" aria-hidden="true" tabindex="-1"></a>The error falls as you tighten <span class="in">`rtol`</span>, at the price of more evaluations of $f$. If it does not fall, the right-hand side has a bug or the problem needs a different method.</span>
+<span id="cb11-215"><a href="#cb11-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-216"><a href="#cb11-216" aria-hidden="true" tabindex="-1"></a><span class="fu">## Experiment</span></span>
+<span id="cb11-217"><a href="#cb11-217" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-218"><a href="#cb11-218" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb11-219"><a href="#cb11-219" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb11-220"><a href="#cb11-220" aria-hidden="true" tabindex="-1"></a>(a) For Euler's method on the decay problem, find the largest step $h$ for which the numerical solution still decays monotonically to zero. What happens for $h = 5$? (b) Compare the number of evaluations of $f$ that RK4 with $h = 0.125$ and <span class="in">`solve_ivp`</span> with <span class="in">`rtol=1e-6`</span> need on $<span class="co">[</span><span class="ot">0, 10</span><span class="co">]</span>$, and their errors. Which is more efficient here?</span>
+<span id="cb11-221"><a href="#cb11-221" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-222"><a href="#cb11-222" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-223"><a href="#cb11-223" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb11-224"><a href="#cb11-224" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb11-225"><a href="#cb11-225" aria-hidden="true" tabindex="-1"></a>(a) Euler gives $y_{n+1} = (1 - \lambda h) y_n$. The solution decays monotonically if $0 &lt; 1 - \lambda h &lt; 1$, that is $h &lt; 1/\lambda = 2$; it decays with alternating sign for $2 &lt; h &lt; 4$; and it grows in magnitude for $h &gt; 4$. With $h = 5$ the factor is $-1.5$: the numerical solution oscillates and explodes although the exact one decays. A method can be *unstable* for a perfectly well-behaved problem if the step is too large.</span>
+<span id="cb11-226"><a href="#cb11-226" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-227"><a href="#cb11-227" aria-hidden="true" tabindex="-1"></a>(b) RK4 uses $4 \times 80 = 320$ evaluations for an error of about $10^{-8}$. The adaptive solver reaches an error of the same order with fewer than half as many evaluations, because it takes long steps where the solution is flat.</span>
+<span id="cb11-228"><a href="#cb11-228" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-231"><a href="#cb11-231" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb11-232"><a href="#cb11-232" aria-hidden="true" tabindex="-1"></a>t_e, y_e <span class="op">=</span> euler(exponential_decay, (<span class="dv">0</span>, <span class="dv">20</span>), [<span class="fl">2.0</span>], <span class="fl">5.0</span>, (<span class="fl">0.5</span>,))</span>
+<span id="cb11-233"><a href="#cb11-233" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Euler with h = 5:"</span>, np.<span class="bu">round</span>(y_e[:, <span class="dv">0</span>], <span class="dv">2</span>))</span>
+<span id="cb11-234"><a href="#cb11-234" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> solve_ivp(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], args<span class="op">=</span>(<span class="fl">0.5</span>,), rtol<span class="op">=</span><span class="fl">1e-6</span>, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
+<span id="cb11-235"><a href="#cb11-235" aria-hidden="true" tabindex="-1"></a>e_rk <span class="op">=</span> <span class="bu">abs</span>(rk4(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], <span class="fl">0.125</span>, (<span class="fl">0.5</span>,))[<span class="dv">1</span>][<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>] <span class="op">-</span> exact_10)</span>
+<span id="cb11-236"><a href="#cb11-236" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"RK4 h = 0.125: 320 evaluations, error </span><span class="sc">{</span>e_rk<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
+<span id="cb11-237"><a href="#cb11-237" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"solve_ivp rtol = 1e-6: </span><span class="sc">{</span>s<span class="sc">.</span>nfev<span class="sc">}</span><span class="ss"> evaluations, error </span><span class="sc">{</span><span class="bu">abs</span>(s.y[<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>] <span class="op">-</span> exact_10)<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
+<span id="cb11-238"><a href="#cb11-238" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb11-239"><a href="#cb11-239" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-240"><a href="#cb11-240" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-241"><a href="#cb11-241" aria-hidden="true" tabindex="-1"></a><span class="fu">## Interpretation</span></span>
+<span id="cb11-242"><a href="#cb11-242" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-243"><a href="#cb11-243" aria-hidden="true" tabindex="-1"></a>A numerical solution is an approximation with an error you can control and measure. The order of a method tells you how fast the error falls as you refine, and the verification tables are the evidence that your code achieves it. Adaptive solvers choose the step for you, but only to meet a *local* tolerance; you still check the global result against something you know.</span>
+<span id="cb11-244"><a href="#cb11-244" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-245"><a href="#cb11-245" aria-hidden="true" tabindex="-1"></a><span class="fu">## Limitations</span></span>
+<span id="cb11-246"><a href="#cb11-246" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-247"><a href="#cb11-247" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Blow-up.** If the exact solution ceases to exist, as for $\dot x = x^2$, $x(0)=1$ at $t = 1$ (see <span class="co">[</span><span class="ot">What Is a Mathematical Model?</span><span class="co">](what-is-a-model.qmd)</span>), the solver will either stop with <span class="in">`sol.success = False`</span> or produce huge numbers. The numerics cannot repair the model.</span>
+<span id="cb11-248"><a href="#cb11-248" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Stiffness.** When a problem has very different timescales, explicit methods such as <span class="in">`RK45`</span> need tiny steps for stability, not accuracy. Implicit methods (<span class="in">`method="Radau"`</span>, <span class="in">`"BDF"`</span> or <span class="in">`"LSODA"`</span>) are then much faster. You will meet this with the neuron models of session 9.</span>
+<span id="cb11-249"><a href="#cb11-249" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Tolerances are not accuracy guarantees.** They bound the local error per step. Long integrations, or solutions that pass close to an unstable equilibrium, can accumulate larger global errors.</span>
+<span id="cb11-250"><a href="#cb11-250" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-251"><a href="#cb11-251" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercises</span></span>
+<span id="cb11-252"><a href="#cb11-252" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-253"><a href="#cb11-253" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb11-254"><a href="#cb11-254" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 1</span></span>
+<span id="cb11-255"><a href="#cb11-255" aria-hidden="true" tabindex="-1"></a><span class="in">`args=(0.5)`</span> without the comma raises an error. Explain why.</span>
+<span id="cb11-256"><a href="#cb11-256" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-257"><a href="#cb11-257" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-258"><a href="#cb11-258" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb11-259"><a href="#cb11-259" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb11-260"><a href="#cb11-260" aria-hidden="true" tabindex="-1"></a><span class="in">`(0.5)`</span> is just the number <span class="in">`0.5`</span>, not a tuple. <span class="in">`solve_ivp`</span> expects a tuple and unpacks it into <span class="in">`fun(t, y, *args)`</span>. A one-element tuple needs a trailing comma: <span class="in">`(0.5,)`</span>.</span>
+<span id="cb11-261"><a href="#cb11-261" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-262"><a href="#cb11-262" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-263"><a href="#cb11-263" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb11-264"><a href="#cb11-264" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 2</span></span>
+<span id="cb11-265"><a href="#cb11-265" aria-hidden="true" tabindex="-1"></a>Show that Euler's method applied to $\dot y = -\lambda y$ gives $y_N = y_0(1-\lambda h)^N$, and deduce directly that the error at a fixed time $T = Nh$ is $O(h)$.</span>
+<span id="cb11-266"><a href="#cb11-266" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-267"><a href="#cb11-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-268"><a href="#cb11-268" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb11-269"><a href="#cb11-269" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb11-270"><a href="#cb11-270" aria-hidden="true" tabindex="-1"></a>Each step multiplies by $(1-\lambda h)$, so $y_N = y_0(1-\lambda h)^{T/h}$. Taking logarithms, $\frac Th\ln(1-\lambda h) = \frac Th\left(-\lambda h - \tfrac12\lambda^2h^2 + O(h^3)\right) = -\lambda T - \tfrac12\lambda^2 T h + O(h^2)$. Hence $y_N = y_0 e^{-\lambda T}\left(1 - \tfrac12\lambda^2 T h + O(h^2)\right)$, and the error $y(T) - y_N = \tfrac12\lambda^2 T y_0 e^{-\lambda T} h + O(h^2)$ is proportional to $h$.</span>
+<span id="cb11-271"><a href="#cb11-271" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-272"><a href="#cb11-272" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-273"><a href="#cb11-273" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb11-274"><a href="#cb11-274" aria-hidden="true" tabindex="-1"></a><span class="fu">## Optional extension</span></span>
+<span id="cb11-275"><a href="#cb11-275" aria-hidden="true" tabindex="-1"></a>Implement the improved Euler (Heun) method, $\tilde{\mathbf y} = \mathbf y_n + h\mathbf f(t_n,\mathbf y_n)$, $\mathbf y_{n+1} = \mathbf y_n + \tfrac h2<span class="co">[</span><span class="ot">\mathbf f(t_n,\mathbf y_n) + \mathbf f(t_{n+1},\tilde{\mathbf y})</span><span class="co">]</span>$ <span class="co">[</span><span class="ot">@strogatz2024nonlinear, Section 2.8</span><span class="co">]</span>, and check numerically that its order is 2.</span>
+<span id="cb11-276"><a href="#cb11-276" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb11-277"><a href="#cb11-277" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-278"><a href="#cb11-278" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb11-279"><a href="#cb11-279" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-280"><a href="#cb11-280" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">Budworm: the Model in Code</span><span class="co">](budworm-implementation.qmd)</span>{.btn .btn-primary}</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

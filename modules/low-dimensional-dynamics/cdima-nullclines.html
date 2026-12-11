@@ -858,7 +858,11 @@ window.Quarto = {
   <li><a href="#prediction" id="toc-prediction" class="nav-link active" data-scroll-target="#prediction">Prediction</a></li>
   <li><a href="#implementation-nullclines" id="toc-implementation-nullclines" class="nav-link" data-scroll-target="#implementation-nullclines">Implementation: nullclines</a></li>
   <li><a href="#implementation-the-fixed-point" id="toc-implementation-the-fixed-point" class="nav-link" data-scroll-target="#implementation-the-fixed-point">Implementation: the fixed point</a></li>
-  <li><a href="#validation" id="toc-validation" class="nav-link" data-scroll-target="#validation">Validation</a></li>
+  <li><a href="#verification" id="toc-verification" class="nav-link" data-scroll-target="#verification">Verification</a></li>
+  <li><a href="#experiment" id="toc-experiment" class="nav-link" data-scroll-target="#experiment">Experiment</a></li>
+  <li><a href="#interpretation" id="toc-interpretation" class="nav-link" data-scroll-target="#interpretation">Interpretation</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/daniprec/BAM-Applied-Math-Lab/edit/main/modules/low-dimensional-dynamics/cdima-nullclines.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/daniprec/BAM-Applied-Math-Lab/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -869,7 +873,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title">CDIMA: Nullclines and Fixed Points</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
-<p class="subtitle lead">Module 1: Low-Dimensional Dynamics</p>
+<p class="subtitle lead">Module 1: Low-Dimensional Dynamics · Session 8</p>
 </div>
 
 
@@ -886,7 +890,56 @@ window.Quarto = {
 </header>
 
 
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reading
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Compulsory:</strong> <span class="citation" data-cites="strogatz2024nonlinear">Strogatz (<a href="#ref-strogatz2024nonlinear" role="doc-biblioref">2024</a>)</span>, Section 6.1 (nullclines and the sketch of a phase portrait) and Section 8.3 (the CDIMA nullclines).</li>
+<li><strong>Recommended:</strong> <a href="../../modules/low-dimensional-dynamics/phase-plane.html">The Phase Plane</a> from session 7.</li>
+<li><strong>Further reading:</strong> <span class="citation" data-cites="virtanen2020scipy">Virtanen et al. (<a href="#ref-virtanen2020scipy" role="doc-biblioref">2020</a>)</span>, for <code>scipy.optimize</code>.</li>
+</ul>
+</div>
+</div>
 <p>This page continues <a href="../../modules/low-dimensional-dynamics/cdima-phase-plane.html">CDIMA: Phase Plane</a>. You add the nullclines and the fixed point to the phase plane <span class="citation" data-cites="strogatz2024nonlinear">(<a href="#ref-strogatz2024nonlinear" role="doc-biblioref">Strogatz 2024, sec. 6.1</a> and 8.3)</span>.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Definition (nullclines)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For a planar system <span class="math inline">\(\dot x = f(x, y)\)</span>, <span class="math inline">\(\dot y = g(x, y)\)</span>, the <strong><span class="math inline">\(x\)</span>-nullcline</strong> is the set <span class="math inline">\(\{f = 0\}\)</span> and the <strong><span class="math inline">\(y\)</span>-nullcline</strong> is the set <span class="math inline">\(\{g = 0\}\)</span>. On the <span class="math inline">\(x\)</span>-nullcline the flow is vertical; on the <span class="math inline">\(y\)</span>-nullcline it is horizontal. Fixed points are exactly the intersections of the two nullclines <span class="citation" data-cites="strogatz2024nonlinear">(<a href="#ref-strogatz2024nonlinear" role="doc-biblioref">Strogatz 2024, sec. 6.1</a>)</span>.</p>
+</div>
+</div>
+<p>The nullclines also split the plane into regions in which the signs of <span class="math inline">\(\dot x\)</span> and <span class="math inline">\(\dot y\)</span> are constant. In each region the flow points into one quadrant of directions (up-right, up-left, down-right or down-left), so a rough sketch of the phase portrait follows from the nullclines alone, before any simulation.</p>
+<p>For the CDIMA model, with <span class="math inline">\(x &gt; 0\)</span>, <span id="eq-cdima-nullclines"><span class="math display">\[
+f = 0 \iff y = \frac{(a - x)(1 + x^2)}{4x}, \qquad g = 0 \iff y = 1 + x^2 .
+\tag{1}\]</span></span> The <span class="math inline">\(y\)</span>-axis <span class="math inline">\(x = 0\)</span> is also part of the <span class="math inline">\(y\)</span>-nullcline, but no fixed point lies on it because <span class="math inline">\(f(0, y) = a &gt; 0\)</span>.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Proposition (unique fixed point)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For every <span class="math inline">\(a, b &gt; 0\)</span> the CDIMA model has exactly one fixed point with <span class="math inline">\(x \ge 0\)</span>, namely <span class="math inline">\((x^*, y^*) = \big(a/5,\ 1 + (a/5)^2\big)\)</span>.</p>
+</div>
+</div>
+<p><em>Proof.</em> A fixed point needs <span class="math inline">\(g = 0\)</span>, so <span class="math inline">\(x = 0\)</span> or <span class="math inline">\(y = 1 + x^2\)</span>. The first option is excluded because <span class="math inline">\(f(0, y) = a \neq 0\)</span>. Substituting <span class="math inline">\(y = 1 + x^2\)</span> into <span class="math inline">\(f = 0\)</span> gives <span class="math inline">\(a - x - 4x = 0\)</span>, so <span class="math inline">\(x = a/5\)</span>. <span class="math inline">\(\square\)</span></p>
+<p>Note that <span class="math inline">\(b\)</span> does not enter the position of the fixed point. It changes only the vertical speed of the flow, and therefore, as you will see on the next page, the stability.</p>
 <section id="prediction" class="level2">
 <h2 class="anchored" data-anchor-id="prediction">Prediction</h2>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -903,7 +956,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -912,7 +965,7 @@ window.Quarto = {
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>From <span class="math inline">\(\dot x = 0\)</span>: <span class="math inline">\(y = (a - x)(1 + x^2)/(4x)\)</span>. From <span class="math inline">\(\dot y = 0\)</span> with <span class="math inline">\(x &gt; 0\)</span>: <span class="math inline">\(y = 1 + x^2\)</span>. Setting them equal gives <span class="math inline">\(a - x = 4x\)</span>, so <span class="math inline">\(x^* = a/5\)</span>. For <span class="math inline">\(a = 10\)</span> the crossing is at <span class="math inline">\((2, 5)\)</span>.</p>
 </div>
@@ -956,7 +1009,7 @@ Figure&nbsp;1: Nullclines of the CDIMA system with a = 10, b = 4. The x-nullclin
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -965,7 +1018,7 @@ Figure&nbsp;1: Nullclines of the CDIMA system with a = 10, b = 4. The x-nullclin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define the limits for the grid</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>x_min, x_max <span class="op">=</span> <span class="fl">0.1</span>, <span class="dv">5</span></span>
@@ -1000,7 +1053,7 @@ Figure&nbsp;1: Nullclines of the CDIMA system with a = 10, b = 4. The x-nullclin
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1009,7 +1062,7 @@ Figure&nbsp;1: Nullclines of the CDIMA system with a = 10, b = 4. The x-nullclin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>With the arrays from the hint, plot each nullcline as a cloud of points. The analytical curves from the Prediction exercise should lie on top of them.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
@@ -1060,10 +1113,10 @@ Figure&nbsp;2: Equilibrium point of the CDIMA system with a = 10, b = 4. The equ
 </div>
 </div>
 </section>
-<section id="validation" class="level2">
-<h2 class="anchored" data-anchor-id="validation">Validation</h2>
+<section id="verification" class="level2">
+<h2 class="anchored" data-anchor-id="verification">Verification</h2>
 <p>The analytical fixed point is <span class="math inline">\((a/5, 1 + (a/5)^2) = (2, 5)\)</span> for <span class="math inline">\(a = 10\)</span>. Check that <code>fsolve</code> returns it and that the analytical nullclines pass through it.</p>
-<div id="bf24e3e7" class="cell" data-execution_count="3">
+<div id="b4ddf8e8" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"fsolve: (</span><span class="sc">{</span>equilibrium_point[<span class="dv">0</span>]<span class="sc">:.4f}</span><span class="ss">, </span><span class="sc">{</span>equilibrium_point[<span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss">), exact: (2, 5)"</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>x_test <span class="op">=</span> <span class="fl">2.0</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"x-nullcline at x = 2:"</span>, (a <span class="op">-</span> x_test) <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> x_test<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> (<span class="dv">4</span> <span class="op">*</span> x_test))</span>
@@ -1074,6 +1127,63 @@ x-nullcline at x = 2: 5.0
 y-nullcline at x = 2: 5.0</code></pre>
 </div>
 </div>
+<p>The two nullclines cross at <span class="math inline">\((2, 5)\)</span>, and <code>fsolve</code> agrees with the analytical value to the tolerance of the root finder.</p>
+</section>
+<section id="experiment" class="level2">
+<h2 class="anchored" data-anchor-id="experiment">Experiment</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Start <code>fsolve</code> from the initial guesses <span class="math inline">\((0.1, 0.1)\)</span>, <span class="math inline">\((4, 1)\)</span>, <span class="math inline">\((1, 10)\)</span> and <span class="math inline">\((0, 5)\)</span>. Does it always return <span class="math inline">\((2, 5)\)</span>? Could a different guess ever return a different fixed point?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>All four guesses converge to <span class="math inline">\((2, 5)\)</span>, and the residual at the returned point is zero to machine precision. No guess can return a different fixed point, because by the proposition above there is none. In models with several fixed points (the budworm, the toggle switch of session 9) the answer of <code>fsolve</code> depends on the guess, so always check the result: evaluate the right-hand side at the returned point, and pass <code>full_output=True</code> to read the convergence flag.</p>
+<div id="9df899a6" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> guess <span class="kw">in</span> [(<span class="fl">0.1</span>, <span class="fl">0.1</span>), (<span class="dv">4</span>, <span class="dv">1</span>), (<span class="dv">1</span>, <span class="dv">10</span>), (<span class="dv">0</span>, <span class="dv">5</span>)]:</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    root, info, ier, msg <span class="op">=</span> fsolve(cdima_fixed, guess, full_output<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"guess </span><span class="sc">{</span>guess<span class="sc">}</span><span class="ss">: root (</span><span class="sc">{</span>root[<span class="dv">0</span>]<span class="sc">:.4f}</span><span class="ss">, </span><span class="sc">{</span>root[<span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss">), "</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"|f| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">max</span>(np.<span class="bu">abs</span>(cdima_fixed(root)))<span class="sc">:.1e}</span><span class="ss">, converged = </span><span class="sc">{</span>ier <span class="op">==</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>guess (0.1, 0.1): root (2.0000, 5.0000), |f| = 0.0e+00, converged = True
+guess (4, 1): root (2.0000, 5.0000), |f| = 0.0e+00, converged = True
+guess (1, 10): root (2.0000, 5.0000), |f| = 0.0e+00, converged = True
+guess (0, 5): root (2.0000, 5.0000), |f| = 0.0e+00, converged = True</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="interpretation">Interpretation</h2>
+<p>The geometry is simple: a parabola that rises steeply and a decreasing curve that crosses it once. Above the parabola <span class="math inline">\(\dot y &lt; 0\)</span> and below it <span class="math inline">\(\dot y &gt; 0\)</span>; above the <span class="math inline">\(x\)</span>-nullcline <span class="math inline">\(\dot x &lt; 0\)</span> and below it <span class="math inline">\(\dot x &gt; 0\)</span> (increasing <span class="math inline">\(y\)</span> decreases <span class="math inline">\(f\)</span>). Going around the fixed point through the four sign regions, the flow turns counterclockwise, which is why the trajectories in the <a href="../../modules/low-dimensional-dynamics/cdima-phase-plane.html">phase plane</a> spiral. The Jacobian of the next page confirms it: its off-diagonal entries have <span class="math inline">\(J_{12} &lt; 0 &lt; J_{21}\)</span>. Whether trajectories spiral inwards or outwards is not decided by the nullclines; it is decided by the trace of the Jacobian.</p>
+</section>
+<section id="limitations" class="level2">
+<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
+<p>Nullclines locate fixed points and give the direction of rotation, but they do not decide stability, and they say nothing about the existence or size of a limit cycle. The numerical nullclines of <a href="#fig-nullclines" class="quarto-xref">Figure&nbsp;1</a> are clouds of points on a grid: their accuracy is limited by the grid spacing, so use the analytical curves <a href="#eq-cdima-nullclines" class="quarto-xref">Equation&nbsp;1</a> when you have them.</p>
+</section>
+<section id="next" class="level2">
+<h2 class="anchored" data-anchor-id="next">Next</h2>
+<p><a href="../../modules/low-dimensional-dynamics/cdima-stability.html" class="btn btn-primary">CDIMA: Stability and the Hopf Point</a></p>
 
 
 <!-- -->
@@ -1084,6 +1194,9 @@ y-nullcline at x = 2: 5.0</code></pre>
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-strogatz2024nonlinear" class="csl-entry" role="listitem">
 Strogatz, Steven H. 2024. <em>Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering</em>. Chapman; Hall/CRC.
+</div>
+<div id="ref-virtanen2020scipy" class="csl-entry" role="listitem">
+Virtanen, Pauli, Ralf Gommers, Travis E. Oliphant, et al. 2020. <span>“SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python.”</span> <em>Nature Methods</em> 17 (3): 261–72. <a href="https://doi.org/10.1038/s41592-019-0686-2">https://doi.org/10.1038/s41592-019-0686-2</a>.
 </div>
 </div></section></div></main> <!-- /main -->
 <button type="button" class="ie-theme-toggle" id="ie-theme-toggle">
@@ -1712,202 +1825,264 @@ Strogatz, Steven H. 2024. <em>Nonlinear Dynamics and Chaos: With Applications to
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "CDIMA: Nullclines and Fixed Points"</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics"</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>This page continues <span class="co">[</span><span class="ot">CDIMA: Phase Plane</span><span class="co">](cdima-phase-plane.qmd)</span>. You add the nullclines and the fixed point to the phase plane <span class="co">[</span><span class="ot">@strogatz2024nonlinear, Sections 6.1 and 8.3</span><span class="co">]</span>.</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## Prediction</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>Solve $\dot y = 0$ by hand for $x &gt; 0$. You should get $y = 1 + x^2$. Where do you expect it to cross the $x$-nullcline for $a = 10$?</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>From $\dot x = 0$: $y = (a - x)(1 + x^2)/(4x)$. From $\dot y = 0$ with $x &gt; 0$: $y = 1 + x^2$. Setting them equal gives $a - x = 4x$, so $x^* = a/5$. For $a = 10$ the crossing is at $(2, 5)$.</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implementation: nullclines</span></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>In addition to trajectories, we can also plot nullclines in the phase plane. **Nullclines** are curves where the derivative of one of the variables is zero. They help us identify equilibrium points and understand the flow of trajectories.</span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-nullclines</span></span>
-<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Nullclines of the CDIMA system with a = 10, b = 4. The x-nullcline (dx/dt=0) is shown in blue, and the y-nullcline (dy/dt=0) is shown in red. Generated with `matplotlib.pyplot`."</span></span>
-<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 8</span></span>
-<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4</span></span>
-<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_2d.cdima <span class="im">import</span> compute_nullclines, cdima</span>
-<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>a, b <span class="op">=</span> <span class="dv">10</span>, <span class="dv">4</span></span>
-<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>x_nullcline, y_nullcline <span class="op">=</span> compute_nullclines(cdima, (a, b), t<span class="op">=</span><span class="dv">0</span>, limits<span class="op">=</span>(<span class="fl">0.1</span>, <span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">10</span>), num_points<span class="op">=</span><span class="dv">1000</span>)</span>
-<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
-<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>ax.plot(</span>
-<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>    x_nullcline[<span class="dv">0</span>],</span>
-<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>    x_nullcline[<span class="dv">1</span>],</span>
-<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>    linestyle<span class="op">=</span><span class="st">"None"</span>,</span>
-<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a>    marker<span class="op">=</span><span class="st">"o"</span>,</span>
-<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>    markersize<span class="op">=</span><span class="fl">0.1</span>,</span>
-<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">"blue"</span>,</span>
-<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">"dx/dt = 0 Nullcline"</span>,</span>
-<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a>ax.plot(y_nullcline[<span class="dv">0</span>], y_nullcline[<span class="dv">1</span>], <span class="st">"o"</span>, ms<span class="op">=</span><span class="fl">0.1</span>, color<span class="op">=</span><span class="st">"red"</span>, label<span class="op">=</span><span class="st">"dy/dt = 0 Nullcline"</span>)</span>
-<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"x"</span>)</span>
-<span id="cb6-55"><a href="#cb6-55" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"y"</span>)</span>
-<span id="cb6-56"><a href="#cb6-56" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
-<span id="cb6-57"><a href="#cb6-57" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb6-58"><a href="#cb6-58" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
-<span id="cb6-59"><a href="#cb6-59" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-60"><a href="#cb6-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-61"><a href="#cb6-61" aria-hidden="true" tabindex="-1"></a>How can we find the nullclines for the CDIMA system?</span>
-<span id="cb6-62"><a href="#cb6-62" aria-hidden="true" tabindex="-1"></a>We have two options:</span>
-<span id="cb6-63"><a href="#cb6-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-64"><a href="#cb6-64" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Analytical approach**: Set $\dot x = 0$ and $\dot y = 0$ and solve the resulting equations for $y$ as a function of $x$ (or vice versa). This can be done by hand or using symbolic computation tools like SymPy.</span>
-<span id="cb6-65"><a href="#cb6-65" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Numerical approach**: Evaluate the derivatives on a grid of $(x,y)$ values and identify where they change sign (i.e., where they cross zero). This can be done using numerical methods and is often more practical for complex systems. @fig-nullclines shows the nullclines computed using a numerical approach.</span>
-<span id="cb6-66"><a href="#cb6-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-67"><a href="#cb6-67" aria-hidden="true" tabindex="-1"></a>The intersection points of the nullclines correspond to equilibrium points of the system.</span>
-<span id="cb6-68"><a href="#cb6-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-69"><a href="#cb6-69" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb6-70"><a href="#cb6-70" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
-<span id="cb6-71"><a href="#cb6-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-72"><a href="#cb6-72" aria-hidden="true" tabindex="-1"></a>Pick one of these methods to compute the nullclines for the CDIMA system with $a = 10$, $b = 4$, and plot them in the phase plane as in @fig-nullclines.</span>
-<span id="cb6-73"><a href="#cb6-73" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb6-74"><a href="#cb6-74" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-75"><a href="#cb6-75" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb6-76"><a href="#cb6-76" aria-hidden="true" tabindex="-1"></a><span class="fu">## Hint</span></span>
-<span id="cb6-77"><a href="#cb6-77" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
-<span id="cb6-78"><a href="#cb6-78" aria-hidden="true" tabindex="-1"></a><span class="co"># Define the limits for the grid</span></span>
-<span id="cb6-79"><a href="#cb6-79" aria-hidden="true" tabindex="-1"></a>x_min, x_max <span class="op">=</span> <span class="fl">0.1</span>, <span class="dv">5</span></span>
-<span id="cb6-80"><a href="#cb6-80" aria-hidden="true" tabindex="-1"></a>y_min, y_max <span class="op">=</span> <span class="dv">0</span>, <span class="dv">10</span></span>
-<span id="cb6-81"><a href="#cb6-81" aria-hidden="true" tabindex="-1"></a>num_points <span class="op">=</span> <span class="dv">1000</span>  <span class="co"># Number of points in the grid</span></span>
-<span id="cb6-82"><a href="#cb6-82" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-83"><a href="#cb6-83" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a grid of points</span></span>
-<span id="cb6-84"><a href="#cb6-84" aria-hidden="true" tabindex="-1"></a>x_values <span class="op">=</span> np.linspace(x_min, x_max, num_points)</span>
-<span id="cb6-85"><a href="#cb6-85" aria-hidden="true" tabindex="-1"></a>y_values <span class="op">=</span> np.linspace(y_min, y_max, num_points)</span>
-<span id="cb6-86"><a href="#cb6-86" aria-hidden="true" tabindex="-1"></a>x_grid, y_grid <span class="op">=</span> np.meshgrid(x_values, y_values)</span>
-<span id="cb6-87"><a href="#cb6-87" aria-hidden="true" tabindex="-1"></a><span class="co"># meshgrid creates two 2D arrays:</span></span>
-<span id="cb6-88"><a href="#cb6-88" aria-hidden="true" tabindex="-1"></a><span class="co"># x_grid and y_grid, where each element (i,j) corresponds to the</span></span>
-<span id="cb6-89"><a href="#cb6-89" aria-hidden="true" tabindex="-1"></a><span class="co"># coordinates (x_values[i], y_values[j]) in the phase plane.</span></span>
-<span id="cb6-90"><a href="#cb6-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-91"><a href="#cb6-91" aria-hidden="true" tabindex="-1"></a><span class="co"># Evaluate the derivatives at each point</span></span>
-<span id="cb6-92"><a href="#cb6-92" aria-hidden="true" tabindex="-1"></a>dx_dt: np.ndarray</span>
-<span id="cb6-93"><a href="#cb6-93" aria-hidden="true" tabindex="-1"></a>dy_dt: np.ndarray</span>
-<span id="cb6-94"><a href="#cb6-94" aria-hidden="true" tabindex="-1"></a>dx_dt, dy_dt <span class="op">=</span> cdima(<span class="dv">0</span>, [x_grid, y_grid], a, b)</span>
-<span id="cb6-95"><a href="#cb6-95" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-96"><a href="#cb6-96" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract nullcline data:</span></span>
-<span id="cb6-97"><a href="#cb6-97" aria-hidden="true" tabindex="-1"></a><span class="co"># Find where dx_dt changes sign (zero crossings)</span></span>
-<span id="cb6-98"><a href="#cb6-98" aria-hidden="true" tabindex="-1"></a>dxdt_zero_crossings <span class="op">=</span> np.where(np.diff(np.sign(dx_dt), axis<span class="op">=</span><span class="dv">0</span>))</span>
-<span id="cb6-99"><a href="#cb6-99" aria-hidden="true" tabindex="-1"></a>dxdt_nullcline_x <span class="op">=</span> x_grid[dxdt_zero_crossings]</span>
-<span id="cb6-100"><a href="#cb6-100" aria-hidden="true" tabindex="-1"></a>dxdt_nullcline_y <span class="op">=</span> y_grid[dxdt_zero_crossings]</span>
-<span id="cb6-101"><a href="#cb6-101" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-102"><a href="#cb6-102" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract nullcline data - Find where dy_dt changes sign (zero crossings)</span></span>
-<span id="cb6-103"><a href="#cb6-103" aria-hidden="true" tabindex="-1"></a>dydt_zero_crossings <span class="op">=</span> np.where(np.diff(np.sign(dy_dt), axis<span class="op">=</span><span class="dv">1</span>))</span>
-<span id="cb6-104"><a href="#cb6-104" aria-hidden="true" tabindex="-1"></a>dydt_nullcline_x <span class="op">=</span> x_grid[dydt_zero_crossings]</span>
-<span id="cb6-105"><a href="#cb6-105" aria-hidden="true" tabindex="-1"></a>dydt_nullcline_y <span class="op">=</span> y_grid[dydt_zero_crossings]</span>
-<span id="cb6-106"><a href="#cb6-106" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-107"><a href="#cb6-107" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-108"><a href="#cb6-108" aria-hidden="true" tabindex="-1"></a>Now you can plot the nullclines using matplotlib</span>
-<span id="cb6-109"><a href="#cb6-109" aria-hidden="true" tabindex="-1"></a>**Recommendation:** do not join the points! There is no guarantee that the sequence of points in <span class="in">`dxdt_nullcline_x`</span> and <span class="in">`dxdt_nullcline_y`</span> (or <span class="in">`dydt_nullcline_x`</span> and <span class="in">`dydt_nullcline_y`</span>) will form a continuous curve, so it's better to plot them as individual points (e.g., using <span class="in">`'o'`</span> markers) rather than trying to connect them with lines.</span>
-<span id="cb6-110"><a href="#cb6-110" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb6-111"><a href="#cb6-111" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-112"><a href="#cb6-112" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb6-113"><a href="#cb6-113" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
-<span id="cb6-114"><a href="#cb6-114" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-115"><a href="#cb6-115" aria-hidden="true" tabindex="-1"></a>With the arrays from the hint, plot each nullcline as a cloud of points. The analytical curves from the Prediction exercise should lie on top of them.</span>
-<span id="cb6-116"><a href="#cb6-116" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-117"><a href="#cb6-117" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
-<span id="cb6-118"><a href="#cb6-118" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
-<span id="cb6-119"><a href="#cb6-119" aria-hidden="true" tabindex="-1"></a>ax.plot(dxdt_nullcline_x, dxdt_nullcline_y, <span class="st">"o"</span>, ms<span class="op">=</span><span class="fl">0.5</span>, color<span class="op">=</span><span class="st">"blue"</span>, label<span class="op">=</span><span class="st">"dx/dt = 0"</span>)</span>
-<span id="cb6-120"><a href="#cb6-120" aria-hidden="true" tabindex="-1"></a>ax.plot(dydt_nullcline_x, dydt_nullcline_y, <span class="st">"o"</span>, ms<span class="op">=</span><span class="fl">0.5</span>, color<span class="op">=</span><span class="st">"red"</span>, label<span class="op">=</span><span class="st">"dy/dt = 0"</span>)</span>
-<span id="cb6-121"><a href="#cb6-121" aria-hidden="true" tabindex="-1"></a>x_line <span class="op">=</span> np.linspace(<span class="fl">0.1</span>, <span class="dv">5</span>, <span class="dv">200</span>)</span>
-<span id="cb6-122"><a href="#cb6-122" aria-hidden="true" tabindex="-1"></a>ax.plot(x_line, (a <span class="op">-</span> x_line) <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> x_line<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> (<span class="dv">4</span> <span class="op">*</span> x_line), <span class="st">"k--"</span>, lw<span class="op">=</span><span class="fl">0.8</span>, label<span class="op">=</span><span class="st">"analytical"</span>)</span>
-<span id="cb6-123"><a href="#cb6-123" aria-hidden="true" tabindex="-1"></a>ax.plot(x_line, <span class="dv">1</span> <span class="op">+</span> x_line<span class="op">**</span><span class="dv">2</span>, <span class="st">"k--"</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
-<span id="cb6-124"><a href="#cb6-124" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="dv">0</span>, <span class="dv">5</span>)</span>
-<span id="cb6-125"><a href="#cb6-125" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">0</span>, <span class="dv">10</span>)</span>
-<span id="cb6-126"><a href="#cb6-126" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"x"</span>)</span>
-<span id="cb6-127"><a href="#cb6-127" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"y"</span>)</span>
-<span id="cb6-128"><a href="#cb6-128" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
-<span id="cb6-129"><a href="#cb6-129" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb6-130"><a href="#cb6-130" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-131"><a href="#cb6-131" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb6-132"><a href="#cb6-132" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-133"><a href="#cb6-133" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implementation: the fixed point</span></span>
-<span id="cb6-134"><a href="#cb6-134" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-135"><a href="#cb6-135" aria-hidden="true" tabindex="-1"></a>The intersection points of the nullclines correspond to equilibrium points (equilibria) of the system. In other words, they are points where both $\dot x = 0$ and $\dot y = 0$ simultaneously.</span>
-<span id="cb6-136"><a href="#cb6-136" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-137"><a href="#cb6-137" aria-hidden="true" tabindex="-1"></a>To find the equilibrium points, we can look for the coordinates where the x-nullcline and y-nullcline intersect. This can be done by checking for points that are close to each other in both nullcline datasets or by using a more systematic approach (e.g., clustering or root-finding methods).</span>
-<span id="cb6-138"><a href="#cb6-138" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-139"><a href="#cb6-139" aria-hidden="true" tabindex="-1"></a>In Python, we can use the <span class="in">`scipy.optimize.fsolve()`</span> function to find the roots of the system of equations defined by the nullclines. This will give us the coordinates of the equilibrium points.</span>
-<span id="cb6-140"><a href="#cb6-140" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-141"><a href="#cb6-141" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
-<span id="cb6-142"><a href="#cb6-142" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> fsolve</span>
-<span id="cb6-143"><a href="#cb6-143" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-144"><a href="#cb6-144" aria-hidden="true" tabindex="-1"></a>a, b <span class="op">=</span> <span class="dv">10</span>, <span class="dv">4</span></span>
-<span id="cb6-145"><a href="#cb6-145" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-146"><a href="#cb6-146" aria-hidden="true" tabindex="-1"></a><span class="co"># We need to define a function that represents the system of</span></span>
-<span id="cb6-147"><a href="#cb6-147" aria-hidden="true" tabindex="-1"></a><span class="co"># equations for the nullclines</span></span>
-<span id="cb6-148"><a href="#cb6-148" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cdima_fixed(xy: np.ndarray) <span class="op">-&gt;</span> np.ndarray:</span>
-<span id="cb6-149"><a href="#cb6-149" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cdima(<span class="va">None</span>, xy, a, b)</span>
-<span id="cb6-150"><a href="#cb6-150" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-151"><a href="#cb6-151" aria-hidden="true" tabindex="-1"></a>equilibrium_point <span class="op">=</span> fsolve(cdima_fixed, [<span class="dv">1</span>, <span class="dv">1</span>])  <span class="co"># Initial guess for the equilibrium point</span></span>
-<span id="cb6-152"><a href="#cb6-152" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Equilibrium point: x=</span><span class="sc">{</span>equilibrium_point[<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss">, y=</span><span class="sc">{</span>equilibrium_point[<span class="dv">1</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
-<span id="cb6-153"><a href="#cb6-153" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-154"><a href="#cb6-154" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-155"><a href="#cb6-155" aria-hidden="true" tabindex="-1"></a>If we have done things well, plotting the equilibrium point on the phase plane should show that it lies at the intersection of the nullclines.</span>
-<span id="cb6-156"><a href="#cb6-156" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-159"><a href="#cb6-159" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb6-160"><a href="#cb6-160" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-equilibrium-point</span></span>
-<span id="cb6-161"><a href="#cb6-161" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Equilibrium point of the CDIMA system with a = 10, b = 4. The equilibrium point is marked with a black dot at the intersection of the nullclines. Generated with `scipy.optimize.fsolve()` and `matplotlib.pyplot`."</span></span>
-<span id="cb6-162"><a href="#cb6-162" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 8</span></span>
-<span id="cb6-163"><a href="#cb6-163" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4</span></span>
-<span id="cb6-164"><a href="#cb6-164" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb6-165"><a href="#cb6-165" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> fsolve</span>
-<span id="cb6-166"><a href="#cb6-166" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-167"><a href="#cb6-167" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cdima_fixed(xy: np.ndarray) <span class="op">-&gt;</span> np.ndarray:</span>
-<span id="cb6-168"><a href="#cb6-168" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cdima(<span class="va">None</span>, xy, a, b)</span>
-<span id="cb6-169"><a href="#cb6-169" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-170"><a href="#cb6-170" aria-hidden="true" tabindex="-1"></a>equilibrium_point <span class="op">=</span> fsolve(cdima_fixed, [<span class="dv">1</span>, <span class="dv">1</span>])  <span class="co"># Initial guess for the equilibrium point</span></span>
-<span id="cb6-171"><a href="#cb6-171" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-172"><a href="#cb6-172" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
-<span id="cb6-173"><a href="#cb6-173" aria-hidden="true" tabindex="-1"></a>ax.plot(</span>
-<span id="cb6-174"><a href="#cb6-174" aria-hidden="true" tabindex="-1"></a>    x_nullcline[<span class="dv">0</span>],</span>
-<span id="cb6-175"><a href="#cb6-175" aria-hidden="true" tabindex="-1"></a>    x_nullcline[<span class="dv">1</span>],</span>
-<span id="cb6-176"><a href="#cb6-176" aria-hidden="true" tabindex="-1"></a>    linestyle<span class="op">=</span><span class="st">"None"</span>,</span>
-<span id="cb6-177"><a href="#cb6-177" aria-hidden="true" tabindex="-1"></a>    marker<span class="op">=</span><span class="st">"o"</span>,</span>
-<span id="cb6-178"><a href="#cb6-178" aria-hidden="true" tabindex="-1"></a>    markersize<span class="op">=</span><span class="fl">0.1</span>,</span>
-<span id="cb6-179"><a href="#cb6-179" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">"blue"</span>,</span>
-<span id="cb6-180"><a href="#cb6-180" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">"dx/dt = 0 Nullcline"</span>,</span>
-<span id="cb6-181"><a href="#cb6-181" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-182"><a href="#cb6-182" aria-hidden="true" tabindex="-1"></a>ax.plot(y_nullcline[<span class="dv">0</span>], y_nullcline[<span class="dv">1</span>], <span class="st">"o"</span>, ms<span class="op">=</span><span class="fl">0.1</span>, color<span class="op">=</span><span class="st">"red"</span>, label<span class="op">=</span><span class="st">"dy/dt = 0 Nullcline"</span>)</span>
-<span id="cb6-183"><a href="#cb6-183" aria-hidden="true" tabindex="-1"></a>ax.plot(equilibrium_point[<span class="dv">0</span>], equilibrium_point[<span class="dv">1</span>], <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'black'</span>, label<span class="op">=</span><span class="st">'Equilibrium Point'</span>)  <span class="co"># Mark the equilibrium point</span></span>
-<span id="cb6-184"><a href="#cb6-184" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"x"</span>)</span>
-<span id="cb6-185"><a href="#cb6-185" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"y"</span>)</span>
-<span id="cb6-186"><a href="#cb6-186" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
-<span id="cb6-187"><a href="#cb6-187" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb6-188"><a href="#cb6-188" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
-<span id="cb6-189"><a href="#cb6-189" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-190"><a href="#cb6-190" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-191"><a href="#cb6-191" aria-hidden="true" tabindex="-1"></a><span class="fu">## Validation</span></span>
-<span id="cb6-192"><a href="#cb6-192" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-193"><a href="#cb6-193" aria-hidden="true" tabindex="-1"></a>The analytical fixed point is $(a/5, 1 + (a/5)^2) = (2, 5)$ for $a = 10$. Check that <span class="in">`fsolve`</span> returns it and that the analytical nullclines pass through it.</span>
-<span id="cb6-194"><a href="#cb6-194" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-197"><a href="#cb6-197" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb6-198"><a href="#cb6-198" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"fsolve: (</span><span class="sc">{</span>equilibrium_point[<span class="dv">0</span>]<span class="sc">:.4f}</span><span class="ss">, </span><span class="sc">{</span>equilibrium_point[<span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss">), exact: (2, 5)"</span>)</span>
-<span id="cb6-199"><a href="#cb6-199" aria-hidden="true" tabindex="-1"></a>x_test <span class="op">=</span> <span class="fl">2.0</span></span>
-<span id="cb6-200"><a href="#cb6-200" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"x-nullcline at x = 2:"</span>, (a <span class="op">-</span> x_test) <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> x_test<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> (<span class="dv">4</span> <span class="op">*</span> x_test))</span>
-<span id="cb6-201"><a href="#cb6-201" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"y-nullcline at x = 2:"</span>, <span class="dv">1</span> <span class="op">+</span> x_test<span class="op">**</span><span class="dv">2</span>)</span>
-<span id="cb6-202"><a href="#cb6-202" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "CDIMA: Nullclines and Fixed Points"</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics · Session 8"</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reading</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Compulsory:** @strogatz2024nonlinear, Section 6.1 (nullclines and the sketch of a phase portrait) and Section 8.3 (the CDIMA nullclines).</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Recommended:** <span class="co">[</span><span class="ot">The Phase Plane</span><span class="co">](phase-plane.qmd)</span> from session 7.</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Further reading:** @virtanen2020scipy, for <span class="in">`scipy.optimize`</span>.</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>This page continues <span class="co">[</span><span class="ot">CDIMA: Phase Plane</span><span class="co">](cdima-phase-plane.qmd)</span>. You add the nullclines and the fixed point to the phase plane <span class="co">[</span><span class="ot">@strogatz2024nonlinear, Sections 6.1 and 8.3</span><span class="co">]</span>.</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="fu">## Definition (nullclines)</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>For a planar system $\dot x = f(x, y)$, $\dot y = g(x, y)$, the **$x$-nullcline** is the set $\{f = 0\}$ and the **$y$-nullcline** is the set $<span class="sc">\{</span>g = 0<span class="sc">\}</span>$. On the $x$-nullcline the flow is vertical; on the $y$-nullcline it is horizontal. Fixed points are exactly the intersections of the two nullclines <span class="co">[</span><span class="ot">@strogatz2024nonlinear, Section 6.1</span><span class="co">]</span>.</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>The nullclines also split the plane into regions in which the signs of $\dot x$ and $\dot y$ are constant. In each region the flow points into one quadrant of directions (up-right, up-left, down-right or down-left), so a rough sketch of the phase portrait follows from the nullclines alone, before any simulation.</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>For the CDIMA model, with $x &gt; 0$,</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>f = 0 \iff y = \frac{(a - x)(1 + x^2)}{4x}, \qquad g = 0 \iff y = 1 + x^2 .</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>$$ {#eq-cdima-nullclines}</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>The $y$-axis $x = 0$ is also part of the $y$-nullcline, but no fixed point lies on it because $f(0, y) = a &gt; 0$.</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="fu">## Proposition (unique fixed point)</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>For every $a, b &gt; 0$ the CDIMA model has exactly one fixed point with $x \ge 0$, namely $(x^*, y^*) = \big(a/5,\ 1 + (a/5)^2\big)$.</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>*Proof.* A fixed point needs $g = 0$, so $x = 0$ or $y = 1 + x^2$. The first option is excluded because $f(0, y) = a \neq 0$. Substituting $y = 1 + x^2$ into $f = 0$ gives $a - x - 4x = 0$, so $x = a/5$. $\square$</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>Note that $b$ does not enter the position of the fixed point. It changes only the vertical speed of the flow, and therefore, as you will see on the next page, the stability.</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a><span class="fu">## Prediction</span></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>Solve $\dot y = 0$ by hand for $x &gt; 0$. You should get $y = 1 + x^2$. Where do you expect it to cross the $x$-nullcline for $a = 10$?</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>From $\dot x = 0$: $y = (a - x)(1 + x^2)/(4x)$. From $\dot y = 0$ with $x &gt; 0$: $y = 1 + x^2$. Setting them equal gives $a - x = 4x$, so $x^* = a/5$. For $a = 10$ the crossing is at $(2, 5)$.</span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implementation: nullclines</span></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a>In addition to trajectories, we can also plot nullclines in the phase plane. **Nullclines** are curves where the derivative of one of the variables is zero. They help us identify equilibrium points and understand the flow of trajectories.</span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-nullclines</span></span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Nullclines of the CDIMA system with a = 10, b = 4. The x-nullcline (dx/dt=0) is shown in blue, and the y-nullcline (dy/dt=0) is shown in red. Generated with `matplotlib.pyplot`."</span></span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 8</span></span>
+<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4</span></span>
+<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_2d.cdima <span class="im">import</span> compute_nullclines, cdima</span>
+<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a>a, b <span class="op">=</span> <span class="dv">10</span>, <span class="dv">4</span></span>
+<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a>x_nullcline, y_nullcline <span class="op">=</span> compute_nullclines(cdima, (a, b), t<span class="op">=</span><span class="dv">0</span>, limits<span class="op">=</span>(<span class="fl">0.1</span>, <span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">10</span>), num_points<span class="op">=</span><span class="dv">1000</span>)</span>
+<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a>ax.plot(</span>
+<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a>    x_nullcline[<span class="dv">0</span>],</span>
+<span id="cb8-75"><a href="#cb8-75" aria-hidden="true" tabindex="-1"></a>    x_nullcline[<span class="dv">1</span>],</span>
+<span id="cb8-76"><a href="#cb8-76" aria-hidden="true" tabindex="-1"></a>    linestyle<span class="op">=</span><span class="st">"None"</span>,</span>
+<span id="cb8-77"><a href="#cb8-77" aria-hidden="true" tabindex="-1"></a>    marker<span class="op">=</span><span class="st">"o"</span>,</span>
+<span id="cb8-78"><a href="#cb8-78" aria-hidden="true" tabindex="-1"></a>    markersize<span class="op">=</span><span class="fl">0.1</span>,</span>
+<span id="cb8-79"><a href="#cb8-79" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">"blue"</span>,</span>
+<span id="cb8-80"><a href="#cb8-80" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">"dx/dt = 0 Nullcline"</span>,</span>
+<span id="cb8-81"><a href="#cb8-81" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-82"><a href="#cb8-82" aria-hidden="true" tabindex="-1"></a>ax.plot(y_nullcline[<span class="dv">0</span>], y_nullcline[<span class="dv">1</span>], <span class="st">"o"</span>, ms<span class="op">=</span><span class="fl">0.1</span>, color<span class="op">=</span><span class="st">"red"</span>, label<span class="op">=</span><span class="st">"dy/dt = 0 Nullcline"</span>)</span>
+<span id="cb8-83"><a href="#cb8-83" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"x"</span>)</span>
+<span id="cb8-84"><a href="#cb8-84" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"y"</span>)</span>
+<span id="cb8-85"><a href="#cb8-85" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<span id="cb8-86"><a href="#cb8-86" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb8-87"><a href="#cb8-87" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
+<span id="cb8-88"><a href="#cb8-88" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-89"><a href="#cb8-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-90"><a href="#cb8-90" aria-hidden="true" tabindex="-1"></a>How can we find the nullclines for the CDIMA system?</span>
+<span id="cb8-91"><a href="#cb8-91" aria-hidden="true" tabindex="-1"></a>We have two options:</span>
+<span id="cb8-92"><a href="#cb8-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-93"><a href="#cb8-93" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Analytical approach**: Set $\dot x = 0$ and $\dot y = 0$ and solve the resulting equations for $y$ as a function of $x$ (or vice versa). This can be done by hand or using symbolic computation tools like SymPy.</span>
+<span id="cb8-94"><a href="#cb8-94" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Numerical approach**: Evaluate the derivatives on a grid of $(x,y)$ values and identify where they change sign (i.e., where they cross zero). This can be done using numerical methods and is often more practical for complex systems. @fig-nullclines shows the nullclines computed using a numerical approach.</span>
+<span id="cb8-95"><a href="#cb8-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-96"><a href="#cb8-96" aria-hidden="true" tabindex="-1"></a>The intersection points of the nullclines correspond to equilibrium points of the system.</span>
+<span id="cb8-97"><a href="#cb8-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-98"><a href="#cb8-98" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb8-99"><a href="#cb8-99" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb8-100"><a href="#cb8-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-101"><a href="#cb8-101" aria-hidden="true" tabindex="-1"></a>Pick one of these methods to compute the nullclines for the CDIMA system with $a = 10$, $b = 4$, and plot them in the phase plane as in @fig-nullclines.</span>
+<span id="cb8-102"><a href="#cb8-102" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-103"><a href="#cb8-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-104"><a href="#cb8-104" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb8-105"><a href="#cb8-105" aria-hidden="true" tabindex="-1"></a><span class="fu">## Hint</span></span>
+<span id="cb8-106"><a href="#cb8-106" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb8-107"><a href="#cb8-107" aria-hidden="true" tabindex="-1"></a><span class="co"># Define the limits for the grid</span></span>
+<span id="cb8-108"><a href="#cb8-108" aria-hidden="true" tabindex="-1"></a>x_min, x_max <span class="op">=</span> <span class="fl">0.1</span>, <span class="dv">5</span></span>
+<span id="cb8-109"><a href="#cb8-109" aria-hidden="true" tabindex="-1"></a>y_min, y_max <span class="op">=</span> <span class="dv">0</span>, <span class="dv">10</span></span>
+<span id="cb8-110"><a href="#cb8-110" aria-hidden="true" tabindex="-1"></a>num_points <span class="op">=</span> <span class="dv">1000</span>  <span class="co"># Number of points in the grid</span></span>
+<span id="cb8-111"><a href="#cb8-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-112"><a href="#cb8-112" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a grid of points</span></span>
+<span id="cb8-113"><a href="#cb8-113" aria-hidden="true" tabindex="-1"></a>x_values <span class="op">=</span> np.linspace(x_min, x_max, num_points)</span>
+<span id="cb8-114"><a href="#cb8-114" aria-hidden="true" tabindex="-1"></a>y_values <span class="op">=</span> np.linspace(y_min, y_max, num_points)</span>
+<span id="cb8-115"><a href="#cb8-115" aria-hidden="true" tabindex="-1"></a>x_grid, y_grid <span class="op">=</span> np.meshgrid(x_values, y_values)</span>
+<span id="cb8-116"><a href="#cb8-116" aria-hidden="true" tabindex="-1"></a><span class="co"># meshgrid creates two 2D arrays:</span></span>
+<span id="cb8-117"><a href="#cb8-117" aria-hidden="true" tabindex="-1"></a><span class="co"># x_grid and y_grid, where each element (i,j) corresponds to the</span></span>
+<span id="cb8-118"><a href="#cb8-118" aria-hidden="true" tabindex="-1"></a><span class="co"># coordinates (x_values[i], y_values[j]) in the phase plane.</span></span>
+<span id="cb8-119"><a href="#cb8-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-120"><a href="#cb8-120" aria-hidden="true" tabindex="-1"></a><span class="co"># Evaluate the derivatives at each point</span></span>
+<span id="cb8-121"><a href="#cb8-121" aria-hidden="true" tabindex="-1"></a>dx_dt: np.ndarray</span>
+<span id="cb8-122"><a href="#cb8-122" aria-hidden="true" tabindex="-1"></a>dy_dt: np.ndarray</span>
+<span id="cb8-123"><a href="#cb8-123" aria-hidden="true" tabindex="-1"></a>dx_dt, dy_dt <span class="op">=</span> cdima(<span class="dv">0</span>, [x_grid, y_grid], a, b)</span>
+<span id="cb8-124"><a href="#cb8-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-125"><a href="#cb8-125" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract nullcline data:</span></span>
+<span id="cb8-126"><a href="#cb8-126" aria-hidden="true" tabindex="-1"></a><span class="co"># Find where dx_dt changes sign (zero crossings)</span></span>
+<span id="cb8-127"><a href="#cb8-127" aria-hidden="true" tabindex="-1"></a>dxdt_zero_crossings <span class="op">=</span> np.where(np.diff(np.sign(dx_dt), axis<span class="op">=</span><span class="dv">0</span>))</span>
+<span id="cb8-128"><a href="#cb8-128" aria-hidden="true" tabindex="-1"></a>dxdt_nullcline_x <span class="op">=</span> x_grid[dxdt_zero_crossings]</span>
+<span id="cb8-129"><a href="#cb8-129" aria-hidden="true" tabindex="-1"></a>dxdt_nullcline_y <span class="op">=</span> y_grid[dxdt_zero_crossings]</span>
+<span id="cb8-130"><a href="#cb8-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-131"><a href="#cb8-131" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract nullcline data - Find where dy_dt changes sign (zero crossings)</span></span>
+<span id="cb8-132"><a href="#cb8-132" aria-hidden="true" tabindex="-1"></a>dydt_zero_crossings <span class="op">=</span> np.where(np.diff(np.sign(dy_dt), axis<span class="op">=</span><span class="dv">1</span>))</span>
+<span id="cb8-133"><a href="#cb8-133" aria-hidden="true" tabindex="-1"></a>dydt_nullcline_x <span class="op">=</span> x_grid[dydt_zero_crossings]</span>
+<span id="cb8-134"><a href="#cb8-134" aria-hidden="true" tabindex="-1"></a>dydt_nullcline_y <span class="op">=</span> y_grid[dydt_zero_crossings]</span>
+<span id="cb8-135"><a href="#cb8-135" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-136"><a href="#cb8-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-137"><a href="#cb8-137" aria-hidden="true" tabindex="-1"></a>Now you can plot the nullclines using matplotlib</span>
+<span id="cb8-138"><a href="#cb8-138" aria-hidden="true" tabindex="-1"></a>**Recommendation:** do not join the points! There is no guarantee that the sequence of points in <span class="in">`dxdt_nullcline_x`</span> and <span class="in">`dxdt_nullcline_y`</span> (or <span class="in">`dydt_nullcline_x`</span> and <span class="in">`dydt_nullcline_y`</span>) will form a continuous curve, so it's better to plot them as individual points (e.g., using <span class="in">`'o'`</span> markers) rather than trying to connect them with lines.</span>
+<span id="cb8-139"><a href="#cb8-139" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-140"><a href="#cb8-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-141"><a href="#cb8-141" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb8-142"><a href="#cb8-142" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb8-143"><a href="#cb8-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-144"><a href="#cb8-144" aria-hidden="true" tabindex="-1"></a>With the arrays from the hint, plot each nullcline as a cloud of points. The analytical curves from the Prediction exercise should lie on top of them.</span>
+<span id="cb8-145"><a href="#cb8-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-146"><a href="#cb8-146" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb8-147"><a href="#cb8-147" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb8-148"><a href="#cb8-148" aria-hidden="true" tabindex="-1"></a>ax.plot(dxdt_nullcline_x, dxdt_nullcline_y, <span class="st">"o"</span>, ms<span class="op">=</span><span class="fl">0.5</span>, color<span class="op">=</span><span class="st">"blue"</span>, label<span class="op">=</span><span class="st">"dx/dt = 0"</span>)</span>
+<span id="cb8-149"><a href="#cb8-149" aria-hidden="true" tabindex="-1"></a>ax.plot(dydt_nullcline_x, dydt_nullcline_y, <span class="st">"o"</span>, ms<span class="op">=</span><span class="fl">0.5</span>, color<span class="op">=</span><span class="st">"red"</span>, label<span class="op">=</span><span class="st">"dy/dt = 0"</span>)</span>
+<span id="cb8-150"><a href="#cb8-150" aria-hidden="true" tabindex="-1"></a>x_line <span class="op">=</span> np.linspace(<span class="fl">0.1</span>, <span class="dv">5</span>, <span class="dv">200</span>)</span>
+<span id="cb8-151"><a href="#cb8-151" aria-hidden="true" tabindex="-1"></a>ax.plot(x_line, (a <span class="op">-</span> x_line) <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> x_line<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> (<span class="dv">4</span> <span class="op">*</span> x_line), <span class="st">"k--"</span>, lw<span class="op">=</span><span class="fl">0.8</span>, label<span class="op">=</span><span class="st">"analytical"</span>)</span>
+<span id="cb8-152"><a href="#cb8-152" aria-hidden="true" tabindex="-1"></a>ax.plot(x_line, <span class="dv">1</span> <span class="op">+</span> x_line<span class="op">**</span><span class="dv">2</span>, <span class="st">"k--"</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb8-153"><a href="#cb8-153" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(<span class="dv">0</span>, <span class="dv">5</span>)</span>
+<span id="cb8-154"><a href="#cb8-154" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="dv">0</span>, <span class="dv">10</span>)</span>
+<span id="cb8-155"><a href="#cb8-155" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"x"</span>)</span>
+<span id="cb8-156"><a href="#cb8-156" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"y"</span>)</span>
+<span id="cb8-157"><a href="#cb8-157" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb8-158"><a href="#cb8-158" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb8-159"><a href="#cb8-159" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-160"><a href="#cb8-160" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-161"><a href="#cb8-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-162"><a href="#cb8-162" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implementation: the fixed point</span></span>
+<span id="cb8-163"><a href="#cb8-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-164"><a href="#cb8-164" aria-hidden="true" tabindex="-1"></a>The intersection points of the nullclines correspond to equilibrium points (equilibria) of the system. In other words, they are points where both $\dot x = 0$ and $\dot y = 0$ simultaneously.</span>
+<span id="cb8-165"><a href="#cb8-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-166"><a href="#cb8-166" aria-hidden="true" tabindex="-1"></a>To find the equilibrium points, we can look for the coordinates where the x-nullcline and y-nullcline intersect. This can be done by checking for points that are close to each other in both nullcline datasets or by using a more systematic approach (e.g., clustering or root-finding methods).</span>
+<span id="cb8-167"><a href="#cb8-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-168"><a href="#cb8-168" aria-hidden="true" tabindex="-1"></a>In Python, we can use the <span class="in">`scipy.optimize.fsolve()`</span> function to find the roots of the system of equations defined by the nullclines. This will give us the coordinates of the equilibrium points.</span>
+<span id="cb8-169"><a href="#cb8-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-170"><a href="#cb8-170" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb8-171"><a href="#cb8-171" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> fsolve</span>
+<span id="cb8-172"><a href="#cb8-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-173"><a href="#cb8-173" aria-hidden="true" tabindex="-1"></a>a, b <span class="op">=</span> <span class="dv">10</span>, <span class="dv">4</span></span>
+<span id="cb8-174"><a href="#cb8-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-175"><a href="#cb8-175" aria-hidden="true" tabindex="-1"></a><span class="co"># We need to define a function that represents the system of</span></span>
+<span id="cb8-176"><a href="#cb8-176" aria-hidden="true" tabindex="-1"></a><span class="co"># equations for the nullclines</span></span>
+<span id="cb8-177"><a href="#cb8-177" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cdima_fixed(xy: np.ndarray) <span class="op">-&gt;</span> np.ndarray:</span>
+<span id="cb8-178"><a href="#cb8-178" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cdima(<span class="va">None</span>, xy, a, b)</span>
+<span id="cb8-179"><a href="#cb8-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-180"><a href="#cb8-180" aria-hidden="true" tabindex="-1"></a>equilibrium_point <span class="op">=</span> fsolve(cdima_fixed, [<span class="dv">1</span>, <span class="dv">1</span>])  <span class="co"># Initial guess for the equilibrium point</span></span>
+<span id="cb8-181"><a href="#cb8-181" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Equilibrium point: x=</span><span class="sc">{</span>equilibrium_point[<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss">, y=</span><span class="sc">{</span>equilibrium_point[<span class="dv">1</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb8-182"><a href="#cb8-182" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-183"><a href="#cb8-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-184"><a href="#cb8-184" aria-hidden="true" tabindex="-1"></a>If we have done things well, plotting the equilibrium point on the phase plane should show that it lies at the intersection of the nullclines.</span>
+<span id="cb8-185"><a href="#cb8-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-188"><a href="#cb8-188" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb8-189"><a href="#cb8-189" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-equilibrium-point</span></span>
+<span id="cb8-190"><a href="#cb8-190" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Equilibrium point of the CDIMA system with a = 10, b = 4. The equilibrium point is marked with a black dot at the intersection of the nullclines. Generated with `scipy.optimize.fsolve()` and `matplotlib.pyplot`."</span></span>
+<span id="cb8-191"><a href="#cb8-191" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 8</span></span>
+<span id="cb8-192"><a href="#cb8-192" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4</span></span>
+<span id="cb8-193"><a href="#cb8-193" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb8-194"><a href="#cb8-194" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> fsolve</span>
+<span id="cb8-195"><a href="#cb8-195" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-196"><a href="#cb8-196" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cdima_fixed(xy: np.ndarray) <span class="op">-&gt;</span> np.ndarray:</span>
+<span id="cb8-197"><a href="#cb8-197" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cdima(<span class="va">None</span>, xy, a, b)</span>
+<span id="cb8-198"><a href="#cb8-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-199"><a href="#cb8-199" aria-hidden="true" tabindex="-1"></a>equilibrium_point <span class="op">=</span> fsolve(cdima_fixed, [<span class="dv">1</span>, <span class="dv">1</span>])  <span class="co"># Initial guess for the equilibrium point</span></span>
+<span id="cb8-200"><a href="#cb8-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-201"><a href="#cb8-201" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb8-202"><a href="#cb8-202" aria-hidden="true" tabindex="-1"></a>ax.plot(</span>
+<span id="cb8-203"><a href="#cb8-203" aria-hidden="true" tabindex="-1"></a>    x_nullcline[<span class="dv">0</span>],</span>
+<span id="cb8-204"><a href="#cb8-204" aria-hidden="true" tabindex="-1"></a>    x_nullcline[<span class="dv">1</span>],</span>
+<span id="cb8-205"><a href="#cb8-205" aria-hidden="true" tabindex="-1"></a>    linestyle<span class="op">=</span><span class="st">"None"</span>,</span>
+<span id="cb8-206"><a href="#cb8-206" aria-hidden="true" tabindex="-1"></a>    marker<span class="op">=</span><span class="st">"o"</span>,</span>
+<span id="cb8-207"><a href="#cb8-207" aria-hidden="true" tabindex="-1"></a>    markersize<span class="op">=</span><span class="fl">0.1</span>,</span>
+<span id="cb8-208"><a href="#cb8-208" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">"blue"</span>,</span>
+<span id="cb8-209"><a href="#cb8-209" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">"dx/dt = 0 Nullcline"</span>,</span>
+<span id="cb8-210"><a href="#cb8-210" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-211"><a href="#cb8-211" aria-hidden="true" tabindex="-1"></a>ax.plot(y_nullcline[<span class="dv">0</span>], y_nullcline[<span class="dv">1</span>], <span class="st">"o"</span>, ms<span class="op">=</span><span class="fl">0.1</span>, color<span class="op">=</span><span class="st">"red"</span>, label<span class="op">=</span><span class="st">"dy/dt = 0 Nullcline"</span>)</span>
+<span id="cb8-212"><a href="#cb8-212" aria-hidden="true" tabindex="-1"></a>ax.plot(equilibrium_point[<span class="dv">0</span>], equilibrium_point[<span class="dv">1</span>], <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'black'</span>, label<span class="op">=</span><span class="st">'Equilibrium Point'</span>)  <span class="co"># Mark the equilibrium point</span></span>
+<span id="cb8-213"><a href="#cb8-213" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"x"</span>)</span>
+<span id="cb8-214"><a href="#cb8-214" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"y"</span>)</span>
+<span id="cb8-215"><a href="#cb8-215" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<span id="cb8-216"><a href="#cb8-216" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb8-217"><a href="#cb8-217" aria-hidden="true" tabindex="-1"></a>plt.close()</span>
+<span id="cb8-218"><a href="#cb8-218" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-219"><a href="#cb8-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-220"><a href="#cb8-220" aria-hidden="true" tabindex="-1"></a><span class="fu">## Verification</span></span>
+<span id="cb8-221"><a href="#cb8-221" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-222"><a href="#cb8-222" aria-hidden="true" tabindex="-1"></a>The analytical fixed point is $(a/5, 1 + (a/5)^2) = (2, 5)$ for $a = 10$. Check that <span class="in">`fsolve`</span> returns it and that the analytical nullclines pass through it.</span>
+<span id="cb8-223"><a href="#cb8-223" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-226"><a href="#cb8-226" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb8-227"><a href="#cb8-227" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"fsolve: (</span><span class="sc">{</span>equilibrium_point[<span class="dv">0</span>]<span class="sc">:.4f}</span><span class="ss">, </span><span class="sc">{</span>equilibrium_point[<span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss">), exact: (2, 5)"</span>)</span>
+<span id="cb8-228"><a href="#cb8-228" aria-hidden="true" tabindex="-1"></a>x_test <span class="op">=</span> <span class="fl">2.0</span></span>
+<span id="cb8-229"><a href="#cb8-229" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"x-nullcline at x = 2:"</span>, (a <span class="op">-</span> x_test) <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> x_test<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> (<span class="dv">4</span> <span class="op">*</span> x_test))</span>
+<span id="cb8-230"><a href="#cb8-230" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"y-nullcline at x = 2:"</span>, <span class="dv">1</span> <span class="op">+</span> x_test<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb8-231"><a href="#cb8-231" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-232"><a href="#cb8-232" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-233"><a href="#cb8-233" aria-hidden="true" tabindex="-1"></a>The two nullclines cross at $(2, 5)$, and <span class="in">`fsolve`</span> agrees with the analytical value to the tolerance of the root finder.</span>
+<span id="cb8-234"><a href="#cb8-234" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-235"><a href="#cb8-235" aria-hidden="true" tabindex="-1"></a><span class="fu">## Experiment</span></span>
+<span id="cb8-236"><a href="#cb8-236" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-237"><a href="#cb8-237" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb8-238"><a href="#cb8-238" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb8-239"><a href="#cb8-239" aria-hidden="true" tabindex="-1"></a>Start <span class="in">`fsolve`</span> from the initial guesses $(0.1, 0.1)$, $(4, 1)$, $(1, 10)$ and $(0, 5)$. Does it always return $(2, 5)$? Could a different guess ever return a different fixed point?</span>
+<span id="cb8-240"><a href="#cb8-240" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-241"><a href="#cb8-241" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-242"><a href="#cb8-242" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb8-243"><a href="#cb8-243" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb8-244"><a href="#cb8-244" aria-hidden="true" tabindex="-1"></a>All four guesses converge to $(2, 5)$, and the residual at the returned point is zero to machine precision. No guess can return a different fixed point, because by the proposition above there is none. In models with several fixed points (the budworm, the toggle switch of session 9) the answer of <span class="in">`fsolve`</span> depends on the guess, so always check the result: evaluate the right-hand side at the returned point, and pass <span class="in">`full_output=True`</span> to read the convergence flag.</span>
+<span id="cb8-245"><a href="#cb8-245" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-248"><a href="#cb8-248" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb8-249"><a href="#cb8-249" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> guess <span class="kw">in</span> [(<span class="fl">0.1</span>, <span class="fl">0.1</span>), (<span class="dv">4</span>, <span class="dv">1</span>), (<span class="dv">1</span>, <span class="dv">10</span>), (<span class="dv">0</span>, <span class="dv">5</span>)]:</span>
+<span id="cb8-250"><a href="#cb8-250" aria-hidden="true" tabindex="-1"></a>    root, info, ier, msg <span class="op">=</span> fsolve(cdima_fixed, guess, full_output<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-251"><a href="#cb8-251" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"guess </span><span class="sc">{</span>guess<span class="sc">}</span><span class="ss">: root (</span><span class="sc">{</span>root[<span class="dv">0</span>]<span class="sc">:.4f}</span><span class="ss">, </span><span class="sc">{</span>root[<span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss">), "</span></span>
+<span id="cb8-252"><a href="#cb8-252" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"|f| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">max</span>(np.<span class="bu">abs</span>(cdima_fixed(root)))<span class="sc">:.1e}</span><span class="ss">, converged = </span><span class="sc">{</span>ier <span class="op">==</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb8-253"><a href="#cb8-253" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-254"><a href="#cb8-254" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb8-255"><a href="#cb8-255" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-256"><a href="#cb8-256" aria-hidden="true" tabindex="-1"></a><span class="fu">## Interpretation</span></span>
+<span id="cb8-257"><a href="#cb8-257" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-258"><a href="#cb8-258" aria-hidden="true" tabindex="-1"></a>The geometry is simple: a parabola that rises steeply and a decreasing curve that crosses it once. Above the parabola $\dot y &lt; 0$ and below it $\dot y &gt; 0$; above the $x$-nullcline $\dot x &lt; 0$ and below it $\dot x &gt; 0$ (increasing $y$ decreases $f$). Going around the fixed point through the four sign regions, the flow turns counterclockwise, which is why the trajectories in the <span class="co">[</span><span class="ot">phase plane</span><span class="co">](cdima-phase-plane.qmd)</span> spiral. The Jacobian of the next page confirms it: its off-diagonal entries have $J_{12} &lt; 0 &lt; J_{21}$. Whether trajectories spiral inwards or outwards is not decided by the nullclines; it is decided by the trace of the Jacobian.</span>
+<span id="cb8-259"><a href="#cb8-259" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-260"><a href="#cb8-260" aria-hidden="true" tabindex="-1"></a><span class="fu">## Limitations</span></span>
+<span id="cb8-261"><a href="#cb8-261" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-262"><a href="#cb8-262" aria-hidden="true" tabindex="-1"></a>Nullclines locate fixed points and give the direction of rotation, but they do not decide stability, and they say nothing about the existence or size of a limit cycle. The numerical nullclines of @fig-nullclines are clouds of points on a grid: their accuracy is limited by the grid spacing, so use the analytical curves @eq-cdima-nullclines when you have them.</span>
+<span id="cb8-263"><a href="#cb8-263" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-264"><a href="#cb8-264" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb8-265"><a href="#cb8-265" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-266"><a href="#cb8-266" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">CDIMA: Stability and the Hopf Point</span><span class="co">](cdima-stability.qmd)</span>{.btn .btn-primary}</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

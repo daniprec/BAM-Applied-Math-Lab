@@ -857,7 +857,8 @@ window.Quarto = {
   <ul>
   <li><a href="#prediction" id="toc-prediction" class="nav-link active" data-scroll-target="#prediction">Prediction</a></li>
   <li><a href="#implementation" id="toc-implementation" class="nav-link" data-scroll-target="#implementation">Implementation</a></li>
-  <li><a href="#validation" id="toc-validation" class="nav-link" data-scroll-target="#validation">Validation</a></li>
+  <li><a href="#verification" id="toc-verification" class="nav-link" data-scroll-target="#verification">Verification</a></li>
+  <li><a href="#experiment-an-sir-model-with-confinement" id="toc-experiment-an-sir-model-with-confinement" class="nav-link" data-scroll-target="#experiment-an-sir-model-with-confinement">Experiment: an SIR model with confinement</a></li>
   <li><a href="#interpretation" id="toc-interpretation" class="nav-link" data-scroll-target="#interpretation">Interpretation</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
   <li><a href="#exit-question" id="toc-exit-question" class="nav-link" data-scroll-target="#exit-question">Exit question</a></li>
@@ -872,7 +873,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title">Predicting the Peak</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
-<p class="subtitle lead">Module 1: Low-Dimensional Dynamics</p>
+<p class="subtitle lead">Module 1: Low-Dimensional Dynamics · Session 6</p>
 </div>
 
 
@@ -889,10 +890,42 @@ window.Quarto = {
 </header>
 
 
-<p>Given the data up to today, can you predict when the epidemic curve will peak? Castro, Ares, Cuesta and Manrubia argue that during the expansion phase you cannot: the time of the turning point cannot be determined with certainty before it is reached, there is only a short horizon for reliable prediction, and this persists even in error-free synthetic data <span class="citation" data-cites="castro2020turning">(<a href="#ref-castro2020turning" role="doc-biblioref">Castro et al. 2020</a>)</span>. They reach this conclusion with an SIR model extended by confinement and a Bayesian fit to COVID-19 data from Spain. Here you reproduce the main effect with the plain SIR model.</p>
+<p>Given the data up to today, can you predict when the epidemic curve will peak? Castro, Ares, Cuesta and Manrubia argue that during the expansion phase you cannot: the time of the turning point cannot be determined with certainty before it is reached, there is only a short horizon for reliable prediction, and this persists even in error-free synthetic data <span class="citation" data-cites="castro2020turning">(<a href="#ref-castro2020turning" role="doc-biblioref">Castro et al. 2020, 26190</a>)</span>. They reach this conclusion with an SIR model extended by confinement and a Bayesian fit to COVID-19 data from Spain. Here you first reproduce the main effect with the plain SIR model, and then study their model.</p>
 <section id="prediction" class="level2">
 <h2 class="anchored" data-anchor-id="prediction">Prediction</h2>
 <p>Before you run the experiment, write down how many days of data you think you need to predict the peak day within <span class="math inline">\(\pm 3\)</span> days, for an epidemic that peaks around day 55.</p>
+<p>A rough calculation tells you what to expect. The peak of <span class="math inline">\(I\)</span> occurs when <span class="math inline">\(S = 1/R_0\)</span>, that is, when about <span class="math inline">\(N(1 - 1/R_0)\)</span> people have been infected. If growth stayed exponential until then, with rate <span class="math inline">\(r = \beta - \gamma\)</span> and <span class="math inline">\(N i_0\)</span> initially infected people, cumulative infections would be about <span class="math inline">\((\beta N i_0/r)\,e^{rt}\)</span>, and the peak would come at <span id="eq-tpeak"><span class="math display">\[
+t_{\text{peak}} \approx \frac{1}{r}\ln\!\left(\frac{r\,N(1 - 1/R_0)}{\beta N i_0}\right).
+\tag{1}\]</span></span> This overestimates the cumulative count near the peak, because growth slows before it, but it shows the structure of the problem. The early data fix <span class="math inline">\(r\)</span> and <span class="math inline">\(\beta N i_0\)</span> (see <a href="../../modules/low-dimensional-dynamics/fitting-epidemic-data.html">Fitting an Epidemic to Data</a>). They do not fix <span class="math inline">\(N(1 - 1/R_0)\)</span>, the number of people the epidemic must infect before it turns. An uncertainty by a factor <span class="math inline">\(k\)</span> in that number becomes an uncertainty of <span class="math inline">\(\ln k / r\)</span> days in the peak time: with <span class="math inline">\(r = 0.2\)</span> per day, a factor of 10 is worth about 12 days.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Evaluate <a href="#eq-tpeak" class="quarto-xref">Equation&nbsp;1</a> for the synthetic epidemic (<span class="math inline">\(\beta = 0.3\)</span>, <span class="math inline">\(\gamma = 0.1\)</span>, <span class="math inline">\(N = 10^6\)</span>, <span class="math inline">\(i_0 = 10^{-5}\)</span>) and compare with the true peak of the incidence, around day 55.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(r = 0.2\)</span>, <span class="math inline">\(N(1 - 1/R_0) \approx 6.7 \times 10^5\)</span> and <span class="math inline">\(\beta N i_0 = 3\)</span>. Then <span class="math inline">\(t_{\text{peak}} \approx 5 \ln(0.2 \times 6.7\times10^5/3) = 5\ln(4.4\times 10^4) \approx 53\)</span> days. The estimate is close to the true value, but its value lies in showing how the peak time depends on quantities the early data do not determine.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="implementation" class="level2">
 <h2 class="anchored" data-anchor-id="implementation">Implementation</h2>
@@ -932,7 +965,7 @@ window.Quarto = {
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>T = 30: predicted peaks from 33 to 70
+<pre><code>T = 30: predicted peaks from 33 to 69
 T = 40: predicted peaks from 43 to 74
 T = 50: predicted peaks from 51 to 65
 T = 60: predicted peaks from 54 to 58
@@ -952,19 +985,118 @@ Figure&nbsp;1: Predicted peak day against the number of days of data used in the
 </div>
 </div>
 </section>
-<section id="validation" class="level2">
-<h2 class="anchored" data-anchor-id="validation">Validation</h2>
-<p>After the peak (<span class="math inline">\(T = 60\)</span> and <span class="math inline">\(T = 70\)</span>) the predictions cluster around the true peak. This confirms that the fitting code works when the data contain enough information.</p>
+<section id="verification" class="level2">
+<h2 class="anchored" data-anchor-id="verification">Verification</h2>
+<p>After the peak (<span class="math inline">\(T = 60\)</span> and <span class="math inline">\(T = 70\)</span>) the predictions cluster around the true peak. This confirms that the fitting code works when the data contain enough information, so the spread before the peak is a property of the problem, not a bug.</p>
+</section>
+<section id="experiment-an-sir-model-with-confinement" class="level2">
+<h2 class="anchored" data-anchor-id="experiment-an-sir-model-with-confinement">Experiment: an SIR model with confinement</h2>
+<p><span class="citation" data-cites="castro2020turning">Castro et al. (<a href="#ref-castro2020turning" role="doc-biblioref">2020</a>)</span> add a compartment <span class="math inline">\(C\)</span> of susceptible individuals who are confined and therefore cannot be infected. Susceptibles enter confinement at rate <span class="math inline">\(q\)</span> and leave it at rate <span class="math inline">\(p\)</span>; infected individuals recover at rate <span class="math inline">\(r\)</span> or die at rate <span class="math inline">\(\mu\)</span>: <span id="eq-scir"><span class="math display">\[
+\dot S = -\beta \frac{SI}{N} - qS + pC, \quad \dot C = qS - pC, \quad \dot I = \beta\frac{SI}{N} - (r + \mu) I, \quad \dot R = rI, \quad \dot D = \mu I .
+\tag{2}\]</span></span> They call it the SCIR model. Its basic reproduction number is <span class="math inline">\(R_0 = \beta/(r + \mu)\)</span>.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Proposition (SCIR in the early phase; <span class="citation" data-cites="castro2020turning">Castro et al. (<a href="#ref-castro2020turning" role="doc-biblioref">2020</a>)</span>, Eqs. 1–3)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Suppose confinement starts at <span class="math inline">\(t = 0\)</span> with <span class="math inline">\(S(0) = N\)</span>, <span class="math inline">\(C(0) = 0\)</span>, and that <span class="math inline">\(I \ll N\)</span>, so the term <span class="math inline">\(\beta SI/N\)</span> can be neglected in the equation for <span class="math inline">\(S\)</span>. Then <span class="math display">\[
+I(t) = I_0 \exp\Bigl\{\bigl[R_0^*(t) - 1\bigr](r + \mu)\,t\Bigr\}, \qquad
+R_0^*(t) = \frac{R_0}{q + p}\left(p + q\,\frac{1 - e^{-(q+p)t}}{(q+p)t}\right).
+\]</span> <span class="math inline">\(R_0^*(t)\)</span> decreases from <span class="math inline">\(R_0\)</span> to <span class="math inline">\(R_0^*(\infty) = R_0\, p/(q+p)\)</span>. Confinement inhibits the epidemic if <span class="math inline">\(R_0^*(\infty) &lt; 1\)</span>; otherwise it only slows it down. When it inhibits the epidemic, <span class="math inline">\(I\)</span> peaks at <span class="math display">\[
+t_{\max} = \frac{1}{p+q}\ln\frac{\beta q}{(r+\mu)(p+q) - \beta p}.
+\]</span></p>
+</div>
+</div>
+<p><em>Proof.</em> Neglecting infections, <span class="math inline">\(S + C = N\)</span> and <span class="math inline">\(\dot S = -(q+p)S + pN\)</span>, so <span class="math inline">\(S(t)/N = \bigl(p + q e^{-(q+p)t}\bigr)/(q+p)\)</span>. Then <span class="math inline">\(\dot I / I = \beta S(t)/N - (r + \mu)\)</span>, and integrating, <span class="math display">\[
+\ln\frac{I(t)}{I_0} = \frac{\beta}{q+p}\left(pt + q\frac{1 - e^{-(q+p)t}}{q+p}\right) - (r+\mu)t = \bigl[R_0^*(t) - 1\bigr](r+\mu)t .
+\]</span> The peak is where <span class="math inline">\(\dot I = 0\)</span>, that is <span class="math inline">\(\beta S(t)/N = r + \mu\)</span>, which gives <span class="math inline">\(q e^{-(q+p)t} = (r+\mu)(q+p)/\beta - p\)</span> and the formula for <span class="math inline">\(t_{\max}\)</span>. It has a solution with <span class="math inline">\(t &gt; 0\)</span> exactly when <span class="math inline">\((r+\mu)(p+q) &gt; \beta p\)</span>, that is <span class="math inline">\(R_0^*(\infty) &lt; 1\)</span>. <span class="math inline">\(\square\)</span></p>
+<p>The key observation is that the curve bends in both regimes. In the mitigation regime (<span class="math inline">\(R_0^*(\infty) &gt; 1\)</span>) the growth rate drops from <span class="math inline">\((R_0 - 1)(r+\mu)\)</span> to the smaller positive value <span class="math inline">\((R_0^*(\infty) - 1)(r+\mu)\)</span>: the bending is a crossover between two exponential phases, and it cannot be taken as a sign that the epidemic will be controlled <span class="citation" data-cites="castro2020turning">(<a href="#ref-castro2020turning" role="doc-biblioref">Castro et al. 2020, 26191</a>)</span>. <a href="#fig-scir" class="quarto-xref">Figure&nbsp;2</a> shows four confinement strengths. All four curves bend away from the initial exponential growth; only the two with <span class="math inline">\(R_0^*(\infty) &lt; 1\)</span> eventually turn down. Bending alone does not tell you which kind of curve you are on.</p>
+<div id="cell-fig-scir" class="cell" data-fig-height="3.6" data-fig-width="7" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>beta, p, rm <span class="op">=</span> <span class="fl">0.425</span>, <span class="fl">0.007</span>, <span class="fl">0.021</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>R0 <span class="op">=</span> beta <span class="op">/</span> rm</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.linspace(<span class="fl">1e-6</span>, <span class="dv">120</span>, <span class="dv">600</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.6</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> q <span class="kw">in</span> [<span class="fl">0.062</span>, <span class="fl">0.10</span>, <span class="fl">0.17</span>, <span class="fl">0.25</span>]:</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    r_star <span class="op">=</span> R0 <span class="op">/</span> (q <span class="op">+</span> p) <span class="op">*</span> (p <span class="op">+</span> q <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> np.exp(<span class="op">-</span>(q <span class="op">+</span> p) <span class="op">*</span> t)) <span class="op">/</span> ((q <span class="op">+</span> p) <span class="op">*</span> t))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    ax.plot(t, np.exp((r_star <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> rm <span class="op">*</span> t), label<span class="op">=</span><span class="ss">f"q = </span><span class="sc">{</span>q<span class="sc">}</span><span class="ss">, R0*(inf) = </span><span class="sc">{</span>R0 <span class="op">*</span> p <span class="op">/</span> (q <span class="op">+</span> p)<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>ax.set_yscale(<span class="st">"log"</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Days since confinement started"</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"I(t) / I0"</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="fig-scir" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-scir-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="peak-prediction_files/figure-html/fig-scir-output-1.png" width="661" height="336" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-scir-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Linearized SCIR solution I(t)/I0 after confinement starts, with beta = 0.425, p = 0.007 and r + mu = 0.021 per day (the median values of Castro et al., Fig. 4) and four confinement rates q. The threshold R0*(inf) = 1 is at q = p(R0 - 1), about 0.135 per day. All curves bend; only two of them turn.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>With the parameters of <a href="#fig-scir" class="quarto-xref">Figure&nbsp;2</a>, find the confinement rate <span class="math inline">\(q_c\)</span> at the inhibition threshold, and the peak time <span class="math inline">\(t_{\max}\)</span> for <span class="math inline">\(q = 0.17\)</span> and <span class="math inline">\(q = 0.25\)</span>. How sensitive is <span class="math inline">\(t_{\max}\)</span> to <span class="math inline">\(q\)</span> near <span class="math inline">\(q_c\)</span>?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(R_0 = 0.425/0.021 \approx 20.2\)</span> and <span class="math inline">\(q_c = p(R_0 - 1) \approx 0.135\)</span> per day. The formula gives <span class="math inline">\(t_{\max} \approx 26\)</span> days for <span class="math inline">\(q = 0.17\)</span> and <span class="math inline">\(t_{\max} \approx 15\)</span> days for <span class="math inline">\(q = 0.25\)</span>; for <span class="math inline">\(q = 0.14\)</span>, just above the threshold, it gives about 43 days. As <span class="math inline">\(q \to q_c^+\)</span> the denominator <span class="math inline">\((r+\mu)(p+q) - \beta p\)</span> goes to zero and <span class="math inline">\(t_{\max} \to \infty\)</span>: near the threshold a small error in <span class="math inline">\(q\)</span> produces an arbitrarily large error in the peak time. This is why <span class="citation" data-cites="castro2020turning">Castro et al. (<a href="#ref-castro2020turning" role="doc-biblioref">2020</a>)</span> find the forecast most uncertain for regions close to the threshold (p.&nbsp;26192).</p>
+<div id="91c6d434" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> p <span class="op">*</span> (R0 <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"q_c = </span><span class="sc">{</span>qc<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> q <span class="kw">in</span> [<span class="fl">0.14</span>, <span class="fl">0.17</span>, <span class="fl">0.25</span>]:</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"q = </span><span class="sc">{</span>q<span class="sc">}</span><span class="ss">: t_max = </span><span class="sc">{</span>np<span class="sc">.</span>log(beta <span class="op">*</span> q <span class="op">/</span> (rm <span class="op">*</span> (p <span class="op">+</span> q) <span class="op">-</span> beta <span class="op">*</span> p)) <span class="op">/</span> (p <span class="op">+</span> q)<span class="sc">:.1f}</span><span class="ss"> days"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>q_c = 0.135
+q = 0.14: t_max = 42.7 days
+q = 0.17: t_max = 25.9 days
+q = 0.25: t_max = 14.7 days</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="interpretation" class="level2">
 <h2 class="anchored" data-anchor-id="interpretation">Interpretation</h2>
-<p>Before the peak, the predictions spread over several weeks, even though the model is exactly right and only the reporting noise differs. The reason is the identifiability problem from <a href="../../modules/low-dimensional-dynamics/fitting-epidemic-data.html">Fitting an Epidemic to Data</a>: the rising part of the curve fixes <span class="math inline">\(\beta - \gamma\)</span> but not <span class="math inline">\(R_0\)</span> or <span class="math inline">\(N\)</span>, and the peak time depends on those. Castro et al.&nbsp;show that this sensitivity is a property of exponential growth, and conclude that forecasts should be given as probabilities of different outcomes, not as a single date <span class="citation" data-cites="castro2020turning">(<a href="#ref-castro2020turning" role="doc-biblioref">Castro et al. 2020</a>)</span>.</p>
+<p>Before the peak, the predictions of <a href="#fig-peak" class="quarto-xref">Figure&nbsp;1</a> spread over several weeks, even though the model is exactly right and only the reporting noise differs. The reason is the identifiability problem from <a href="../../modules/low-dimensional-dynamics/fitting-epidemic-data.html">Fitting an Epidemic to Data</a>: the rising part of the curve fixes <span class="math inline">\(\beta - \gamma\)</span> but not <span class="math inline">\(R_0\)</span> or <span class="math inline">\(N\)</span>, and by <a href="#eq-tpeak" class="quarto-xref">Equation&nbsp;1</a> the peak time depends on those through a logarithm that is multiplied by <span class="math inline">\(1/r\)</span>.</p>
+<p>Castro et al.&nbsp;find the same with real data and a better model. Fitting the Spanish data up to 29 March 2020, the posterior predicted that confinement would inhibit the epidemic in only 26% of cases and merely slow it down in the remaining 74%, and the 2.5% and 97.5% quantiles of the fit gave almost opposite futures (p.&nbsp;26192). With error-free synthetic data generated by their own model, the fan of compatible trajectories was still wide (Fig. 4, p.&nbsp;26193), and adding data points did not necessarily reduce the uncertainty (p.&nbsp;26193). They conclude that only probabilities of different outcomes can be given with confidence, as in weather forecasts (p.&nbsp;26190).</p>
+<p>The comparison with weather is deliberate. Lorenz showed that a deterministic system can be unpredictable because small differences in the initial state are amplified exponentially <span class="citation" data-cites="lorenz1963deterministic">(<a href="#ref-lorenz1963deterministic" role="doc-biblioref">Lorenz 1963</a>)</span>. Epidemics are not chaotic, but in the expansion phase small differences in the <em>parameters</em> are amplified exponentially in the same way <span class="citation" data-cites="castro2020turning">(<a href="#ref-castro2020turning" role="doc-biblioref">Castro et al. 2020, 26190</a>)</span>.</p>
 </section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
 <ul>
-<li>The model used for the fit is the model that generated the data. With real data the model is also wrong, which adds uncertainty.</li>
+<li>In the SIR experiment the model used for the fit is the model that generated the data. With real data the model is also wrong, which adds uncertainty.</li>
 <li>Least squares with ten noise realizations is a rough substitute for a proper uncertainty analysis such as the Bayesian fit of <span class="citation" data-cites="castro2020turning">Castro et al. (<a href="#ref-castro2020turning" role="doc-biblioref">2020</a>)</span>.</li>
+<li>The SCIR proposition uses the approximation <span class="math inline">\(I \ll N\)</span>. When a large fraction of the population is infected, depletion of susceptibles takes over, and the classical SIR mechanism ends the epidemic <span class="citation" data-cites="castro2020turning">(<a href="#ref-castro2020turning" role="doc-biblioref">Castro et al. 2020, 26193</a>)</span>.</li>
 </ul>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -976,7 +1108,7 @@ Figure&nbsp;1: Predicted peak day against the number of days of data used in the
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>If you have real incidence data, save them as <code>data/epidemic/cases.csv</code> (schema in <code>data/epidemic/README.md</code>) and repeat the experiment with a moving cut-off. Compare the predicted peaks with the observed one.</p>
+<p>If you have real incidence data, save them as <code>data/epidemic/cases.csv</code> (schema in <code>data/epidemic/README.md</code>) and repeat the experiment with a moving cut-off. Compare the predicted peaks with the observed one. The data and code of <span class="citation" data-cites="castro2020turning">Castro et al. (<a href="#ref-castro2020turning" role="doc-biblioref">2020</a>)</span> are public (p.&nbsp;26195); you can also repeat the experiment with the SCIR model instead of SIR.</p>
 </div>
 </div>
 </section>
@@ -996,7 +1128,7 @@ Figure&nbsp;1: Predicted peak day against the number of days of data used in the
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1005,7 +1137,7 @@ Figure&nbsp;1: Predicted peak day against the number of days of data used in the
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Group B’s report is more useful. With only early data, the fit determines the growth rate but not <span class="math inline">\(R_0\)</span> or the peak time. A single number hides this uncertainty and invites decisions based on false precision. A range, or better a probability distribution, states honestly what the data support <span class="citation" data-cites="castro2020turning">(<a href="#ref-castro2020turning" role="doc-biblioref">Castro et al. 2020</a>)</span>.</p>
 </div>
@@ -1025,6 +1157,9 @@ Figure&nbsp;1: Predicted peak day against the number of days of data used in the
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-castro2020turning" class="csl-entry" role="listitem">
 Castro, Mario, Saúl Ares, José A. Cuesta, and Susanna Manrubia. 2020. <span>“The Turning Point and End of an Expanding Epidemic Cannot Be Precisely Forecast.”</span> <em>Proceedings of the National Academy of Sciences</em> 117 (42): 26190–96. <a href="https://doi.org/10.1073/pnas.2007868117">https://doi.org/10.1073/pnas.2007868117</a>.
+</div>
+<div id="ref-lorenz1963deterministic" class="csl-entry" role="listitem">
+Lorenz, Edward N. 1963. <span>“Deterministic Nonperiodic Flow.”</span> <em>Journal of the Atmospheric Sciences</em> 20 (2): 130–41. <a href="https://doi.org/10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2">https://doi.org/10.1175/1520-0469(1963)020&lt;0130:DNF&gt;2.0.CO;2</a>.
 </div>
 </div></section></div></main> <!-- /main -->
 <button type="button" class="ie-theme-toggle" id="ie-theme-toggle">
@@ -1653,97 +1788,184 @@ Castro, Mario, Saúl Ares, José A. Cuesta, and Susanna Manrubia. 2020. <span>�
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Predicting the Peak"</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics"</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>Given the data up to today, can you predict when the epidemic curve will peak? Castro, Ares, Cuesta and Manrubia argue that during the expansion phase you cannot: the time of the turning point cannot be determined with certainty before it is reached, there is only a short horizon for reliable prediction, and this persists even in error-free synthetic data <span class="co">[</span><span class="ot">@castro2020turning</span><span class="co">]</span>. They reach this conclusion with an SIR model extended by confinement and a Bayesian fit to COVID-19 data from Spain. Here you reproduce the main effect with the plain SIR model.</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## Prediction</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>Before you run the experiment, write down how many days of data you think you need to predict the peak day within $\pm 3$ days, for an epidemic that peaks around day 55.</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implementation</span></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>For each cut-off day $T$:</span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>take the first $T$ days of the data;</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>fit $\beta$, $\gamma$, $I(0)$ and $N$ with <span class="in">`fit_sir_incidence(..., fit_population=True)`</span>;</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>simulate the fitted model forward and record the day of maximum incidence.</span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>To see the spread caused by noise, repeat this for ten synthetic epidemics with the same true parameters and different noise seeds.</span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-peak</span></span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Predicted peak day against the number of days of data used in the fit, for ten synthetic SIR epidemics (R0 = 3) with different noise. The dashed line is the true peak of the expected incidence."</span></span>
-<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
-<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4</span></span>
-<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> fit_sir_incidence, sir_incidence, synthetic_sir_cases</span>
-<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="fl">1e6</span></span>
-<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>horizon <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">301</span>)</span>
-<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>true_peak <span class="op">=</span> sir_incidence(horizon, <span class="fl">0.3</span>, <span class="fl">0.1</span>, <span class="fl">1e-5</span>, N).argmax() <span class="op">+</span> <span class="dv">1</span></span>
-<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>cutoffs <span class="op">=</span> [<span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">50</span>, <span class="dv">60</span>, <span class="dv">70</span>]</span>
-<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
-<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> T <span class="kw">in</span> cutoffs:</span>
-<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>    peaks <span class="op">=</span> []</span>
-<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> seed <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">10</span>):</span>
-<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>        d, c <span class="op">=</span> synthetic_sir_cases(seed<span class="op">=</span>seed)</span>
-<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>        f <span class="op">=</span> fit_sir_incidence(d[:T], c[:T], population<span class="op">=</span>N, fit_population<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>        peaks.append(sir_incidence(horizon, f[<span class="st">"beta"</span>], f[<span class="st">"gamma"</span>], f[<span class="st">"i0"</span>], f[<span class="st">"population"</span>]).argmax() <span class="op">+</span> <span class="dv">1</span>)</span>
-<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>    ax.plot([T] <span class="op">*</span> <span class="bu">len</span>(peaks), peaks, <span class="st">"o"</span>, color<span class="op">=</span><span class="st">"tab:blue"</span>, alpha<span class="op">=</span><span class="fl">0.6</span>)</span>
-<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"T = </span><span class="sc">{</span>T<span class="sc">}</span><span class="ss">: predicted peaks from </span><span class="sc">{</span><span class="bu">min</span>(peaks)<span class="sc">}</span><span class="ss"> to </span><span class="sc">{</span><span class="bu">max</span>(peaks)<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>ax.axhline(true_peak, color<span class="op">=</span><span class="st">"k"</span>, ls<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="ss">f"true peak (day </span><span class="sc">{</span>true_peak<span class="sc">}</span><span class="ss">)"</span>)</span>
-<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>ax.plot(cutoffs, cutoffs, <span class="st">":"</span>, color<span class="op">=</span><span class="st">"gray"</span>, label<span class="op">=</span><span class="st">"today"</span>)</span>
-<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Days of data used (T)"</span>)</span>
-<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Predicted peak day"</span>)</span>
-<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
-<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>ax.grid(alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
-<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a><span class="fu">## Validation</span></span>
-<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>After the peak ($T = 60$ and $T = 70$) the predictions cluster around the true peak. This confirms that the fitting code works when the data contain enough information.</span>
-<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a><span class="fu">## Interpretation</span></span>
-<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>Before the peak, the predictions spread over several weeks, even though the model is exactly right and only the reporting noise differs. The reason is the identifiability problem from <span class="co">[</span><span class="ot">Fitting an Epidemic to Data</span><span class="co">](fitting-epidemic-data.qmd)</span>: the rising part of the curve fixes $\beta - \gamma$ but not $R_0$ or $N$, and the peak time depends on those. Castro et al. show that this sensitivity is a property of exponential growth, and conclude that forecasts should be given as probabilities of different outcomes, not as a single date <span class="co">[</span><span class="ot">@castro2020turning</span><span class="co">]</span>.</span>
-<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a><span class="fu">## Limitations</span></span>
-<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The model used for the fit is the model that generated the data. With real data the model is also wrong, which adds uncertainty.</span>
-<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Least squares with ten noise realizations is a rough substitute for a proper uncertainty analysis such as the Bayesian fit of @castro2020turning.</span>
-<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
-<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a><span class="fu">## Optional extension</span></span>
-<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>If you have real incidence data, save them as <span class="in">`data/epidemic/cases.csv`</span> (schema in <span class="in">`data/epidemic/README.md`</span>) and repeat the experiment with a moving cut-off. Compare the predicted peaks with the observed one.</span>
-<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exit question</span></span>
-<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
-<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>Two groups fit an SIR model to the first 30 days of an outbreak. Group A reports "$R_0 = 2.9$, peak on day 57". Group B reports "$R_0$ between 2 and 200, peak between day 40 and day 70". Which report is more useful, and why?</span>
-<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
-<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a>Group B's report is more useful. With only early data, the fit determines the growth rate but not $R_0$ or the peak time. A single number hides this uncertainty and invites decisions based on false precision. A range, or better a probability distribution, states honestly what the data support <span class="co">[</span><span class="ot">@castro2020turning</span><span class="co">]</span>.</span>
-<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
-<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a>The next topic is two-dimensional systems, starting with <span class="co">[</span><span class="ot">Linear Systems in the Plane</span><span class="co">](linear-systems-2d.qmd)</span>.</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Predicting the Peak"</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics · Session 6"</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>Given the data up to today, can you predict when the epidemic curve will peak? Castro, Ares, Cuesta and Manrubia argue that during the expansion phase you cannot: the time of the turning point cannot be determined with certainty before it is reached, there is only a short horizon for reliable prediction, and this persists even in error-free synthetic data <span class="co">[</span><span class="ot">@castro2020turning, p. 26190</span><span class="co">]</span>. They reach this conclusion with an SIR model extended by confinement and a Bayesian fit to COVID-19 data from Spain. Here you first reproduce the main effect with the plain SIR model, and then study their model.</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## Prediction</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>Before you run the experiment, write down how many days of data you think you need to predict the peak day within $\pm 3$ days, for an epidemic that peaks around day 55.</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>A rough calculation tells you what to expect. The peak of $I$ occurs when $S = 1/R_0$, that is, when about $N(1 - 1/R_0)$ people have been infected. If growth stayed exponential until then, with rate $r = \beta - \gamma$ and $N i_0$ initially infected people, cumulative infections would be about $(\beta N i_0/r)\,e^{rt}$, and the peak would come at</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>t_{\text{peak}} \approx \frac{1}{r}\ln<span class="sc">\!</span>\left(\frac{r\,N(1 - 1/R_0)}{\beta N i_0}\right).</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>$$ {#eq-tpeak}</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>This overestimates the cumulative count near the peak, because growth slows before it, but it shows the structure of the problem. The early data fix $r$ and $\beta N i_0$ (see <span class="co">[</span><span class="ot">Fitting an Epidemic to Data</span><span class="co">](fitting-epidemic-data.qmd)</span>). They do not fix $N(1 - 1/R_0)$, the number of people the epidemic must infect before it turns. An uncertainty by a factor $k$ in that number becomes an uncertainty of $\ln k / r$ days in the peak time: with $r = 0.2$ per day, a factor of 10 is worth about 12 days.</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>Evaluate @eq-tpeak for the synthetic epidemic ($\beta = 0.3$, $\gamma = 0.1$, $N = 10^6$, $i_0 = 10^{-5}$) and compare with the true peak of the incidence, around day 55.</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>$r = 0.2$, $N(1 - 1/R_0) \approx 6.7 \times 10^5$ and $\beta N i_0 = 3$. Then $t_{\text{peak}} \approx 5 \ln(0.2 \times 6.7\times10^5/3) = 5\ln(4.4\times 10^4) \approx 53$ days. The estimate is close to the true value, but its value lies in showing how the peak time depends on quantities the early data do not determine.</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a><span class="fu">## Implementation</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>For each cut-off day $T$:</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>take the first $T$ days of the data;</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>fit $\beta$, $\gamma$, $I(0)$ and $N$ with <span class="in">`fit_sir_incidence(..., fit_population=True)`</span>;</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>simulate the fitted model forward and record the day of maximum incidence.</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>To see the spread caused by noise, repeat this for ten synthetic epidemics with the same true parameters and different noise seeds.</span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-peak</span></span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Predicted peak day against the number of days of data used in the fit, for ten synthetic SIR epidemics (R0 = 3) with different noise. The dashed line is the true peak of the expected incidence."</span></span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 4</span></span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> fit_sir_incidence, sir_incidence, synthetic_sir_cases</span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="fl">1e6</span></span>
+<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a>horizon <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">301</span>)</span>
+<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a>true_peak <span class="op">=</span> sir_incidence(horizon, <span class="fl">0.3</span>, <span class="fl">0.1</span>, <span class="fl">1e-5</span>, N).argmax() <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a>cutoffs <span class="op">=</span> [<span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">50</span>, <span class="dv">60</span>, <span class="dv">70</span>]</span>
+<span id="cb6-55"><a href="#cb6-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-56"><a href="#cb6-56" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
+<span id="cb6-57"><a href="#cb6-57" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> T <span class="kw">in</span> cutoffs:</span>
+<span id="cb6-58"><a href="#cb6-58" aria-hidden="true" tabindex="-1"></a>    peaks <span class="op">=</span> []</span>
+<span id="cb6-59"><a href="#cb6-59" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> seed <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">10</span>):</span>
+<span id="cb6-60"><a href="#cb6-60" aria-hidden="true" tabindex="-1"></a>        d, c <span class="op">=</span> synthetic_sir_cases(seed<span class="op">=</span>seed)</span>
+<span id="cb6-61"><a href="#cb6-61" aria-hidden="true" tabindex="-1"></a>        f <span class="op">=</span> fit_sir_incidence(d[:T], c[:T], population<span class="op">=</span>N, fit_population<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-62"><a href="#cb6-62" aria-hidden="true" tabindex="-1"></a>        peaks.append(sir_incidence(horizon, f[<span class="st">"beta"</span>], f[<span class="st">"gamma"</span>], f[<span class="st">"i0"</span>], f[<span class="st">"population"</span>]).argmax() <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb6-63"><a href="#cb6-63" aria-hidden="true" tabindex="-1"></a>    ax.plot([T] <span class="op">*</span> <span class="bu">len</span>(peaks), peaks, <span class="st">"o"</span>, color<span class="op">=</span><span class="st">"tab:blue"</span>, alpha<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb6-64"><a href="#cb6-64" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"T = </span><span class="sc">{</span>T<span class="sc">}</span><span class="ss">: predicted peaks from </span><span class="sc">{</span><span class="bu">min</span>(peaks)<span class="sc">}</span><span class="ss"> to </span><span class="sc">{</span><span class="bu">max</span>(peaks)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb6-65"><a href="#cb6-65" aria-hidden="true" tabindex="-1"></a>ax.axhline(true_peak, color<span class="op">=</span><span class="st">"k"</span>, ls<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="ss">f"true peak (day </span><span class="sc">{</span>true_peak<span class="sc">}</span><span class="ss">)"</span>)</span>
+<span id="cb6-66"><a href="#cb6-66" aria-hidden="true" tabindex="-1"></a>ax.plot(cutoffs, cutoffs, <span class="st">":"</span>, color<span class="op">=</span><span class="st">"gray"</span>, label<span class="op">=</span><span class="st">"today"</span>)</span>
+<span id="cb6-67"><a href="#cb6-67" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Days of data used (T)"</span>)</span>
+<span id="cb6-68"><a href="#cb6-68" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Predicted peak day"</span>)</span>
+<span id="cb6-69"><a href="#cb6-69" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb6-70"><a href="#cb6-70" aria-hidden="true" tabindex="-1"></a>ax.grid(alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb6-71"><a href="#cb6-71" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb6-72"><a href="#cb6-72" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb6-73"><a href="#cb6-73" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb6-74"><a href="#cb6-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-75"><a href="#cb6-75" aria-hidden="true" tabindex="-1"></a><span class="fu">## Verification</span></span>
+<span id="cb6-76"><a href="#cb6-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-77"><a href="#cb6-77" aria-hidden="true" tabindex="-1"></a>After the peak ($T = 60$ and $T = 70$) the predictions cluster around the true peak. This confirms that the fitting code works when the data contain enough information, so the spread before the peak is a property of the problem, not a bug.</span>
+<span id="cb6-78"><a href="#cb6-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-79"><a href="#cb6-79" aria-hidden="true" tabindex="-1"></a><span class="fu">## Experiment: an SIR model with confinement</span></span>
+<span id="cb6-80"><a href="#cb6-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-81"><a href="#cb6-81" aria-hidden="true" tabindex="-1"></a>@castro2020turning add a compartment $C$ of susceptible individuals who are confined and therefore cannot be infected. Susceptibles enter confinement at rate $q$ and leave it at rate $p$; infected individuals recover at rate $r$ or die at rate $\mu$:</span>
+<span id="cb6-82"><a href="#cb6-82" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb6-83"><a href="#cb6-83" aria-hidden="true" tabindex="-1"></a>\dot S = -\beta \frac{SI}{N} - qS + pC, \quad \dot C = qS - pC, \quad \dot I = \beta\frac{SI}{N} - (r + \mu) I, \quad \dot R = rI, \quad \dot D = \mu I .</span>
+<span id="cb6-84"><a href="#cb6-84" aria-hidden="true" tabindex="-1"></a>$$ {#eq-scir}</span>
+<span id="cb6-85"><a href="#cb6-85" aria-hidden="true" tabindex="-1"></a>They call it the SCIR model. Its basic reproduction number is $R_0 = \beta/(r + \mu)$.</span>
+<span id="cb6-86"><a href="#cb6-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-87"><a href="#cb6-87" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb6-88"><a href="#cb6-88" aria-hidden="true" tabindex="-1"></a><span class="fu">## Proposition (SCIR in the early phase; @castro2020turning, Eqs. 1–3)</span></span>
+<span id="cb6-89"><a href="#cb6-89" aria-hidden="true" tabindex="-1"></a>Suppose confinement starts at $t = 0$ with $S(0) = N$, $C(0) = 0$, and that $I \ll N$, so the term $\beta SI/N$ can be neglected in the equation for $S$. Then</span>
+<span id="cb6-90"><a href="#cb6-90" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb6-91"><a href="#cb6-91" aria-hidden="true" tabindex="-1"></a>I(t) = I_0 \exp\Bigl<span class="sc">\{</span>\bigl<span class="co">[</span><span class="ot">R_0^*(t) - 1\bigr</span><span class="co">](r + \mu)</span>\,t\Bigr<span class="sc">\}</span>, \qquad</span>
+<span id="cb6-92"><a href="#cb6-92" aria-hidden="true" tabindex="-1"></a>R_0^*(t) = \frac{R_0}{q + p}\left(p + q\,\frac{1 - e^{-(q+p)t}}{(q+p)t}\right).</span>
+<span id="cb6-93"><a href="#cb6-93" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb6-94"><a href="#cb6-94" aria-hidden="true" tabindex="-1"></a>$R_0^*(t)$ decreases from $R_0$ to $R_0^*(\infty) = R_0\, p/(q+p)$. Confinement inhibits the epidemic if $R_0^*(\infty) &lt; 1$; otherwise it only slows it down. When it inhibits the epidemic, $I$ peaks at</span>
+<span id="cb6-95"><a href="#cb6-95" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb6-96"><a href="#cb6-96" aria-hidden="true" tabindex="-1"></a>t_{\max} = \frac{1}{p+q}\ln\frac{\beta q}{(r+\mu)(p+q) - \beta p}.</span>
+<span id="cb6-97"><a href="#cb6-97" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb6-98"><a href="#cb6-98" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb6-99"><a href="#cb6-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-100"><a href="#cb6-100" aria-hidden="true" tabindex="-1"></a>*Proof.* Neglecting infections, $S + C = N$ and $\dot S = -(q+p)S + pN$, so $S(t)/N = \bigl(p + q e^{-(q+p)t}\bigr)/(q+p)$. Then $\dot I / I = \beta S(t)/N - (r + \mu)$, and integrating,</span>
+<span id="cb6-101"><a href="#cb6-101" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb6-102"><a href="#cb6-102" aria-hidden="true" tabindex="-1"></a>\ln\frac{I(t)}{I_0} = \frac{\beta}{q+p}\left(pt + q\frac{1 - e^{-(q+p)t}}{q+p}\right) - (r+\mu)t = \bigl<span class="co">[</span><span class="ot">R_0^*(t) - 1\bigr</span><span class="co">](r+\mu)</span>t .</span>
+<span id="cb6-103"><a href="#cb6-103" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb6-104"><a href="#cb6-104" aria-hidden="true" tabindex="-1"></a>The peak is where $\dot I = 0$, that is $\beta S(t)/N = r + \mu$, which gives $q e^{-(q+p)t} = (r+\mu)(q+p)/\beta - p$ and the formula for $t_{\max}$. It has a solution with $t &gt; 0$ exactly when $(r+\mu)(p+q) &gt; \beta p$, that is $R_0^*(\infty) &lt; 1$. $\square$</span>
+<span id="cb6-105"><a href="#cb6-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-106"><a href="#cb6-106" aria-hidden="true" tabindex="-1"></a>The key observation is that the curve bends in both regimes. In the mitigation regime ($R_0^*(\infty) &gt; 1$) the growth rate drops from $(R_0 - 1)(r+\mu)$ to the smaller positive value $(R_0^*(\infty) - 1)(r+\mu)$: the bending is a crossover between two exponential phases, and it cannot be taken as a sign that the epidemic will be controlled [@castro2020turning, p. 26191]. @fig-scir shows four confinement strengths. All four curves bend away from the initial exponential growth; only the two with $R_0^*(\infty) &lt; 1$ eventually turn down. Bending alone does not tell you which kind of curve you are on.</span>
+<span id="cb6-107"><a href="#cb6-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-110"><a href="#cb6-110" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb6-111"><a href="#cb6-111" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-scir</span></span>
+<span id="cb6-112"><a href="#cb6-112" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Linearized SCIR solution I(t)/I0 after confinement starts, with beta = 0.425, p = 0.007 and r + mu = 0.021 per day (the median values of Castro et al., Fig. 4) and four confinement rates q. The threshold R0*(inf) = 1 is at q = p(R0 - 1), about 0.135 per day. All curves bend; only two of them turn."</span></span>
+<span id="cb6-113"><a href="#cb6-113" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
+<span id="cb6-114"><a href="#cb6-114" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 3.6</span></span>
+<span id="cb6-115"><a href="#cb6-115" aria-hidden="true" tabindex="-1"></a>beta, p, rm <span class="op">=</span> <span class="fl">0.425</span>, <span class="fl">0.007</span>, <span class="fl">0.021</span></span>
+<span id="cb6-116"><a href="#cb6-116" aria-hidden="true" tabindex="-1"></a>R0 <span class="op">=</span> beta <span class="op">/</span> rm</span>
+<span id="cb6-117"><a href="#cb6-117" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.linspace(<span class="fl">1e-6</span>, <span class="dv">120</span>, <span class="dv">600</span>)</span>
+<span id="cb6-118"><a href="#cb6-118" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.6</span>))</span>
+<span id="cb6-119"><a href="#cb6-119" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> q <span class="kw">in</span> [<span class="fl">0.062</span>, <span class="fl">0.10</span>, <span class="fl">0.17</span>, <span class="fl">0.25</span>]:</span>
+<span id="cb6-120"><a href="#cb6-120" aria-hidden="true" tabindex="-1"></a>    r_star <span class="op">=</span> R0 <span class="op">/</span> (q <span class="op">+</span> p) <span class="op">*</span> (p <span class="op">+</span> q <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> np.exp(<span class="op">-</span>(q <span class="op">+</span> p) <span class="op">*</span> t)) <span class="op">/</span> ((q <span class="op">+</span> p) <span class="op">*</span> t))</span>
+<span id="cb6-121"><a href="#cb6-121" aria-hidden="true" tabindex="-1"></a>    ax.plot(t, np.exp((r_star <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> rm <span class="op">*</span> t), label<span class="op">=</span><span class="ss">f"q = </span><span class="sc">{</span>q<span class="sc">}</span><span class="ss">, R0*(inf) = </span><span class="sc">{</span>R0 <span class="op">*</span> p <span class="op">/</span> (q <span class="op">+</span> p)<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb6-122"><a href="#cb6-122" aria-hidden="true" tabindex="-1"></a>ax.set_yscale(<span class="st">"log"</span>)</span>
+<span id="cb6-123"><a href="#cb6-123" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Days since confinement started"</span>)</span>
+<span id="cb6-124"><a href="#cb6-124" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"I(t) / I0"</span>)</span>
+<span id="cb6-125"><a href="#cb6-125" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb6-126"><a href="#cb6-126" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb6-127"><a href="#cb6-127" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb6-128"><a href="#cb6-128" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb6-129"><a href="#cb6-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-130"><a href="#cb6-130" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb6-131"><a href="#cb6-131" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb6-132"><a href="#cb6-132" aria-hidden="true" tabindex="-1"></a>With the parameters of @fig-scir, find the confinement rate $q_c$ at the inhibition threshold, and the peak time $t_{\max}$ for $q = 0.17$ and $q = 0.25$. How sensitive is $t_{\max}$ to $q$ near $q_c$?</span>
+<span id="cb6-133"><a href="#cb6-133" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb6-134"><a href="#cb6-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-135"><a href="#cb6-135" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb6-136"><a href="#cb6-136" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb6-137"><a href="#cb6-137" aria-hidden="true" tabindex="-1"></a>$R_0 = 0.425/0.021 \approx 20.2$ and $q_c = p(R_0 - 1) \approx 0.135$ per day. The formula gives $t_{\max} \approx 26$ days for $q = 0.17$ and $t_{\max} \approx 15$ days for $q = 0.25$; for $q = 0.14$, just above the threshold, it gives about 43 days. As $q \to q_c^+$ the denominator $(r+\mu)(p+q) - \beta p$ goes to zero and $t_{\max} \to \infty$: near the threshold a small error in $q$ produces an arbitrarily large error in the peak time. This is why @castro2020turning find the forecast most uncertain for regions close to the threshold (p. 26192).</span>
+<span id="cb6-138"><a href="#cb6-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-141"><a href="#cb6-141" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb6-142"><a href="#cb6-142" aria-hidden="true" tabindex="-1"></a>qc <span class="op">=</span> p <span class="op">*</span> (R0 <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb6-143"><a href="#cb6-143" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"q_c = </span><span class="sc">{</span>qc<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb6-144"><a href="#cb6-144" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> q <span class="kw">in</span> [<span class="fl">0.14</span>, <span class="fl">0.17</span>, <span class="fl">0.25</span>]:</span>
+<span id="cb6-145"><a href="#cb6-145" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"q = </span><span class="sc">{</span>q<span class="sc">}</span><span class="ss">: t_max = </span><span class="sc">{</span>np<span class="sc">.</span>log(beta <span class="op">*</span> q <span class="op">/</span> (rm <span class="op">*</span> (p <span class="op">+</span> q) <span class="op">-</span> beta <span class="op">*</span> p)) <span class="op">/</span> (p <span class="op">+</span> q)<span class="sc">:.1f}</span><span class="ss"> days"</span>)</span>
+<span id="cb6-146"><a href="#cb6-146" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb6-147"><a href="#cb6-147" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb6-148"><a href="#cb6-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-149"><a href="#cb6-149" aria-hidden="true" tabindex="-1"></a><span class="fu">## Interpretation</span></span>
+<span id="cb6-150"><a href="#cb6-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-151"><a href="#cb6-151" aria-hidden="true" tabindex="-1"></a>Before the peak, the predictions of @fig-peak spread over several weeks, even though the model is exactly right and only the reporting noise differs. The reason is the identifiability problem from <span class="co">[</span><span class="ot">Fitting an Epidemic to Data</span><span class="co">](fitting-epidemic-data.qmd)</span>: the rising part of the curve fixes $\beta - \gamma$ but not $R_0$ or $N$, and by @eq-tpeak the peak time depends on those through a logarithm that is multiplied by $1/r$.</span>
+<span id="cb6-152"><a href="#cb6-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-153"><a href="#cb6-153" aria-hidden="true" tabindex="-1"></a>Castro et al. find the same with real data and a better model. Fitting the Spanish data up to 29 March 2020, the posterior predicted that confinement would inhibit the epidemic in only 26% of cases and merely slow it down in the remaining 74%, and the 2.5% and 97.5% quantiles of the fit gave almost opposite futures (p. 26192). With error-free synthetic data generated by their own model, the fan of compatible trajectories was still wide (Fig. 4, p. 26193), and adding data points did not necessarily reduce the uncertainty (p. 26193). They conclude that only probabilities of different outcomes can be given with confidence, as in weather forecasts (p. 26190).</span>
+<span id="cb6-154"><a href="#cb6-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-155"><a href="#cb6-155" aria-hidden="true" tabindex="-1"></a>The comparison with weather is deliberate. Lorenz showed that a deterministic system can be unpredictable because small differences in the initial state are amplified exponentially <span class="co">[</span><span class="ot">@lorenz1963deterministic</span><span class="co">]</span>. Epidemics are not chaotic, but in the expansion phase small differences in the *parameters* are amplified exponentially in the same way <span class="co">[</span><span class="ot">@castro2020turning, p. 26190</span><span class="co">]</span>.</span>
+<span id="cb6-156"><a href="#cb6-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-157"><a href="#cb6-157" aria-hidden="true" tabindex="-1"></a><span class="fu">## Limitations</span></span>
+<span id="cb6-158"><a href="#cb6-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-159"><a href="#cb6-159" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>In the SIR experiment the model used for the fit is the model that generated the data. With real data the model is also wrong, which adds uncertainty.</span>
+<span id="cb6-160"><a href="#cb6-160" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Least squares with ten noise realizations is a rough substitute for a proper uncertainty analysis such as the Bayesian fit of @castro2020turning.</span>
+<span id="cb6-161"><a href="#cb6-161" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The SCIR proposition uses the approximation $I \ll N$. When a large fraction of the population is infected, depletion of susceptibles takes over, and the classical SIR mechanism ends the epidemic <span class="co">[</span><span class="ot">@castro2020turning, p. 26193</span><span class="co">]</span>.</span>
+<span id="cb6-162"><a href="#cb6-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-163"><a href="#cb6-163" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb6-164"><a href="#cb6-164" aria-hidden="true" tabindex="-1"></a><span class="fu">## Optional extension</span></span>
+<span id="cb6-165"><a href="#cb6-165" aria-hidden="true" tabindex="-1"></a>If you have real incidence data, save them as <span class="in">`data/epidemic/cases.csv`</span> (schema in <span class="in">`data/epidemic/README.md`</span>) and repeat the experiment with a moving cut-off. Compare the predicted peaks with the observed one. The data and code of @castro2020turning are public (p. 26195); you can also repeat the experiment with the SCIR model instead of SIR.</span>
+<span id="cb6-166"><a href="#cb6-166" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb6-167"><a href="#cb6-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-168"><a href="#cb6-168" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exit question</span></span>
+<span id="cb6-169"><a href="#cb6-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-170"><a href="#cb6-170" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb6-171"><a href="#cb6-171" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
+<span id="cb6-172"><a href="#cb6-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-173"><a href="#cb6-173" aria-hidden="true" tabindex="-1"></a>Two groups fit an SIR model to the first 30 days of an outbreak. Group A reports "$R_0 = 2.9$, peak on day 57". Group B reports "$R_0$ between 2 and 200, peak between day 40 and day 70". Which report is more useful, and why?</span>
+<span id="cb6-174"><a href="#cb6-174" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb6-175"><a href="#cb6-175" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-176"><a href="#cb6-176" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb6-177"><a href="#cb6-177" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb6-178"><a href="#cb6-178" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-179"><a href="#cb6-179" aria-hidden="true" tabindex="-1"></a>Group B's report is more useful. With only early data, the fit determines the growth rate but not $R_0$ or the peak time. A single number hides this uncertainty and invites decisions based on false precision. A range, or better a probability distribution, states honestly what the data support <span class="co">[</span><span class="ot">@castro2020turning</span><span class="co">]</span>.</span>
+<span id="cb6-180"><a href="#cb6-180" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb6-181"><a href="#cb6-181" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-182"><a href="#cb6-182" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb6-183"><a href="#cb6-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-184"><a href="#cb6-184" aria-hidden="true" tabindex="-1"></a>The next topic is two-dimensional systems, starting with <span class="co">[</span><span class="ot">Linear Systems in the Plane</span><span class="co">](linear-systems-2d.qmd)</span>.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

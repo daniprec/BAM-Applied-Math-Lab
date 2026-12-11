@@ -855,9 +855,16 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-final-size-relation" id="toc-the-final-size-relation" class="nav-link active" data-scroll-target="#the-final-size-relation">The final size relation</a></li>
-  <li><a href="#solving-it-numerically" id="toc-solving-it-numerically" class="nav-link" data-scroll-target="#solving-it-numerically">Solving it numerically</a></li>
+  <li><a href="#a-conserved-quantity" id="toc-a-conserved-quantity" class="nav-link active" data-scroll-target="#a-conserved-quantity">A conserved quantity</a></li>
+  <li><a href="#the-final-size-relation" id="toc-the-final-size-relation" class="nav-link" data-scroll-target="#the-final-size-relation">The final size relation</a>
+  <ul>
+  <li><a href="#the-limit-of-a-small-initial-seed" id="toc-the-limit-of-a-small-initial-seed" class="nav-link" data-scroll-target="#the-limit-of-a-small-initial-seed">The limit of a small initial seed</a></li>
+  </ul></li>
+  <li><a href="#solving-it" id="toc-solving-it" class="nav-link" data-scroll-target="#solving-it">Solving it</a></li>
   <li><a href="#peak-prevalence" id="toc-peak-prevalence" class="nav-link" data-scroll-target="#peak-prevalence">Peak prevalence</a></li>
+  <li><a href="#estimating-r0-from-the-end-of-an-epidemic" id="toc-estimating-r0-from-the-end-of-an-epidemic" class="nav-link" data-scroll-target="#estimating-r0-from-the-end-of-an-epidemic">Estimating R0 from the end of an epidemic</a></li>
+  <li><a href="#how-general-is-the-final-size-relation" id="toc-how-general-is-the-final-size-relation" class="nav-link" data-scroll-target="#how-general-is-the-final-size-relation">How general is the final size relation?</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
   <li><a href="#extensions" id="toc-extensions" class="nav-link" data-scroll-target="#extensions">Extensions</a></li>
   <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
@@ -870,7 +877,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title">The Final Size of an Epidemic</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
-<p class="subtitle lead">Module 1: Low-Dimensional Dynamics</p>
+<p class="subtitle lead">Module 1: Low-Dimensional Dynamics · Session 5</p>
 </div>
 
 
@@ -887,56 +894,113 @@ window.Quarto = {
 </header>
 
 
-<p>An SIR epidemic always ends with some susceptibles left. How many people are infected in total can be computed without solving the ODE in time <span class="citation" data-cites="kermack1927contribution hethcote2000mathematics">(<a href="#ref-kermack1927contribution" role="doc-biblioref">Kermack and McKendrick 1927</a>; <a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000</a>)</span>.</p>
-<section id="the-final-size-relation" class="level2">
-<h2 class="anchored" data-anchor-id="the-final-size-relation">The final size relation</h2>
-<p>Divide <span class="math inline">\(\dot S = -\beta S I\)</span> by <span class="math inline">\(\dot R = \gamma I\)</span>:</p>
-<p><span class="math display">\[
-\frac{dS}{dR} = -R_0 S \quad \Longrightarrow \quad S(t) = S(0)\, e^{-R_0 (R(t) - R(0))} .
-\]</span></p>
-<p>As <span class="math inline">\(t \to \infty\)</span>, <span class="math inline">\(I \to 0\)</span>. With <span class="math inline">\(R(0) = 0\)</span> and <span class="math inline">\(R(\infty) = 1 - S(\infty)\)</span> you get</p>
-<p><span id="eq-final-size"><span class="math display">\[
-\ln\frac{S(0)}{S(\infty)} = R_0 \bigl(1 - S(\infty)\bigr) .
-\tag{1}\]</span></span></p>
-<p>For a small initial seed, <span class="math inline">\(S(0) \to 1\)</span>, and the fraction ever infected, <span class="math inline">\(z = 1 - S(\infty)\)</span>, satisfies</p>
-<p><span id="eq-final-size-z"><span class="math display">\[
-z = 1 - e^{-R_0 z} .
-\tag{2}\]</span></span></p>
-<p>For <span class="math inline">\(R_0 \le 1\)</span> the only solution in <span class="math inline">\([0, 1]\)</span> is <span class="math inline">\(z = 0\)</span>. For <span class="math inline">\(R_0 &gt; 1\)</span> there is a unique positive solution, and it is the final size <span class="citation" data-cites="hethcote2000mathematics">(<a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000</a>)</span>.</p>
-</section>
-<section id="solving-it-numerically" class="level2">
-<h2 class="anchored" data-anchor-id="solving-it-numerically">Solving it numerically</h2>
-<p><a href="#eq-final-size-z" class="quarto-xref">Equation&nbsp;2</a> has no closed-form solution in elementary functions, but a root finder solves it instantly.</p>
-<div id="68586deb" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> brentq</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r0 <span class="kw">in</span> [<span class="fl">1.5</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>, <span class="fl">5.0</span>]:</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> brentq(<span class="kw">lambda</span> z: z <span class="op">-</span> <span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>r0 <span class="op">*</span> z), <span class="fl">1e-9</span>, <span class="fl">1.0</span>)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"R0 = </span><span class="sc">{</span>r0<span class="sc">}</span><span class="ss">: final size z = </span><span class="sc">{</span>z<span class="sc">:.3f}</span><span class="ss">, herd immunity threshold = </span><span class="sc">{</span><span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> r0<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>R0 = 1.5: final size z = 0.583, herd immunity threshold = 0.333
-R0 = 2.0: final size z = 0.797, herd immunity threshold = 0.500
-R0 = 3.0: final size z = 0.940, herd immunity threshold = 0.667
-R0 = 5.0: final size z = 0.993, herd immunity threshold = 0.800</code></pre>
-</div>
-</div>
-<p>The final size is larger than the herd immunity threshold <span class="math inline">\(1 - 1/R_0\)</span>. The epidemic overshoots: when <span class="math inline">\(S\)</span> reaches <span class="math inline">\(1/R_0\)</span> the number of infectious people is at its maximum, and they still cause many infections on the way down.</p>
-</section>
-<section id="peak-prevalence" class="level2">
-<h2 class="anchored" data-anchor-id="peak-prevalence">Peak prevalence</h2>
-<p>The same trick gives the maximum of <span class="math inline">\(I\)</span>. From <span class="math inline">\(dI/dS = -1 + 1/(R_0 S)\)</span>,</p>
-<p><span class="math display">\[
-I_{\max} = I(0) + S(0) - \frac{1}{R_0} - \frac{1}{R_0}\ln\bigl(R_0 S(0)\bigr),
-\]</span></p>
-<p>valid when <span class="math inline">\(R_0 S(0) &gt; 1\)</span> <span class="citation" data-cites="hethcote2000mathematics">(<a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000</a>)</span>. <code>amlab.epidemics.peak_prevalence</code> implements this formula.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Exercise
+<span class="screen-reader-only">Note</span>Reading
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Compulsory:</strong> <span class="citation" data-cites="strogatz2024nonlinear">Strogatz (<a href="#ref-strogatz2024nonlinear" role="doc-biblioref">2024</a>)</span>, the exercise “Model of an epidemic” at the end of Section 3.7, parts on the final state of the epidemic.</li>
+<li><strong>Recommended:</strong> <span class="citation" data-cites="britton2003essential">Britton (<a href="#ref-britton2003essential" role="doc-biblioref">2003</a>)</span>, Section 3.3, from equation (3.3.6) to the end of the section (the final size of an SIR epidemic).</li>
+<li><strong>Further reading:</strong> <span class="citation" data-cites="hethcote2000mathematics">Hethcote (<a href="#ref-hethcote2000mathematics" role="doc-biblioref">2000</a>)</span>, Section 2.3 (Theorem 2.1 and the estimation of contact numbers from serological data); <span class="citation" data-cites="ma2006generality">Ma and Earn (<a href="#ref-ma2006generality" role="doc-biblioref">2006</a>)</span>, on why the final size formula holds for much more general models; <span class="citation" data-cites="kermack1927contribution">Kermack and McKendrick (<a href="#ref-kermack1927contribution" role="doc-biblioref">1927</a>)</span>, where the relation first appears.</li>
+</ul>
+</div>
+</div>
+<p>An SIR epidemic always ends with some susceptibles left. How many people are infected in total can be computed without solving the ODE in time <span class="citation" data-cites="kermack1927contribution hethcote2000mathematics">(<a href="#ref-kermack1927contribution" role="doc-biblioref">Kermack and McKendrick 1927</a>; <a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000</a>)</span>. The method is to find a quantity that the flow conserves.</p>
+<section id="a-conserved-quantity" class="level2">
+<h2 class="anchored" data-anchor-id="a-conserved-quantity">A conserved quantity</h2>
+<p>Divide <span class="math inline">\(\dot S = -\beta S I\)</span> by <span class="math inline">\(\dot R = \gamma I\)</span>, which is legitimate while <span class="math inline">\(I &gt; 0\)</span>: <span id="eq-s-of-r"><span class="math display">\[
+\frac{dS}{dR} = -R_0 S \quad \Longrightarrow \quad S(t) = S(0)\, e^{-R_0 (R(t) - R(0))} .
+\tag{1}\]</span></span> Time has disappeared: whatever the time course of the epidemic, <span class="math inline">\(S\)</span> and <span class="math inline">\(R\)</span> are tied together by <a href="#eq-s-of-r" class="quarto-xref">Equation&nbsp;1</a>. Equivalently, dividing <span class="math inline">\(\dot I\)</span> by <span class="math inline">\(\dot S\)</span>, <span id="eq-first-integral"><span class="math display">\[
+\frac{dI}{dS} = -1 + \frac{1}{R_0 S} \quad \Longrightarrow \quad I + S - \frac{1}{R_0}\ln S = \text{constant along solutions}.
+\tag{2}\]</span></span> A function that is constant along every solution is called a <em>first integral</em>. The phase curves of the <span class="math inline">\((S, I)\)</span> system are its level sets <span class="citation" data-cites="britton2003essential hethcote2000mathematics">(<a href="#ref-britton2003essential" role="doc-biblioref">Britton 2003, sec. 3.3</a>; <a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000, sec. 2.3</a>)</span>.</p>
+</section>
+<section id="the-final-size-relation" class="level2">
+<h2 class="anchored" data-anchor-id="the-final-size-relation">The final size relation</h2>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Theorem (final size of an SIR epidemic)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Let <span class="math inline">\(S(0) = S_0 &gt; 0\)</span>, <span class="math inline">\(I(0) = I_0 &gt; 0\)</span> and <span class="math inline">\(R(0) = 0\)</span>, so <span class="math inline">\(S_0 + I_0 = 1\)</span>. Then <span class="math inline">\(S(t) \to S_\infty\)</span>, where <span class="math inline">\(S_\infty\)</span> is the unique root in <span class="math inline">\((0, 1/R_0)\)</span> of <span id="eq-final-size"><span class="math display">\[
+\ln\frac{S_0}{S_\infty} = R_0 \bigl(1 - S_\infty\bigr) .
+\tag{3}\]</span></span> In particular, the fraction of the population ever infected, <span class="math inline">\(1 - S_\infty\)</span>, exceeds the herd immunity threshold <span class="math inline">\(1 - 1/R_0\)</span>.</p>
+<p><span class="citation" data-cites="hethcote2000mathematics britton2003essential">(<a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000</a>, Theorem 2.1; <a href="#ref-britton2003essential" role="doc-biblioref">Britton 2003</a>, equation (3.3.8))</span></p>
+</div>
+</div>
+<p><em>Proof.</em> By the threshold theorem <span class="math inline">\(I(t) \to 0\)</span> and <span class="math inline">\(S(t) \to S_\infty &gt; 0\)</span>; since <span class="math inline">\(S + I + R = 1\)</span>, <span class="math inline">\(R(t) \to 1 - S_\infty\)</span>. Letting <span class="math inline">\(t \to \infty\)</span> in <a href="#eq-s-of-r" class="quarto-xref">Equation&nbsp;1</a> gives <a href="#eq-final-size" class="quarto-xref">Equation&nbsp;3</a>.</p>
+<p>For uniqueness, define <span class="math inline">\(F(s) = \ln(S_0/s) - R_0(1 - s)\)</span> on <span class="math inline">\((0, S_0]\)</span>. Then <span class="math inline">\(F(s) \to +\infty\)</span> as <span class="math inline">\(s \to 0^+\)</span>, <span class="math inline">\(F'(s) = R_0 - 1/s\)</span>, and <span class="math inline">\(F''(s) = 1/s^2 &gt; 0\)</span>. So <span class="math inline">\(F\)</span> is strictly decreasing on <span class="math inline">\((0, 1/R_0)\)</span> and strictly increasing on <span class="math inline">\((1/R_0, S_0]\)</span> (if <span class="math inline">\(1/R_0 &lt; S_0\)</span>). At the right end, <span class="math inline">\(F(S_0) = -R_0(1 - S_0) = -R_0 I_0 &lt; 0\)</span>. At the minimum, <span class="math inline">\(F(1/R_0) = \ln(R_0 S_0) + 1 - R_0 \le \ln R_0 + 1 - R_0 &lt; 0\)</span> when <span class="math inline">\(R_0 \neq 1\)</span>, because <span class="math inline">\(\ln x &lt; x - 1\)</span> for <span class="math inline">\(x \neq 1\)</span> (for <span class="math inline">\(R_0 = 1\)</span> use <span class="math inline">\(S_0 &lt; 1\)</span>). Hence <span class="math inline">\(F\)</span> has exactly one zero, and it lies in <span class="math inline">\((0, 1/R_0)\)</span>. Since <span class="math inline">\(S_\infty &lt; 1/R_0\)</span>, the fraction ever infected is <span class="math inline">\(1 - S_\infty &gt; 1 - 1/R_0\)</span>. <span class="math inline">\(\square\)</span></p>
+<p>The last statement is called <em>overshoot</em>. When <span class="math inline">\(S\)</span> reaches <span class="math inline">\(1/R_0\)</span> the number of infectious people is at its maximum, and they still cause many infections on the way down. An unmitigated epidemic does not stop at the herd immunity threshold; it goes past it.</p>
+<section id="the-limit-of-a-small-initial-seed" class="level3">
+<h3 class="anchored" data-anchor-id="the-limit-of-a-small-initial-seed">The limit of a small initial seed</h3>
+<p>For a small initial seed, <span class="math inline">\(S_0 \to 1\)</span>, and the fraction ever infected, <span class="math inline">\(z = 1 - S_\infty\)</span>, satisfies</p>
+<p><span id="eq-final-size-z"><span class="math display">\[
+z = 1 - e^{-R_0 z} .
+\tag{4}\]</span></span></p>
+<p>The right-hand side <span class="math inline">\(g(z) = 1 - e^{-R_0 z}\)</span> is increasing and concave, with <span class="math inline">\(g(0) = 0\)</span>, <span class="math inline">\(g'(0) = R_0\)</span> and <span class="math inline">\(g(1) &lt; 1\)</span>. If <span class="math inline">\(R_0 \le 1\)</span>, then <span class="math inline">\(g(z) &lt; z\)</span> for <span class="math inline">\(z &gt; 0\)</span> and the only solution in <span class="math inline">\([0, 1]\)</span> is <span class="math inline">\(z = 0\)</span>. If <span class="math inline">\(R_0 &gt; 1\)</span>, the graph of <span class="math inline">\(g\)</span> starts above the diagonal and ends below it, and concavity allows exactly one crossing: there is a unique positive solution, and it is the final size <span class="citation" data-cites="britton2003essential">(<a href="#ref-britton2003essential" role="doc-biblioref">Britton 2003, sec. 3.3</a>)</span>. The final size, like the existence of an epidemic, changes qualitatively at <span class="math inline">\(R_0 = 1\)</span>: it is zero below the threshold and grows continuously from zero above it.</p>
+</section>
+</section>
+<section id="solving-it" class="level2">
+<h2 class="anchored" data-anchor-id="solving-it">Solving it</h2>
+<p><a href="#eq-final-size-z" class="quarto-xref">Equation&nbsp;4</a> has no solution in elementary functions, but a root finder solves it instantly. It can also be written with the Lambert <span class="math inline">\(W\)</span> function, the inverse of <span class="math inline">\(w \mapsto w e^w\)</span>: setting <span class="math inline">\(s = 1 - z\)</span>, the equation <span class="math inline">\(s = e^{-R_0(1 - s)}\)</span> becomes <span class="math inline">\((-R_0 s)e^{-R_0 s} = -R_0 e^{-R_0}\)</span>, so <span class="math display">\[
+z = 1 + \frac{W_0\!\left(-R_0\, e^{-R_0}\right)}{R_0},
+\]</span> where <span class="math inline">\(W_0\)</span> is the principal branch (the branch with <span class="math inline">\(W_0 \ge -1\)</span>, which picks out the root <span class="math inline">\(s &lt; 1/R_0\)</span>).</p>
+<div id="991a99c5" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> brentq</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.special <span class="im">import</span> lambertw</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r0 <span class="kw">in</span> [<span class="fl">1.5</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>, <span class="fl">5.0</span>]:</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> brentq(<span class="kw">lambda</span> z: z <span class="op">-</span> <span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>r0 <span class="op">*</span> z), <span class="fl">1e-9</span>, <span class="fl">1.0</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    z_w <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> lambertw(<span class="op">-</span>r0 <span class="op">*</span> np.exp(<span class="op">-</span>r0)).real <span class="op">/</span> r0</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"R0 = </span><span class="sc">{</span>r0<span class="sc">}</span><span class="ss">: final size z = </span><span class="sc">{</span>z<span class="sc">:.3f}</span><span class="ss"> (Lambert W: </span><span class="sc">{</span>z_w<span class="sc">:.3f}</span><span class="ss">), "</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"herd immunity threshold = </span><span class="sc">{</span><span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> r0<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R0 = 1.5: final size z = 0.583 (Lambert W: 0.583), herd immunity threshold = 0.333
+R0 = 2.0: final size z = 0.797 (Lambert W: 0.797), herd immunity threshold = 0.500
+R0 = 3.0: final size z = 0.940 (Lambert W: 0.940), herd immunity threshold = 0.667
+R0 = 5.0: final size z = 0.993 (Lambert W: 0.993), herd immunity threshold = 0.800</code></pre>
+</div>
+</div>
+<p>In every case the final size is larger than the herd immunity threshold, as the theorem says. For <span class="math inline">\(R_0 = 3\)</span>, about 94% of the population is infected, although immunity in 67% would have been enough to prevent the epidemic.</p>
+</section>
+<section id="peak-prevalence" class="level2">
+<h2 class="anchored" data-anchor-id="peak-prevalence">Peak prevalence</h2>
+<p>The first integral <a href="#eq-first-integral" class="quarto-xref">Equation&nbsp;2</a> gives the maximum of <span class="math inline">\(I\)</span> in the same way. The maximum is reached at <span class="math inline">\(S = 1/R_0\)</span> (threshold theorem). Evaluating the first integral at <span class="math inline">\(t = 0\)</span> and at the peak, <span class="math display">\[
+I_{\max} + \frac{1}{R_0} - \frac{1}{R_0}\ln\frac{1}{R_0} = I_0 + S_0 - \frac{1}{R_0}\ln S_0,
+\]</span> that is, <span id="eq-imax"><span class="math display">\[
+I_{\max} = I_0 + S_0 - \frac{1}{R_0} - \frac{1}{R_0}\ln\bigl(R_0 S_0\bigr),
+\tag{5}\]</span></span> valid when <span class="math inline">\(R_0 S_0 &gt; 1\)</span> <span class="citation" data-cites="hethcote2000mathematics">(<a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000</a>, Theorem 2.1)</span>. <code>amlab.epidemics.peak_prevalence</code> implements this formula. For <span class="math inline">\(R_0 = 3\)</span> and a small seed, <span class="math inline">\(I_{\max} = 1 - (1 + \ln 3)/3 \approx 0.30\)</span>: at the peak, 30% of the population is infectious at the same time.</p>
+</section>
+<section id="estimating-r0-from-the-end-of-an-epidemic" class="level2">
+<h2 class="anchored" data-anchor-id="estimating-r0-from-the-end-of-an-epidemic">Estimating R0 from the end of an epidemic</h2>
+<p><a href="#eq-final-size" class="quarto-xref">Equation&nbsp;3</a> can be read backwards. If blood tests (serology) measure the susceptible fractions <span class="math inline">\(S_0\)</span> and <span class="math inline">\(S_\infty\)</span> before and after an epidemic, and <span class="math inline">\(I_0\)</span> is negligible, then <span id="eq-r0-serology"><span class="math display">\[
+R_0 \approx \frac{\ln(S_0/S_\infty)}{S_0 - S_\infty}.
+\tag{6}\]</span></span> Hethcote reports the classic examples <span class="citation" data-cites="hethcote2000mathematics">(<a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000, 611</a>)</span>: blood samples from Yale students at the start and end of their first year showed susceptible fractions to rubella of <span class="math inline">\(0.25\)</span> and <span class="math inline">\(0.090\)</span>, giving <span class="math inline">\(R_0 \approx 6.4\)</span>; for the 1957 Asian influenza in Melbourne, <span class="math inline">\(S_0 = 1\)</span> and <span class="math inline">\(S_\infty = 0.55\)</span> give <span class="math inline">\(R_0 \approx 1.33\)</span>. In these examples the population at the start was not fully susceptible, so the quantity estimated is strictly the contact number <span class="math inline">\(\beta/\gamma\)</span>, which in the SIR model equals <span class="math inline">\(R_0\)</span>.</p>
+</section>
+<section id="how-general-is-the-final-size-relation" class="level2">
+<h2 class="anchored" data-anchor-id="how-general-is-the-final-size-relation">How general is the final size relation?</h2>
+<p>The derivation used the exponential infectious period and the absence of a latent period. Neither matters. <span class="citation" data-cites="ma2006generality">Ma and Earn (<a href="#ref-ma2006generality" role="doc-biblioref">2006</a>)</span> show that <a href="#eq-final-size-z" class="quarto-xref">Equation&nbsp;4</a> is unchanged if there is a latent stage, any number of infectious stages, or a stage in which infectives are isolated, with stage durations drawn from arbitrary distributions, and even for a general class of spatial contact structures. What the relation does need is a closed, homogeneously mixing population and an <span class="math inline">\(R_0\)</span> that does not change during the epidemic. This robustness is one reason the final size is a more reliable prediction of the SIR model than the timing of the peak, which depends strongly on details (session 6).</p>
+</section>
+<section id="exercises" class="level2">
+<h2 class="anchored" data-anchor-id="exercises">Exercises</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise 1
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -944,7 +1008,7 @@ I_{\max} = I(0) + S(0) - \frac{1}{R_0} - \frac{1}{R_0}\ln\bigl(R_0 S(0)\bigr),
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -953,9 +1017,9 @@ I_{\max} = I(0) + S(0) - \frac{1}{R_0} - \frac{1}{R_0}\ln\bigl(R_0 S(0)\bigr),
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="d51276ee" class="cell" data-execution_count="2">
+<div id="64626dda" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> final_size, sir_rhs</span>
@@ -968,7 +1032,106 @@ I_{\max} = I(0) + S(0) - \frac{1}{R_0} - \frac{1}{R_0}\ln\bigl(R_0 S(0)\bigr),
 Relation:  0.9405</code></pre>
 </div>
 </div>
-<p>The simulated fraction <span class="math inline">\(1 - S(\infty)\)</span> matches <a href="#eq-final-size" class="quarto-xref">Equation&nbsp;1</a> including the initial seed.</p>
+<p>The simulated fraction <span class="math inline">\(1 - S(\infty)\)</span> matches <a href="#eq-final-size" class="quarto-xref">Equation&nbsp;3</a> including the initial seed.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise 2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Use <a href="#eq-r0-serology" class="quarto-xref">Equation&nbsp;6</a> to check the two values quoted by Hethcote: rubella among Yale students (<span class="math inline">\(S_0 = 0.25\)</span>, <span class="math inline">\(S_\infty = 0.090\)</span>) and Asian influenza in Melbourne (<span class="math inline">\(S_0 = 1\)</span>, <span class="math inline">\(S_\infty = 0.55\)</span>). Then compute the herd immunity threshold for each.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Rubella: <span class="math inline">\(\ln(0.25/0.09)/(0.25 - 0.09) = 1.022/0.16 \approx 6.4\)</span>, so <span class="math inline">\(p_c \approx 0.84\)</span>. Influenza: <span class="math inline">\(\ln(1/0.55)/0.45 = 0.598/0.45 \approx 1.33\)</span>, so <span class="math inline">\(p_c \approx 0.25\)</span>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise 3
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Show that for <span class="math inline">\(R_0 = 1 + \delta\)</span> with small <span class="math inline">\(\delta &gt; 0\)</span> the final size is approximately <span class="math inline">\(z \approx 2\delta\)</span>. Why is this important when estimating the burden of a mildly transmissible disease?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Expand <a href="#eq-final-size-z" class="quarto-xref">Equation&nbsp;4</a> for small <span class="math inline">\(z\)</span>: <span class="math inline">\(z = R_0 z - R_0^2 z^2/2 + O(z^3)\)</span>. Dividing by <span class="math inline">\(z\)</span>, <span class="math inline">\(1 = R_0 - R_0^2 z/2\)</span>, so <span class="math inline">\(z \approx 2(R_0 - 1)/R_0^2 \approx 2\delta\)</span>. The final size grows linearly from zero at the threshold, with slope 2. A small error in <span class="math inline">\(R_0\)</span> near 1 changes the predicted final size by twice that error, as a fraction of the population: a disease with <span class="math inline">\(R_0 = 1.1\)</span> infects about 18% of the population, one with <span class="math inline">\(R_0 = 1.05\)</span> about 9.4%.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise 4
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A fraction <span class="math inline">\(p &lt; p_c\)</span> of the population is vaccinated (perfectly) before an outbreak with <span class="math inline">\(R_0 = 3\)</span>. Show that the final size among the unvaccinated, <span class="math inline">\(z_u\)</span>, satisfies <span class="math inline">\(z_u = 1 - e^{-R_0(1-p)z_u}\)</span>. Compute the total fraction infected for <span class="math inline">\(p = 0, 0.3, 0.5\)</span>, and compare the number of infections prevented with the number of people vaccinated.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>With <span class="math inline">\(S_0 = 1 - p\)</span> (and a negligible seed), <a href="#eq-s-of-r" class="quarto-xref">Equation&nbsp;1</a> gives <span class="math inline">\(S_\infty = (1-p)e^{-R_0 (1-p) z_u}\)</span>, where <span class="math inline">\((1-p)z_u\)</span> is the fraction of the whole population infected; dividing by <span class="math inline">\(1 - p\)</span> gives the stated equation with effective reproduction number <span class="math inline">\(R_0(1-p)\)</span>.</p>
+<div id="37f31911" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> [<span class="fl">0.0</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>]:</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    r_eff <span class="op">=</span> <span class="fl">3.0</span> <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    z_u <span class="op">=</span> brentq(<span class="kw">lambda</span> z: z <span class="op">-</span> <span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>r_eff <span class="op">*</span> z), <span class="fl">1e-9</span>, <span class="fl">1.0</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"p = </span><span class="sc">{</span>p<span class="sc">}</span><span class="ss">: total infected = </span><span class="sc">{</span>(<span class="dv">1</span> <span class="op">-</span> p) <span class="op">*</span> z_u<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>p = 0.0: total infected = 0.940
+p = 0.3: total infected = 0.575
+p = 0.5: total infected = 0.291</code></pre>
+</div>
+</div>
+<p>Vaccinating 30% reduces the total infected from about 0.94 to about 0.58, preventing about 0.36 infections for 0.3 vaccinations; vaccinating 50% reduces it to about 0.29, preventing about 0.65 infections for 0.5 vaccinations. Each vaccination prevents more than one infection (about 1.2 and 1.3 respectively), because vaccinated people also stop transmitting to the unvaccinated: this is the indirect protection behind herd immunity.</p>
 </div>
 </div>
 </div>
@@ -977,8 +1140,8 @@ Relation:  0.9405</code></pre>
 <h2 class="anchored" data-anchor-id="extensions">Extensions</h2>
 <p>The SIR model is the starting point of a large family. Each extension relaxes one assumption from <a href="../../modules/low-dimensional-dynamics/compartmental-models.html">Compartmental Models</a>. The page <a href="../../modules/low-dimensional-dynamics/sir-extensions.html">SIR Extensions: Vaccination and Herd Immunity</a> develops vaccination, leaky vaccines, SEIR and SIRS and lists the others.</p>
 <ul>
-<li><strong>SEIR:</strong> an exposed class <span class="math inline">\(E\)</span> for people infected but not yet infectious. It changes the timing of the epidemic but, in the simplest case, not <span class="math inline">\(R_0\)</span> <span class="citation" data-cites="hethcote2000mathematics keeling2008modeling">(<a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000</a>; <a href="#ref-keeling2008modeling" role="doc-biblioref">Keeling and Rohani 2008</a>)</span>.</li>
-<li><strong>Vital dynamics:</strong> births and deaths allow endemic equilibria and recurrent epidemics <span class="citation" data-cites="hethcote2000mathematics">(<a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000</a>)</span>.</li>
+<li><strong>SEIR:</strong> an exposed class <span class="math inline">\(E\)</span> for people infected but not yet infectious. It changes the timing of the epidemic but, in the simplest case, neither <span class="math inline">\(R_0\)</span> nor the final size <span class="citation" data-cites="hethcote2000mathematics ma2006generality">(<a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000</a>; <a href="#ref-ma2006generality" role="doc-biblioref">Ma and Earn 2006</a>)</span>.</li>
+<li><strong>Vital dynamics:</strong> births and deaths allow endemic equilibria and recurrent epidemics <span class="citation" data-cites="hethcote2000mathematics">(<a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000, sec. 2.4</a>)</span>.</li>
 <li><strong>Age structure:</strong> contact rates that depend on age <span class="citation" data-cites="hethcote2000mathematics keeling2008modeling">(<a href="#ref-hethcote2000mathematics" role="doc-biblioref">Hethcote 2000</a>; <a href="#ref-keeling2008modeling" role="doc-biblioref">Keeling and Rohani 2008</a>)</span>.</li>
 <li><strong>Spatial structure and networks:</strong> contacts limited to neighbours or to a contact network. Module 5 studies epidemics on networks <span class="citation" data-cites="pastor2015epidemic">(<a href="#ref-pastor2015epidemic" role="doc-biblioref">Pastor-Satorras et al. 2015</a>)</span>.</li>
 <li><strong>Stochastic models:</strong> needed when the number of cases is small, for example to compute the probability that an outbreak dies out by chance <span class="citation" data-cites="keeling2008modeling">(<a href="#ref-keeling2008modeling" role="doc-biblioref">Keeling and Rohani 2008</a>)</span>.</li>
@@ -986,7 +1149,7 @@ Relation:  0.9405</code></pre>
 </section>
 <section id="next" class="level2">
 <h2 class="anchored" data-anchor-id="next">Next</h2>
-<p><a href="../../modules/low-dimensional-dynamics/sir-simulation.html">Simulating the SIR Model</a> implements these models, and <a href="../../modules/low-dimensional-dynamics/fitting-epidemic-data.html">Fitting an Epidemic to Data</a> fits them to data.</p>
+<p><a href="../../modules/low-dimensional-dynamics/sir-extensions.html" class="btn btn-primary">SIR Extensions: Vaccination and Herd Immunity</a></p>
 
 
 <!-- -->
@@ -995,6 +1158,9 @@ Relation:  0.9405</code></pre>
 </section>
 
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-britton2003essential" class="csl-entry" role="listitem">
+Britton, Nicholas F. 2003. <em>Essential Mathematical Biology</em>. Springer Undergraduate Mathematics Series. Springer. <a href="https://doi.org/10.1007/978-1-4471-0049-2">https://doi.org/10.1007/978-1-4471-0049-2</a>.
+</div>
 <div id="ref-hethcote2000mathematics" class="csl-entry" role="listitem">
 Hethcote, Herbert W. 2000. <span>“The Mathematics of Infectious Diseases.”</span> <em>SIAM Review</em> 42 (4): 599–653. <a href="https://doi.org/10.1137/S0036144500371907">https://doi.org/10.1137/S0036144500371907</a>.
 </div>
@@ -1004,8 +1170,14 @@ Keeling, Matt J., and Pejman Rohani. 2008. <em>Modeling Infectious Diseases in H
 <div id="ref-kermack1927contribution" class="csl-entry" role="listitem">
 Kermack, William O., and Anderson G. McKendrick. 1927. <span>“A Contribution to the Mathematical Theory of Epidemics.”</span> <em>Proceedings of the Royal Society A</em> 115 (772): 700–721. <a href="https://doi.org/10.1098/rspa.1927.0118">https://doi.org/10.1098/rspa.1927.0118</a>.
 </div>
+<div id="ref-ma2006generality" class="csl-entry" role="listitem">
+Ma, Junling, and David J. D. Earn. 2006. <span>“Generality of the Final Size Formula for an Epidemic of a Newly Invading Infectious Disease.”</span> <em>Bulletin of Mathematical Biology</em> 68 (3): 679–702. <a href="https://doi.org/10.1007/s11538-005-9047-7">https://doi.org/10.1007/s11538-005-9047-7</a>.
+</div>
 <div id="ref-pastor2015epidemic" class="csl-entry" role="listitem">
 Pastor-Satorras, Romualdo, Claudio Castellano, Piet Van Mieghem, and Alessandro Vespignani. 2015. <span>“Epidemic Processes in Complex Networks.”</span> <em>Reviews of Modern Physics</em> 87 (3): 925–79. <a href="https://doi.org/10.1103/RevModPhys.87.925">https://doi.org/10.1103/RevModPhys.87.925</a>.
+</div>
+<div id="ref-strogatz2024nonlinear" class="csl-entry" role="listitem">
+Strogatz, Steven H. 2024. <em>Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering</em>. Chapman; Hall/CRC.
 </div>
 </div></section></div></main> <!-- /main -->
 <button type="button" class="ie-theme-toggle" id="ie-theme-toggle">
@@ -1634,93 +1806,181 @@ Pastor-Satorras, Romualdo, Claudio Castellano, Piet Van Mieghem, and Alessandro 
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "The Final Size of an Epidemic"</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics"</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>An SIR epidemic always ends with some susceptibles left. How many people are infected in total can be computed without solving the ODE in time <span class="co">[</span><span class="ot">@kermack1927contribution; @hethcote2000mathematics</span><span class="co">]</span>.</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## The final size relation</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>Divide $\dot S = -\beta S I$ by $\dot R = \gamma I$:</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>\frac{dS}{dR} = -R_0 S \quad \Longrightarrow \quad S(t) = S(0)\, e^{-R_0 (R(t) - R(0))} .</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>As $t \to \infty$, $I \to 0$. With $R(0) = 0$ and $R(\infty) = 1 - S(\infty)$ you get</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>\ln\frac{S(0)}{S(\infty)} = R_0 \bigl(1 - S(\infty)\bigr) .</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>$$ {#eq-final-size}</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>For a small initial seed, $S(0) \to 1$, and the fraction ever infected, $z = 1 - S(\infty)$, satisfies</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>z = 1 - e^{-R_0 z} .</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>$$ {#eq-final-size-z}</span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>For $R_0 \le 1$ the only solution in $<span class="co">[</span><span class="ot">0, 1</span><span class="co">]</span>$ is $z = 0$. For $R_0 &gt; 1$ there is a unique positive solution, and it is the final size <span class="co">[</span><span class="ot">@hethcote2000mathematics</span><span class="co">]</span>.</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solving it numerically</span></span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>@eq-final-size-z has no closed-form solution in elementary functions, but a root finder solves it instantly.</span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> brentq</span>
-<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r0 <span class="kw">in</span> [<span class="fl">1.5</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>, <span class="fl">5.0</span>]:</span>
-<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> brentq(<span class="kw">lambda</span> z: z <span class="op">-</span> <span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>r0 <span class="op">*</span> z), <span class="fl">1e-9</span>, <span class="fl">1.0</span>)</span>
-<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"R0 = </span><span class="sc">{</span>r0<span class="sc">}</span><span class="ss">: final size z = </span><span class="sc">{</span>z<span class="sc">:.3f}</span><span class="ss">, herd immunity threshold = </span><span class="sc">{</span><span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> r0<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>The final size is larger than the herd immunity threshold $1 - 1/R_0$. The epidemic overshoots: when $S$ reaches $1/R_0$ the number of infectious people is at its maximum, and they still cause many infections on the way down.</span>
-<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a><span class="fu">## Peak prevalence</span></span>
-<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>The same trick gives the maximum of $I$. From $dI/dS = -1 + 1/(R_0 S)$,</span>
-<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>I_{\max} = I(0) + S(0) - \frac{1}{R_0} - \frac{1}{R_0}\ln\bigl(R_0 S(0)\bigr),</span>
-<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>valid when $R_0 S(0) &gt; 1$ <span class="co">[</span><span class="ot">@hethcote2000mathematics</span><span class="co">]</span>. <span class="in">`amlab.epidemics.peak_prevalence`</span> implements this formula.</span>
-<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
-<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>Check the final size relation against a simulation for $R_0 = 3$ ($\beta = 0.3$, $\gamma = 0.1$) with $I(0) = 10^{-4}$.</span>
-<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
-<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
-<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> final_size, sir_rhs</span>
-<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> solve_ivp(sir_rhs, (<span class="dv">0</span>, <span class="dv">400</span>), [<span class="dv">1</span> <span class="op">-</span> <span class="fl">1e-4</span>, <span class="fl">1e-4</span>, <span class="fl">0.0</span>], args<span class="op">=</span>(<span class="fl">0.3</span>, <span class="fl">0.1</span>), rtol<span class="op">=</span><span class="fl">1e-9</span>)</span>
-<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Simulated: </span><span class="sc">{</span><span class="dv">1</span> <span class="op">-</span> sol<span class="sc">.</span>y[<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
-<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Relation:  </span><span class="sc">{</span>final_size(<span class="fl">3.0</span>, s0<span class="op">=</span><span class="dv">1</span> <span class="op">-</span> <span class="fl">1e-4</span>) <span class="op">+</span> <span class="fl">1e-4</span><span class="sc">:.4f}</span><span class="ss">"</span>)</span>
-<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a>The simulated fraction $1 - S(\infty)$ matches @eq-final-size including the initial seed.</span>
-<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a><span class="fu">## Extensions</span></span>
-<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a>The SIR model is the starting point of a large family. Each extension relaxes one assumption from <span class="co">[</span><span class="ot">Compartmental Models</span><span class="co">](compartmental-models.qmd)</span>. The page <span class="co">[</span><span class="ot">SIR Extensions: Vaccination and Herd Immunity</span><span class="co">](sir-extensions.qmd)</span> develops vaccination, leaky vaccines, SEIR and SIRS and lists the others.</span>
-<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**SEIR:** an exposed class $E$ for people infected but not yet infectious. It changes the timing of the epidemic but, in the simplest case, not $R_0$ <span class="co">[</span><span class="ot">@hethcote2000mathematics; @keeling2008modeling</span><span class="co">]</span>.</span>
-<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Vital dynamics:** births and deaths allow endemic equilibria and recurrent epidemics <span class="co">[</span><span class="ot">@hethcote2000mathematics</span><span class="co">]</span>.</span>
-<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Age structure:** contact rates that depend on age <span class="co">[</span><span class="ot">@hethcote2000mathematics; @keeling2008modeling</span><span class="co">]</span>.</span>
-<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Spatial structure and networks:** contacts limited to neighbours or to a contact network. Module 5 studies epidemics on networks <span class="co">[</span><span class="ot">@pastor2015epidemic</span><span class="co">]</span>.</span>
-<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Stochastic models:** needed when the number of cases is small, for example to compute the probability that an outbreak dies out by chance <span class="co">[</span><span class="ot">@keeling2008modeling</span><span class="co">]</span>.</span>
-<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
-<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">Simulating the SIR Model</span><span class="co">](sir-simulation.qmd)</span> implements these models, and <span class="co">[</span><span class="ot">Fitting an Epidemic to Data</span><span class="co">](fitting-epidemic-data.qmd)</span> fits them to data.</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "The Final Size of an Epidemic"</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics · Session 5"</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reading</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Compulsory:** @strogatz2024nonlinear, the exercise "Model of an epidemic" at the end of Section 3.7, parts on the final state of the epidemic.</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Recommended:** @britton2003essential, Section 3.3, from equation (3.3.6) to the end of the section (the final size of an SIR epidemic).</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Further reading:** @hethcote2000mathematics, Section 2.3 (Theorem 2.1 and the estimation of contact numbers from serological data); @ma2006generality, on why the final size formula holds for much more general models; @kermack1927contribution, where the relation first appears.</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>An SIR epidemic always ends with some susceptibles left. How many people are infected in total can be computed without solving the ODE in time <span class="co">[</span><span class="ot">@kermack1927contribution; @hethcote2000mathematics</span><span class="co">]</span>. The method is to find a quantity that the flow conserves.</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="fu">## A conserved quantity</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>Divide $\dot S = -\beta S I$ by $\dot R = \gamma I$, which is legitimate while $I &gt; 0$:</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>\frac{dS}{dR} = -R_0 S \quad \Longrightarrow \quad S(t) = S(0)\, e^{-R_0 (R(t) - R(0))} .</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>$$ {#eq-s-of-r}</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>Time has disappeared: whatever the time course of the epidemic, $S$ and $R$ are tied together by @eq-s-of-r. Equivalently, dividing $\dot I$ by $\dot S$,</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>\frac{dI}{dS} = -1 + \frac{1}{R_0 S} \quad \Longrightarrow \quad I + S - \frac{1}{R_0}\ln S = \text{constant along solutions}.</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>$$ {#eq-first-integral}</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>A function that is constant along every solution is called a *first integral*. The phase curves of the $(S, I)$ system are its level sets <span class="co">[</span><span class="ot">@britton2003essential, Section 3.3; @hethcote2000mathematics, Section 2.3</span><span class="co">]</span>.</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a><span class="fu">## The final size relation</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="fu">## Theorem (final size of an SIR epidemic)</span></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>Let $S(0) = S_0 &gt; 0$, $I(0) = I_0 &gt; 0$ and $R(0) = 0$, so $S_0 + I_0 = 1$. Then $S(t) \to S_\infty$, where $S_\infty$ is the unique root in $(0, 1/R_0)$ of</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>\ln\frac{S_0}{S_\infty} = R_0 \bigl(1 - S_\infty\bigr) .</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>$$ {#eq-final-size}</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>In particular, the fraction of the population ever infected, $1 - S_\infty$, exceeds the herd immunity threshold $1 - 1/R_0$.</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">@hethcote2000mathematics, Theorem 2.1; @britton2003essential, equation (3.3.8)</span><span class="co">]</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>*Proof.* By the threshold theorem $I(t) \to 0$ and $S(t) \to S_\infty &gt; 0$; since $S + I + R = 1$, $R(t) \to 1 - S_\infty$. Letting $t \to \infty$ in @eq-s-of-r gives @eq-final-size.</span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>For uniqueness, define $F(s) = \ln(S_0/s) - R_0(1 - s)$ on $(0, S_0]$. Then $F(s) \to +\infty$ as $s \to 0^+$, $F'(s) = R_0 - 1/s$, and $F''(s) = 1/s^2 &gt; 0$. So $F$ is strictly decreasing on $(0, 1/R_0)$ and strictly increasing on $(1/R_0, S_0]$ (if $1/R_0 &lt; S_0$). At the right end, $F(S_0) = -R_0(1 - S_0) = -R_0 I_0 &lt; 0$. At the minimum, $F(1/R_0) = \ln(R_0 S_0) + 1 - R_0 \le \ln R_0 + 1 - R_0 &lt; 0$ when $R_0 \neq 1$, because $\ln x &lt; x - 1$ for $x \neq 1$ (for $R_0 = 1$ use $S_0 &lt; 1$). Hence $F$ has exactly one zero, and it lies in $(0, 1/R_0)$. Since $S_\infty &lt; 1/R_0$, the fraction ever infected is $1 - S_\infty &gt; 1 - 1/R_0$. $\square$</span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>The last statement is called *overshoot*. When $S$ reaches $1/R_0$ the number of infectious people is at its maximum, and they still cause many infections on the way down. An unmitigated epidemic does not stop at the herd immunity threshold; it goes past it.</span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a><span class="fu">### The limit of a small initial seed</span></span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>For a small initial seed, $S_0 \to 1$, and the fraction ever infected, $z = 1 - S_\infty$, satisfies</span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a>z = 1 - e^{-R_0 z} .</span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a>$$ {#eq-final-size-z}</span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a>The right-hand side $g(z) = 1 - e^{-R_0 z}$ is increasing and concave, with $g(0) = 0$, $g'(0) = R_0$ and $g(1) &lt; 1$. If $R_0 \le 1$, then $g(z) &lt; z$ for $z &gt; 0$ and the only solution in $<span class="co">[</span><span class="ot">0, 1</span><span class="co">]</span>$ is $z = 0$. If $R_0 &gt; 1$, the graph of $g$ starts above the diagonal and ends below it, and concavity allows exactly one crossing: there is a unique positive solution, and it is the final size <span class="co">[</span><span class="ot">@britton2003essential, Section 3.3</span><span class="co">]</span>. The final size, like the existence of an epidemic, changes qualitatively at $R_0 = 1$: it is zero below the threshold and grows continuously from zero above it.</span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solving it</span></span>
+<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a>@eq-final-size-z has no solution in elementary functions, but a root finder solves it instantly. It can also be written with the Lambert $W$ function, the inverse of $w \mapsto w e^w$: setting $s = 1 - z$, the equation $s = e^{-R_0(1 - s)}$ becomes $(-R_0 s)e^{-R_0 s} = -R_0 e^{-R_0}$, so</span>
+<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a>z = 1 + \frac{W_0<span class="sc">\!</span>\left(-R_0\, e^{-R_0}\right)}{R_0},</span>
+<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a>where $W_0$ is the principal branch (the branch with $W_0 \ge -1$, which picks out the root $s &lt; 1/R_0$).</span>
+<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> brentq</span>
+<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.special <span class="im">import</span> lambertw</span>
+<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r0 <span class="kw">in</span> [<span class="fl">1.5</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>, <span class="fl">5.0</span>]:</span>
+<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> brentq(<span class="kw">lambda</span> z: z <span class="op">-</span> <span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>r0 <span class="op">*</span> z), <span class="fl">1e-9</span>, <span class="fl">1.0</span>)</span>
+<span id="cb7-74"><a href="#cb7-74" aria-hidden="true" tabindex="-1"></a>    z_w <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> lambertw(<span class="op">-</span>r0 <span class="op">*</span> np.exp(<span class="op">-</span>r0)).real <span class="op">/</span> r0</span>
+<span id="cb7-75"><a href="#cb7-75" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"R0 = </span><span class="sc">{</span>r0<span class="sc">}</span><span class="ss">: final size z = </span><span class="sc">{</span>z<span class="sc">:.3f}</span><span class="ss"> (Lambert W: </span><span class="sc">{</span>z_w<span class="sc">:.3f}</span><span class="ss">), "</span></span>
+<span id="cb7-76"><a href="#cb7-76" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"herd immunity threshold = </span><span class="sc">{</span><span class="dv">1</span> <span class="op">-</span> <span class="dv">1</span> <span class="op">/</span> r0<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb7-77"><a href="#cb7-77" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-79"><a href="#cb7-79" aria-hidden="true" tabindex="-1"></a>In every case the final size is larger than the herd immunity threshold, as the theorem says. For $R_0 = 3$, about 94% of the population is infected, although immunity in 67% would have been enough to prevent the epidemic.</span>
+<span id="cb7-80"><a href="#cb7-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-81"><a href="#cb7-81" aria-hidden="true" tabindex="-1"></a><span class="fu">## Peak prevalence</span></span>
+<span id="cb7-82"><a href="#cb7-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-83"><a href="#cb7-83" aria-hidden="true" tabindex="-1"></a>The first integral @eq-first-integral gives the maximum of $I$ in the same way. The maximum is reached at $S = 1/R_0$ (threshold theorem). Evaluating the first integral at $t = 0$ and at the peak,</span>
+<span id="cb7-84"><a href="#cb7-84" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-85"><a href="#cb7-85" aria-hidden="true" tabindex="-1"></a>I_{\max} + \frac{1}{R_0} - \frac{1}{R_0}\ln\frac{1}{R_0} = I_0 + S_0 - \frac{1}{R_0}\ln S_0,</span>
+<span id="cb7-86"><a href="#cb7-86" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-87"><a href="#cb7-87" aria-hidden="true" tabindex="-1"></a>that is,</span>
+<span id="cb7-88"><a href="#cb7-88" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-89"><a href="#cb7-89" aria-hidden="true" tabindex="-1"></a>I_{\max} = I_0 + S_0 - \frac{1}{R_0} - \frac{1}{R_0}\ln\bigl(R_0 S_0\bigr),</span>
+<span id="cb7-90"><a href="#cb7-90" aria-hidden="true" tabindex="-1"></a>$$ {#eq-imax}</span>
+<span id="cb7-91"><a href="#cb7-91" aria-hidden="true" tabindex="-1"></a>valid when $R_0 S_0 &gt; 1$ <span class="co">[</span><span class="ot">@hethcote2000mathematics, Theorem 2.1</span><span class="co">]</span>. <span class="in">`amlab.epidemics.peak_prevalence`</span> implements this formula. For $R_0 = 3$ and a small seed, $I_{\max} = 1 - (1 + \ln 3)/3 \approx 0.30$: at the peak, 30% of the population is infectious at the same time.</span>
+<span id="cb7-92"><a href="#cb7-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-93"><a href="#cb7-93" aria-hidden="true" tabindex="-1"></a><span class="fu">## Estimating R0 from the end of an epidemic</span></span>
+<span id="cb7-94"><a href="#cb7-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-95"><a href="#cb7-95" aria-hidden="true" tabindex="-1"></a>@eq-final-size can be read backwards. If blood tests (serology) measure the susceptible fractions $S_0$ and $S_\infty$ before and after an epidemic, and $I_0$ is negligible, then</span>
+<span id="cb7-96"><a href="#cb7-96" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-97"><a href="#cb7-97" aria-hidden="true" tabindex="-1"></a>R_0 \approx \frac{\ln(S_0/S_\infty)}{S_0 - S_\infty}.</span>
+<span id="cb7-98"><a href="#cb7-98" aria-hidden="true" tabindex="-1"></a>$$ {#eq-r0-serology}</span>
+<span id="cb7-99"><a href="#cb7-99" aria-hidden="true" tabindex="-1"></a>Hethcote reports the classic examples <span class="co">[</span><span class="ot">@hethcote2000mathematics, p. 611</span><span class="co">]</span>: blood samples from Yale students at the start and end of their first year showed susceptible fractions to rubella of $0.25$ and $0.090$, giving $R_0 \approx 6.4$; for the 1957 Asian influenza in Melbourne, $S_0 = 1$ and $S_\infty = 0.55$ give $R_0 \approx 1.33$. In these examples the population at the start was not fully susceptible, so the quantity estimated is strictly the contact number $\beta/\gamma$, which in the SIR model equals $R_0$.</span>
+<span id="cb7-100"><a href="#cb7-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-101"><a href="#cb7-101" aria-hidden="true" tabindex="-1"></a><span class="fu">## How general is the final size relation?</span></span>
+<span id="cb7-102"><a href="#cb7-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-103"><a href="#cb7-103" aria-hidden="true" tabindex="-1"></a>The derivation used the exponential infectious period and the absence of a latent period. Neither matters. @ma2006generality show that @eq-final-size-z is unchanged if there is a latent stage, any number of infectious stages, or a stage in which infectives are isolated, with stage durations drawn from arbitrary distributions, and even for a general class of spatial contact structures. What the relation does need is a closed, homogeneously mixing population and an $R_0$ that does not change during the epidemic. This robustness is one reason the final size is a more reliable prediction of the SIR model than the timing of the peak, which depends strongly on details (session 6).</span>
+<span id="cb7-104"><a href="#cb7-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-105"><a href="#cb7-105" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercises</span></span>
+<span id="cb7-106"><a href="#cb7-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-107"><a href="#cb7-107" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb7-108"><a href="#cb7-108" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 1</span></span>
+<span id="cb7-109"><a href="#cb7-109" aria-hidden="true" tabindex="-1"></a>Check the final size relation against a simulation for $R_0 = 3$ ($\beta = 0.3$, $\gamma = 0.1$) with $I(0) = 10^{-4}$.</span>
+<span id="cb7-110"><a href="#cb7-110" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-111"><a href="#cb7-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-112"><a href="#cb7-112" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb7-113"><a href="#cb7-113" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb7-116"><a href="#cb7-116" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb7-117"><a href="#cb7-117" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
+<span id="cb7-118"><a href="#cb7-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-119"><a href="#cb7-119" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.epidemics <span class="im">import</span> final_size, sir_rhs</span>
+<span id="cb7-120"><a href="#cb7-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-121"><a href="#cb7-121" aria-hidden="true" tabindex="-1"></a>sol <span class="op">=</span> solve_ivp(sir_rhs, (<span class="dv">0</span>, <span class="dv">400</span>), [<span class="dv">1</span> <span class="op">-</span> <span class="fl">1e-4</span>, <span class="fl">1e-4</span>, <span class="fl">0.0</span>], args<span class="op">=</span>(<span class="fl">0.3</span>, <span class="fl">0.1</span>), rtol<span class="op">=</span><span class="fl">1e-9</span>)</span>
+<span id="cb7-122"><a href="#cb7-122" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Simulated: </span><span class="sc">{</span><span class="dv">1</span> <span class="op">-</span> sol<span class="sc">.</span>y[<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb7-123"><a href="#cb7-123" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Relation:  </span><span class="sc">{</span>final_size(<span class="fl">3.0</span>, s0<span class="op">=</span><span class="dv">1</span> <span class="op">-</span> <span class="fl">1e-4</span>) <span class="op">+</span> <span class="fl">1e-4</span><span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb7-124"><a href="#cb7-124" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-125"><a href="#cb7-125" aria-hidden="true" tabindex="-1"></a>The simulated fraction $1 - S(\infty)$ matches @eq-final-size including the initial seed.</span>
+<span id="cb7-126"><a href="#cb7-126" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-127"><a href="#cb7-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-128"><a href="#cb7-128" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb7-129"><a href="#cb7-129" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 2</span></span>
+<span id="cb7-130"><a href="#cb7-130" aria-hidden="true" tabindex="-1"></a>Use @eq-r0-serology to check the two values quoted by Hethcote: rubella among Yale students ($S_0 = 0.25$, $S_\infty = 0.090$) and Asian influenza in Melbourne ($S_0 = 1$, $S_\infty = 0.55$). Then compute the herd immunity threshold for each.</span>
+<span id="cb7-131"><a href="#cb7-131" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-132"><a href="#cb7-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-133"><a href="#cb7-133" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb7-134"><a href="#cb7-134" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb7-135"><a href="#cb7-135" aria-hidden="true" tabindex="-1"></a>Rubella: $\ln(0.25/0.09)/(0.25 - 0.09) = 1.022/0.16 \approx 6.4$, so $p_c \approx 0.84$. Influenza: $\ln(1/0.55)/0.45 = 0.598/0.45 \approx 1.33$, so $p_c \approx 0.25$.</span>
+<span id="cb7-136"><a href="#cb7-136" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-137"><a href="#cb7-137" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-138"><a href="#cb7-138" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb7-139"><a href="#cb7-139" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 3</span></span>
+<span id="cb7-140"><a href="#cb7-140" aria-hidden="true" tabindex="-1"></a>Show that for $R_0 = 1 + \delta$ with small $\delta &gt; 0$ the final size is approximately $z \approx 2\delta$. Why is this important when estimating the burden of a mildly transmissible disease?</span>
+<span id="cb7-141"><a href="#cb7-141" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-142"><a href="#cb7-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-143"><a href="#cb7-143" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb7-144"><a href="#cb7-144" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb7-145"><a href="#cb7-145" aria-hidden="true" tabindex="-1"></a>Expand @eq-final-size-z for small $z$: $z = R_0 z - R_0^2 z^2/2 + O(z^3)$. Dividing by $z$, $1 = R_0 - R_0^2 z/2$, so $z \approx 2(R_0 - 1)/R_0^2 \approx 2\delta$. The final size grows linearly from zero at the threshold, with slope 2. A small error in $R_0$ near 1 changes the predicted final size by twice that error, as a fraction of the population: a disease with $R_0 = 1.1$ infects about 18% of the population, one with $R_0 = 1.05$ about 9.4%.</span>
+<span id="cb7-146"><a href="#cb7-146" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-147"><a href="#cb7-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-148"><a href="#cb7-148" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb7-149"><a href="#cb7-149" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 4</span></span>
+<span id="cb7-150"><a href="#cb7-150" aria-hidden="true" tabindex="-1"></a>A fraction $p &lt; p_c$ of the population is vaccinated (perfectly) before an outbreak with $R_0 = 3$. Show that the final size among the unvaccinated, $z_u$, satisfies $z_u = 1 - e^{-R_0(1-p)z_u}$. Compute the total fraction infected for $p = 0, 0.3, 0.5$, and compare the number of infections prevented with the number of people vaccinated.</span>
+<span id="cb7-151"><a href="#cb7-151" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-152"><a href="#cb7-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-153"><a href="#cb7-153" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb7-154"><a href="#cb7-154" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb7-155"><a href="#cb7-155" aria-hidden="true" tabindex="-1"></a>With $S_0 = 1 - p$ (and a negligible seed), @eq-s-of-r gives $S_\infty = (1-p)e^{-R_0 (1-p) z_u}$, where $(1-p)z_u$ is the fraction of the whole population infected; dividing by $1 - p$ gives the stated equation with effective reproduction number $R_0(1-p)$.</span>
+<span id="cb7-156"><a href="#cb7-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-159"><a href="#cb7-159" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb7-160"><a href="#cb7-160" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> [<span class="fl">0.0</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>]:</span>
+<span id="cb7-161"><a href="#cb7-161" aria-hidden="true" tabindex="-1"></a>    r_eff <span class="op">=</span> <span class="fl">3.0</span> <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p)</span>
+<span id="cb7-162"><a href="#cb7-162" aria-hidden="true" tabindex="-1"></a>    z_u <span class="op">=</span> brentq(<span class="kw">lambda</span> z: z <span class="op">-</span> <span class="dv">1</span> <span class="op">+</span> np.exp(<span class="op">-</span>r_eff <span class="op">*</span> z), <span class="fl">1e-9</span>, <span class="fl">1.0</span>)</span>
+<span id="cb7-163"><a href="#cb7-163" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"p = </span><span class="sc">{</span>p<span class="sc">}</span><span class="ss">: total infected = </span><span class="sc">{</span>(<span class="dv">1</span> <span class="op">-</span> p) <span class="op">*</span> z_u<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb7-164"><a href="#cb7-164" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-165"><a href="#cb7-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-166"><a href="#cb7-166" aria-hidden="true" tabindex="-1"></a>Vaccinating 30% reduces the total infected from about 0.94 to about 0.58, preventing about 0.36 infections for 0.3 vaccinations; vaccinating 50% reduces it to about 0.29, preventing about 0.65 infections for 0.5 vaccinations. Each vaccination prevents more than one infection (about 1.2 and 1.3 respectively), because vaccinated people also stop transmitting to the unvaccinated: this is the indirect protection behind herd immunity.</span>
+<span id="cb7-167"><a href="#cb7-167" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb7-168"><a href="#cb7-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-169"><a href="#cb7-169" aria-hidden="true" tabindex="-1"></a><span class="fu">## Extensions</span></span>
+<span id="cb7-170"><a href="#cb7-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-171"><a href="#cb7-171" aria-hidden="true" tabindex="-1"></a>The SIR model is the starting point of a large family. Each extension relaxes one assumption from <span class="co">[</span><span class="ot">Compartmental Models</span><span class="co">](compartmental-models.qmd)</span>. The page <span class="co">[</span><span class="ot">SIR Extensions: Vaccination and Herd Immunity</span><span class="co">](sir-extensions.qmd)</span> develops vaccination, leaky vaccines, SEIR and SIRS and lists the others.</span>
+<span id="cb7-172"><a href="#cb7-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-173"><a href="#cb7-173" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**SEIR:** an exposed class $E$ for people infected but not yet infectious. It changes the timing of the epidemic but, in the simplest case, neither $R_0$ nor the final size <span class="co">[</span><span class="ot">@hethcote2000mathematics; @ma2006generality</span><span class="co">]</span>.</span>
+<span id="cb7-174"><a href="#cb7-174" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Vital dynamics:** births and deaths allow endemic equilibria and recurrent epidemics <span class="co">[</span><span class="ot">@hethcote2000mathematics, Section 2.4</span><span class="co">]</span>.</span>
+<span id="cb7-175"><a href="#cb7-175" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Age structure:** contact rates that depend on age <span class="co">[</span><span class="ot">@hethcote2000mathematics; @keeling2008modeling</span><span class="co">]</span>.</span>
+<span id="cb7-176"><a href="#cb7-176" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Spatial structure and networks:** contacts limited to neighbours or to a contact network. Module 5 studies epidemics on networks <span class="co">[</span><span class="ot">@pastor2015epidemic</span><span class="co">]</span>.</span>
+<span id="cb7-177"><a href="#cb7-177" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Stochastic models:** needed when the number of cases is small, for example to compute the probability that an outbreak dies out by chance <span class="co">[</span><span class="ot">@keeling2008modeling</span><span class="co">]</span>.</span>
+<span id="cb7-178"><a href="#cb7-178" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-179"><a href="#cb7-179" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb7-180"><a href="#cb7-180" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-181"><a href="#cb7-181" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">SIR Extensions: Vaccination and Herd Immunity</span><span class="co">](sir-extensions.qmd)</span>{.btn .btn-primary}</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

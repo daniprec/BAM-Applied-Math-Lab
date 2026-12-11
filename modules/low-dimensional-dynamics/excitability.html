@@ -855,8 +855,13 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#background-the-hodgkin-huxley-model" id="toc-background-the-hodgkin-huxley-model" class="nav-link active" data-scroll-target="#background-the-hodgkin-huxley-model">Background: the Hodgkin-Huxley model</a></li>
-  <li><a href="#the-ingredients" id="toc-the-ingredients" class="nav-link" data-scroll-target="#the-ingredients">The ingredients</a></li>
+  <li><a href="#the-simplest-example" id="toc-the-simplest-example" class="nav-link active" data-scroll-target="#the-simplest-example">The simplest example</a></li>
+  <li><a href="#background-the-hodgkinhuxley-model" id="toc-background-the-hodgkinhuxley-model" class="nav-link" data-scroll-target="#background-the-hodgkinhuxley-model">Background: the Hodgkin–Huxley model</a></li>
+  <li><a href="#from-four-variables-to-two" id="toc-from-four-variables-to-two" class="nav-link" data-scroll-target="#from-four-variables-to-two">From four variables to two</a></li>
+  <li><a href="#threshold-and-all-or-none-response" id="toc-threshold-and-all-or-none-response" class="nav-link" data-scroll-target="#threshold-and-all-or-none-response">Threshold and all-or-none response</a></li>
+  <li><a href="#refractoriness" id="toc-refractoriness" class="nav-link" data-scroll-target="#refractoriness">Refractoriness</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/daniprec/BAM-Applied-Math-Lab/edit/main/modules/low-dimensional-dynamics/excitability.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/daniprec/BAM-Applied-Math-Lab/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -867,7 +872,7 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title">Excitability</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
-<p class="subtitle lead">Module 1: Low-Dimensional Dynamics</p>
+<p class="subtitle lead">Module 1: Low-Dimensional Dynamics · Session 9</p>
 </div>
 
 
@@ -895,29 +900,83 @@ window.Quarto = {
 </div>
 <div class="callout-body-container callout-body">
 <ul>
-<li><strong>Compulsory:</strong> <span class="citation" data-cites="strogatz2024nonlinear">Strogatz (<a href="#ref-strogatz2024nonlinear" role="doc-biblioref">2024</a>)</span>, Section 7.5 on relaxation oscillators.</li>
-<li><strong>Recommended:</strong> <span class="citation" data-cites="ellner2006dynamic">Ellner and Guckenheimer (<a href="#ref-ellner2006dynamic" role="doc-biblioref">2006</a>)</span>, chapter on neural and excitable dynamics.</li>
+<li><strong>Compulsory:</strong> <span class="citation" data-cites="strogatz2024nonlinear">Strogatz (<a href="#ref-strogatz2024nonlinear" role="doc-biblioref">2024</a>)</span>, Section 7.5 on relaxation oscillators, and the exercises on excitable systems at the end of Sections 4.5 and 7.5.</li>
+<li><strong>Recommended:</strong> <span class="citation" data-cites="ellner2006dynamic">Ellner and Guckenheimer (<a href="#ref-ellner2006dynamic" role="doc-biblioref">2006</a>)</span>, Section 3.4.2 (action potentials and the Hodgkin–Huxley formalism) and Section 5.5 (the Morris–Lecar phase plane).</li>
+<li><strong>Further reading:</strong> <span class="citation" data-cites="hodgkin1952quantitative">Hodgkin and Huxley (<a href="#ref-hodgkin1952quantitative" role="doc-biblioref">1952</a>)</span>, the original model; <span class="citation" data-cites="keener2009mathematical">Keener and Sneyd (<a href="#ref-keener2009mathematical" role="doc-biblioref">2009</a>)</span>, Chapter 5, for a complete treatment of excitability; <span class="citation" data-cites="izhikevich2007dynamical">Izhikevich (<a href="#ref-izhikevich2007dynamical" role="doc-biblioref">2007</a>)</span> and <span class="citation" data-cites="rinzel1998analysis">Rinzel and Ermentrout (<a href="#ref-rinzel1998analysis" role="doc-biblioref">1998</a>)</span>, for the geometry of neural excitability; <span class="citation" data-cites="ermentrout2010mathematical">Ermentrout and Terman (<a href="#ref-ermentrout2010mathematical" role="doc-biblioref">2010</a>)</span>, Chapter 3.</li>
 </ul>
 </div>
 </div>
-<p>A system is <strong>excitable</strong> if it has a stable rest state, small perturbations decay back to rest, and perturbations above a threshold produce a large excursion before the system returns to rest. Nerve cells behave this way: a small current injection changes the membrane potential slightly, while a larger one triggers an action potential <span class="citation" data-cites="hodgkin1952quantitative strogatz2024nonlinear">(<a href="#ref-hodgkin1952quantitative" role="doc-biblioref">Hodgkin and Huxley 1952</a>; <a href="#ref-strogatz2024nonlinear" role="doc-biblioref">Strogatz 2024</a>)</span>.</p>
-<section id="background-the-hodgkin-huxley-model" class="level2">
-<h2 class="anchored" data-anchor-id="background-the-hodgkin-huxley-model">Background: the Hodgkin-Huxley model</h2>
-<p>Hodgkin and Huxley described the membrane potential <span class="math inline">\(V\)</span> of the squid giant axon with four ODEs: one for <span class="math inline">\(V\)</span> and three for gating variables <span class="math inline">\(m\)</span>, <span class="math inline">\(h\)</span>, <span class="math inline">\(n\)</span> that control the sodium and potassium conductances <span class="citation" data-cites="hodgkin1952quantitative">(<a href="#ref-hodgkin1952quantitative" role="doc-biblioref">Hodgkin and Huxley 1952</a>)</span>:</p>
-<p><span class="math display">\[
-C\dot V = I - \bar g_{\text{Na}} m^3 h (V - V_{\text{Na}}) - \bar g_{\text{K}} n^4 (V - V_{\text{K}}) - g_L (V - V_L),
-\]</span></p>
-<p>with each gating variable relaxing to a voltage-dependent steady state. The model reproduced the shape and speed of the action potential measured in experiments. Hodgkin and Huxley shared the <a href="https://www.nobelprize.org/prizes/medicine/1963/summary/">1963 Nobel Prize in Physiology or Medicine</a> with John Eccles, for discoveries on the ionic mechanisms of excitation and inhibition in nerve cell membranes.</p>
-<p>Four variables are hard to analyse geometrically. The two-variable models of this page keep the essential structure and can be studied in the phase plane <span class="citation" data-cites="fitzhugh1961impulses morris1981voltage">(<a href="#ref-fitzhugh1961impulses" role="doc-biblioref">FitzHugh 1961</a>; <a href="#ref-morris1981voltage" role="doc-biblioref">Morris and Lecar 1981</a>)</span>.</p>
-</section>
-<section id="the-ingredients" class="level2">
-<h2 class="anchored" data-anchor-id="the-ingredients">The ingredients</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>After this session you should be able to:</p>
+<ol type="1">
+<li>Define an excitable system and recognize its three signatures: a threshold, an all-or-none response and a refractory period.</li>
+<li>Explain how a separation of time scales and a cubic nullcline produce both excitability and relaxation oscillations in the FitzHugh–Nagumo model.</li>
+<li>Derive the Hopf condition for the FitzHugh–Nagumo model and locate the currents at which repetitive firing starts and stops.</li>
+<li>Estimate the period of a relaxation oscillation from the time spent on the slow branches, and use the Liénard transformation for the van der Pol oscillator.</li>
+<li>Relate the Morris–Lecar model to the Hodgkin–Huxley model, and distinguish onset of firing through a Hopf bifurcation from onset through a saddle-node bifurcation.</li>
+<li>Find the condition for bistability in the genetic toggle switch, and explain why a bistable system works as a memory.</li>
+</ol>
+</div>
+</div>
+<p>Some systems do not oscillate on their own, but respond dramatically when pushed past a threshold and then return to rest. Nerve cells are the standard example. A small current injected into a neuron raises its membrane potential slightly, and the potential relaxes back. A slightly larger current produces an action potential: a voltage spike of about 100 mV that lasts a millisecond or so, whose size hardly depends on the size of the stimulus <span class="citation" data-cites="hodgkin1952quantitative strogatz2024nonlinear">(<a href="#ref-hodgkin1952quantitative" role="doc-biblioref">Hodgkin and Huxley 1952</a>; <a href="#ref-strogatz2024nonlinear" role="doc-biblioref">Strogatz 2024</a>, exercises to Section 4.5)</span>. The same behaviour appears in cardiac cells and in some chemical reactions.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Definition (excitable system)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A dynamical system is <strong>excitable</strong> if (1) it has a unique rest state that attracts every initial condition, and (2) a large enough perturbation of the rest state sends the trajectory on a long excursion through phase space before it returns to rest <span class="citation" data-cites="strogatz2024nonlinear">(<a href="#ref-strogatz2024nonlinear" role="doc-biblioref">Strogatz 2024</a>, exercises to Section 4.5)</span>.</p>
+</div>
+</div>
+<p>Strogatz notes that the term is hard to define precisely. In practice three observable signatures identify an excitable system.</p>
 <ul>
-<li>A <strong>fast variable</strong> (membrane potential) with an S-shaped, or cubic, nullcline. The middle branch has positive feedback: a small depolarization opens channels that depolarize further.</li>
+<li><strong>Threshold.</strong> Perturbations below a critical size decay directly; perturbations above it trigger an excursion.</li>
+<li><strong>All-or-none response.</strong> The size of the excursion is set by the system, not by the stimulus.</li>
+<li><strong>Refractory period.</strong> Immediately after an excursion, a second stimulus of the same size produces no excursion, or a smaller one.</li>
+</ul>
+<section id="the-simplest-example" class="level2">
+<h2 class="anchored" data-anchor-id="the-simplest-example">The simplest example</h2>
+<p>Excitability needs no more than one variable on a circle. Consider the nonuniform oscillator <span class="citation" data-cites="strogatz2024nonlinear">(<a href="#ref-strogatz2024nonlinear" role="doc-biblioref">Strogatz 2024, sec. 4.3</a>)</span> <span id="eq-theta"><span class="math display">\[
+\dot\theta = \mu + \sin\theta, \qquad \theta \in \mathbb R / 2\pi\mathbb Z, \qquad 0 &lt; \mu &lt; 1 .
+\tag{1}\]</span></span> Fixed points satisfy <span class="math inline">\(\sin\theta = -\mu\)</span>. There are two of them: <span class="math inline">\(\theta_t = -\arcsin\mu\)</span>, where <span class="math inline">\(\cos\theta_t &gt; 0\)</span>, so <span class="math inline">\(f'(\theta_t) &gt; 0\)</span> and the point is unstable; and <span class="math inline">\(\theta_r = \pi + \arcsin\mu\)</span>, where <span class="math inline">\(\cos\theta_r &lt; 0\)</span>, so it is stable. Every initial condition other than <span class="math inline">\(\theta_t\)</span> ends at <span class="math inline">\(\theta_r\)</span>, which is therefore the rest state. A perturbation that pushes <span class="math inline">\(\theta\)</span> from <span class="math inline">\(\theta_r\)</span> past <span class="math inline">\(\theta_t\)</span> does not return directly: <span class="math inline">\(\dot\theta &gt; 0\)</span> on the arc between them, so the trajectory goes once around the circle before it comes back to rest. The unstable point <span class="math inline">\(\theta_t\)</span> is the threshold, and the trip around the circle is the excursion. As <span class="math inline">\(\mu \to 1^-\)</span> the two fixed points merge in a saddle-node bifurcation, and for <span class="math inline">\(\mu &gt; 1\)</span> the system oscillates. This route from rest to oscillation returns in the <a href="../../modules/low-dimensional-dynamics/morris-lecar.html">Morris–Lecar model</a>.</p>
+<p>In this example the threshold is a point. In planar models it is a curve or, more often, a narrow band in the phase plane, which FitzHugh called a “quasi-threshold” <span class="citation" data-cites="fitzhugh1961impulses">(<a href="#ref-fitzhugh1961impulses" role="doc-biblioref">FitzHugh 1961</a>)</span>.</p>
+</section>
+<section id="background-the-hodgkinhuxley-model" class="level2">
+<h2 class="anchored" data-anchor-id="background-the-hodgkinhuxley-model">Background: the Hodgkin–Huxley model</h2>
+<p>Hodgkin and Huxley described the membrane of the squid giant axon as an electrical circuit: a capacitor (the lipid membrane) in parallel with three conductances (sodium, potassium and a leak) <span class="citation" data-cites="hodgkin1952quantitative">(<a href="#ref-hodgkin1952quantitative" role="doc-biblioref">Hodgkin and Huxley 1952</a>)</span>. Kirchhoff’s current law for a patch of membrane gives <span id="eq-hh"><span class="math display">\[
+C\dot V = I - \bar g_{\text{Na}}\, m^3 h\,(V - V_{\text{Na}}) - \bar g_{\text{K}}\, n^4\,(V - V_{\text{K}}) - g_L\,(V - V_L),
+\tag{2}\]</span></span> where <span class="math inline">\(V\)</span> is the membrane potential, <span class="math inline">\(I\)</span> an applied current density, and <span class="math inline">\(V_{\text{Na}}, V_{\text{K}}, V_L\)</span> the reversal potentials. Each term <span class="math inline">\(g\,(V - V_{\text{ion}})\)</span> is Ohm’s law for one type of channel: the current vanishes when <span class="math inline">\(V\)</span> equals the reversal potential of that ion. The <strong>gating variables</strong> <span class="math inline">\(m, h, n \in [0, 1]\)</span> are the fractions of activation and inactivation gates that are open, and each obeys a linear equation with voltage-dependent rates, <span class="math display">\[
+\dot x = \alpha_x(V)\,(1 - x) - \beta_x(V)\,x = \frac{x_\infty(V) - x}{\tau_x(V)}, \qquad x \in \{m, h, n\},
+\]</span> with <span class="math inline">\(x_\infty = \alpha_x/(\alpha_x + \beta_x)\)</span> and <span class="math inline">\(\tau_x = 1/(\alpha_x + \beta_x)\)</span>. Hodgkin and Huxley fitted the rate functions <span class="math inline">\(\alpha_x, \beta_x\)</span> to voltage-clamp experiments; their maximal conductances were <span class="math inline">\(\bar g_{\text{Na}} = 120\)</span>, <span class="math inline">\(\bar g_{\text{K}} = 36\)</span> and <span class="math inline">\(g_L = 0.3\)</span> mS/cm², with <span class="math inline">\(C = 1\)</span> µF/cm² <span class="citation" data-cites="hodgkin1952quantitative">(<a href="#ref-hodgkin1952quantitative" role="doc-biblioref">Hodgkin and Huxley 1952</a>)</span>. The model reproduced the shape and the conduction speed of the measured action potential. Hodgkin and Huxley shared the <a href="https://www.nobelprize.org/prizes/medicine/1963/summary/">1963 Nobel Prize in Physiology or Medicine</a> with John Eccles.</p>
+<p>The mechanism of the spike can be read off <a href="#eq-hh" class="quarto-xref">Equation&nbsp;2</a>. Depolarization opens sodium activation gates (<span class="math inline">\(m\)</span> increases), which lets sodium in and depolarizes further: positive feedback. More slowly, sodium channels inactivate (<span class="math inline">\(h\)</span> decreases) and potassium channels open (<span class="math inline">\(n\)</span> increases), which pulls <span class="math inline">\(V\)</span> back down: negative feedback on a slower time scale. During the recovery, <span class="math inline">\(h\)</span> is low and <span class="math inline">\(n\)</span> is high, so a new stimulus cannot produce a spike: this is the refractory period <span class="citation" data-cites="ellner2006dynamic keener2009mathematical">(<a href="#ref-ellner2006dynamic" role="doc-biblioref">Ellner and Guckenheimer 2006, sec. 3.4.2</a>; <a href="#ref-keener2009mathematical" role="doc-biblioref">Keener and Sneyd 2009, chap. 5</a>)</span>.</p>
+</section>
+<section id="from-four-variables-to-two" class="level2">
+<h2 class="anchored" data-anchor-id="from-four-variables-to-two">From four variables to two</h2>
+<p>Four variables are hard to analyse geometrically, but the time scales of <a href="#eq-hh" class="quarto-xref">Equation&nbsp;2</a> are very different. The activation <span class="math inline">\(m\)</span> is much faster than <span class="math inline">\(h\)</span> and <span class="math inline">\(n\)</span>, so one may set <span class="math inline">\(m = m_\infty(V)\)</span>. The variables <span class="math inline">\(h\)</span> and <span class="math inline">\(n\)</span> change on similar slow time scales and roughly in opposite directions, so they can be replaced by a single slow recovery variable. What remains is a planar system with a fast excitation variable and a slow recovery variable <span class="citation" data-cites="keener2009mathematical ermentrout2010mathematical">(<a href="#ref-keener2009mathematical" role="doc-biblioref">Keener and Sneyd 2009, chap. 5</a>; <a href="#ref-ermentrout2010mathematical" role="doc-biblioref">Ermentrout and Terman 2010, chap. 3</a>)</span>. This is the structure that the FitzHugh–Nagumo and Morris–Lecar models keep <span class="citation" data-cites="fitzhugh1961impulses morris1981voltage">(<a href="#ref-fitzhugh1961impulses" role="doc-biblioref">FitzHugh 1961</a>; <a href="#ref-morris1981voltage" role="doc-biblioref">Morris and Lecar 1981</a>)</span>.</p>
+<p>The ingredients of an excitable planar model are:</p>
+<ul>
+<li>A <strong>fast variable</strong> (membrane potential) with an S-shaped, or cubic, nullcline. The middle branch represents positive feedback: a small depolarization opens channels that depolarize further.</li>
 <li>A <strong>slow recovery variable</strong> that eventually pulls the fast variable back.</li>
 <li>A <strong>separation of time scales</strong>: the fast variable changes much faster than the slow one, so trajectories jump quickly between the outer branches of the cubic nullcline and drift slowly along them <span class="citation" data-cites="strogatz2024nonlinear">(<a href="#ref-strogatz2024nonlinear" role="doc-biblioref">Strogatz 2024, sec. 7.5</a>)</span>.</li>
 </ul>
-<p>The threshold is not a sharp number in general. In FitzHugh’s analysis it is a narrow band in the phase plane near the middle branch of the cubic nullcline (“quasi-threshold”) <span class="citation" data-cites="fitzhugh1961impulses">(<a href="#ref-fitzhugh1961impulses" role="doc-biblioref">FitzHugh 1961</a>)</span>.</p>
+<p>This is the same geometry as the budworm–forest model of session 4 (<a href="../../modules/low-dimensional-dynamics/budworm-forest-fast-slow.html">Budworm and Forest: Fast and Slow</a>), where the budworm density was fast, the forest slow, and the S-shaped curve of equilibria produced jumps.</p>
+</section>
+<section id="threshold-and-all-or-none-response" class="level2">
+<h2 class="anchored" data-anchor-id="threshold-and-all-or-none-response">Threshold and all-or-none response</h2>
+<p><a href="#fig-threshold" class="quarto-xref">Figure&nbsp;1</a> uses the <a href="../../modules/low-dimensional-dynamics/fitzhugh-nagumo.html">FitzHugh–Nagumo model</a> at rest. Each trajectory starts from the rest state <span class="math inline">\((0, 0)\)</span> with an instantaneous kick to <span class="math inline">\(v\)</span>, which models a brief current pulse.</p>
 <div id="cell-fig-threshold" class="cell" data-fig-height="3.5" data-fig-width="7" data-execution_count="1">
 <div class="cell-output cell-output-display">
 <div id="fig-threshold" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -932,14 +991,36 @@ Figure&nbsp;1: FitzHugh-Nagumo model at rest (I_app = 0, alpha = 0.1, gamma = 0.
 </div>
 </div>
 </div>
-<p>The response is all or nothing: the spikes started from <span class="math inline">\(v(0) = 0.2\)</span> and <span class="math inline">\(0.3\)</span> have almost the same height, far above the size of the kick.</p>
+<p>The response is all or nothing: the spikes started from <span class="math inline">\(v(0) = 0.2\)</span> and <span class="math inline">\(0.3\)</span> have almost the same height, far above the size of the kick. In the singular limit <span class="math inline">\(\epsilon \to 0\)</span> the threshold for a kick from rest is exactly the middle zero <span class="math inline">\(v = \alpha = 0.1\)</span> of the cubic, because on the line <span class="math inline">\(w = 0\)</span> the fast dynamics <span class="math inline">\(\epsilon\dot v = v(1-v)(v-\alpha)\)</span> has an unstable fixed point there. For <span class="math inline">\(\epsilon = 0.01\)</span> the slow variable moves during the kick’s growth, and the kick <span class="math inline">\(0.11\)</span>, just above <span class="math inline">\(\alpha\)</span>, still decays: the threshold is slightly larger than <span class="math inline">\(\alpha\)</span>.</p>
+</section>
+<section id="refractoriness" class="level2">
+<h2 class="anchored" data-anchor-id="refractoriness">Refractoriness</h2>
+<p><a href="#fig-refractory" class="quarto-xref">Figure&nbsp;2</a> gives a second kick of the same size, <span class="math inline">\(\Delta v = 0.3\)</span>, at a delay <span class="math inline">\(d\)</span> after the first.</p>
+<div id="cell-fig-refractory" class="cell" data-fig-height="3.5" data-fig-width="9" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div id="fig-refractory" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-refractory-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="excitability_files/figure-html/fig-refractory-output-1.png" width="854" height="326" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-refractory-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Refractory period in the FitzHugh-Nagumo model (I_app = 0, alpha = 0.1, gamma = 0.5, epsilon = 0.01). Left: v(t) after a first kick v(0) = 0.3 and a second kick of 0.3 at delay d = 0.8 (no second spike) or d = 1.5 (full spike). Right: maximum of v after the second kick as a function of the delay.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>For delays up to about <span class="math inline">\(1.1\)</span> the second kick produces no spike, although the first spike itself lasts only about <span class="math inline">\(0.25\)</span> time units. The reason is the slow variable: after a spike <span class="math inline">\(w\)</span> is still positive, which shifts the effective threshold to the right, and the kick no longer reaches the middle branch of the cubic. As <span class="math inline">\(w\)</span> recovers towards <span class="math inline">\(0\)</span>, the full spike returns. The refractory period is thus set by the slow time scale, not by the duration of the spike.</p>
+</section>
+<section id="exercises" class="level2">
+<h2 class="anchored" data-anchor-id="exercises">Exercises</h2>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Exercise
+<span class="screen-reader-only">Note</span>Exercise 1
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -947,7 +1028,7 @@ Figure&nbsp;1: FitzHugh-Nagumo model at rest (I_app = 0, alpha = 0.1, gamma = 0.
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -956,12 +1037,85 @@ Figure&nbsp;1: FitzHugh-Nagumo model at rest (I_app = 0, alpha = 0.1, gamma = 0.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>With <span class="math inline">\(f(v) = v(1-v)(v - \alpha)\)</span>, <span class="math inline">\(f'(0) = -\alpha\)</span>. The Jacobian at the origin is <span class="math inline">\(\begin{pmatrix} -\alpha/\epsilon &amp; -1/\epsilon \\ 1 &amp; -\gamma \end{pmatrix} = \begin{pmatrix} -10 &amp; -100 \\ 1 &amp; -0.5 \end{pmatrix}\)</span>, with <span class="math inline">\(\tau = -10.5 &lt; 0\)</span> and <span class="math inline">\(\Delta = 5 + 100 &gt; 0\)</span>. The origin is stable. Excitability is a global property: it cannot be seen in the linearization.</p>
 </div>
 </div>
 </div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise 2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For <a href="#eq-theta" class="quarto-xref">Equation&nbsp;1</a> with <span class="math inline">\(\mu = 0.9\)</span>, find the rest state and the threshold. Starting just past the threshold, how long does the excursion take? (Use <span class="math inline">\(\int_0^{2\pi} d\theta/(\mu + \sin\theta)\)</span> for <span class="math inline">\(\mu &gt; 1\)</span> as a guide, or integrate numerically.)</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\theta_t = -\arcsin 0.9 \approx -1.120\)</span> and <span class="math inline">\(\theta_r = \pi + \arcsin 0.9 \approx 4.261\)</span>. On the arc from <span class="math inline">\(\theta_t\)</span> to <span class="math inline">\(\theta_r\)</span> (going forwards, a length of <span class="math inline">\(\pi + 2\arcsin 0.9 \approx 5.38\)</span>) the velocity <span class="math inline">\(\mu + \sin\theta\)</span> is positive, so the trajectory travels it, slowing down near both ends. The excursion time from <span class="math inline">\(\theta_t + \delta\)</span> to <span class="math inline">\(\theta_r - \delta\)</span> grows like <span class="math inline">\(\ln(1/\delta)\)</span> as <span class="math inline">\(\delta \to 0\)</span>, because both endpoints are hyperbolic fixed points. Numerically, from <span class="math inline">\(\theta_t + 0.01\)</span> to within <span class="math inline">\(0.01\)</span> of <span class="math inline">\(\theta_r\)</span> it takes about <span class="math inline">\(11\)</span> time units.</p>
+<div id="6b424f27" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>mu <span class="op">=</span> <span class="fl">0.9</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>th_t, th_r <span class="op">=</span> <span class="op">-</span>np.arcsin(mu), np.pi <span class="op">+</span> np.arcsin(mu)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>reach <span class="op">=</span> <span class="kw">lambda</span> t, th: th[<span class="dv">0</span>] <span class="op">-</span> (th_r <span class="op">-</span> <span class="fl">0.01</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>reach.terminal <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> solve_ivp(<span class="kw">lambda</span> t, th: mu <span class="op">+</span> np.sin(th), (<span class="dv">0</span>, <span class="dv">100</span>), [th_t <span class="op">+</span> <span class="fl">0.01</span>], events<span class="op">=</span>reach, rtol<span class="op">=</span><span class="fl">1e-9</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"threshold </span><span class="sc">{</span>th_t<span class="sc">:.3f}</span><span class="ss">, rest </span><span class="sc">{</span>th_r<span class="sc">:.3f}</span><span class="ss">, excursion time </span><span class="sc">{</span>s<span class="sc">.</span>t_events[<span class="dv">0</span>][<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>threshold -1.120, rest 4.261, excursion time 20.55</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exercise 3
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Explain, using <a href="#eq-hh" class="quarto-xref">Equation&nbsp;2</a>, why the sodium current is a source of positive feedback and the potassium current a source of negative feedback. Why does the positive feedback have to be faster than the negative feedback for the membrane to produce a spike?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Because <span class="math inline">\(V &lt; V_{\text{Na}}\)</span> during the upstroke, the sodium term <span class="math inline">\(-\bar g_{\text{Na}} m^3 h (V - V_{\text{Na}})\)</span> is positive and grows with <span class="math inline">\(m\)</span>; depolarization increases <span class="math inline">\(m_\infty(V)\)</span>, so it increases the depolarizing current. The potassium term <span class="math inline">\(-\bar g_{\text{K}} n^4 (V - V_{\text{K}})\)</span> is negative for <span class="math inline">\(V &gt; V_{\text{K}}\)</span> and grows with <span class="math inline">\(n\)</span>, which also increases with <span class="math inline">\(V\)</span>: it opposes the depolarization. If both acted at the same speed, the potassium current would cancel the sodium current as it builds up and the potential would move smoothly to a new equilibrium. Because <span class="math inline">\(m\)</span> is fast and <span class="math inline">\(n\)</span> (and the inactivation <span class="math inline">\(h\)</span>) slow, the positive feedback runs away first, producing the upstroke, and the negative feedback catches up later, producing the downstroke and the refractory period.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="next" class="level2">
+<h2 class="anchored" data-anchor-id="next">Next</h2>
+<p><a href="../../modules/low-dimensional-dynamics/fitzhugh-nagumo.html" class="btn btn-primary">FitzHugh-Nagumo Model</a></p>
 
 
 <!-- -->
@@ -973,14 +1127,26 @@ Figure&nbsp;1: FitzHugh-Nagumo model at rest (I_app = 0, alpha = 0.1, gamma = 0.
 <div id="ref-ellner2006dynamic" class="csl-entry" role="listitem">
 Ellner, Stephen P., and John Guckenheimer. 2006. <em>Dynamic Models in Biology</em>. Princeton University Press.
 </div>
+<div id="ref-ermentrout2010mathematical" class="csl-entry" role="listitem">
+Ermentrout, G. Bard, and David H. Terman. 2010. <em>Mathematical Foundations of Neuroscience</em>. Vol. 35. Interdisciplinary Applied Mathematics. Springer. <a href="https://doi.org/10.1007/978-0-387-87708-2">https://doi.org/10.1007/978-0-387-87708-2</a>.
+</div>
 <div id="ref-fitzhugh1961impulses" class="csl-entry" role="listitem">
 FitzHugh, Richard. 1961. <span>“Impulses and Physiological States in Theoretical Models of Nerve Membrane.”</span> <em>Biophysical Journal</em> 1 (6): 445–66. <a href="https://doi.org/10.1016/S0006-3495(61)86902-6">https://doi.org/10.1016/S0006-3495(61)86902-6</a>.
 </div>
 <div id="ref-hodgkin1952quantitative" class="csl-entry" role="listitem">
 Hodgkin, A. L., and A. F. Huxley. 1952. <span>“A Quantitative Description of Membrane Current and Its Application to Conduction and Excitation in Nerve.”</span> <em>The Journal of Physiology</em> 117 (4): 500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764">https://doi.org/10.1113/jphysiol.1952.sp004764</a>.
 </div>
+<div id="ref-izhikevich2007dynamical" class="csl-entry" role="listitem">
+Izhikevich, Eugene M. 2007. <em>Dynamical Systems in Neuroscience: The Geometry of Excitability and Bursting</em>. MIT Press. <a href="https://doi.org/10.7551/mitpress/2526.001.0001">https://doi.org/10.7551/mitpress/2526.001.0001</a>.
+</div>
+<div id="ref-keener2009mathematical" class="csl-entry" role="listitem">
+Keener, James, and James Sneyd. 2009. <em>Mathematical Physiology <span>I</span>: Cellular Physiology</em>. 2nd ed. Vol. 8. Interdisciplinary Applied Mathematics. Springer.
+</div>
 <div id="ref-morris1981voltage" class="csl-entry" role="listitem">
 Morris, Catherine, and Harold Lecar. 1981. <span>“Voltage Oscillations in the Barnacle Giant Muscle Fiber.”</span> <em>Biophysical Journal</em> 35 (1): 193–213. <a href="https://doi.org/10.1016/S0006-3495(81)84782-0">https://doi.org/10.1016/S0006-3495(81)84782-0</a>.
+</div>
+<div id="ref-rinzel1998analysis" class="csl-entry" role="listitem">
+Rinzel, John, and G. Bard Ermentrout. 1998. <span>“Analysis of Neural Excitability and Oscillations.”</span> In <em>Methods in Neuronal Modeling: From Ions to Networks</em>, 2nd ed., edited by Christof Koch and Idan Segev. MIT Press.
 </div>
 <div id="ref-strogatz2024nonlinear" class="csl-entry" role="listitem">
 Strogatz, Steven H. 2024. <em>Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering</em>. Chapman; Hall/CRC.
@@ -1612,76 +1778,197 @@ Strogatz, Steven H. 2024. <em>Nonlinear Dynamics and Chaos: With Applications to
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Excitability"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics"</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reading</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Compulsory:** @strogatz2024nonlinear, Section 7.5 on relaxation oscillators.</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Recommended:** @ellner2006dynamic, chapter on neural and excitable dynamics.</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>A system is **excitable** if it has a stable rest state, small perturbations decay back to rest, and perturbations above a threshold produce a large excursion before the system returns to rest. Nerve cells behave this way: a small current injection changes the membrane potential slightly, while a larger one triggers an action potential <span class="co">[</span><span class="ot">@hodgkin1952quantitative; @strogatz2024nonlinear</span><span class="co">]</span>.</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="fu">## Background: the Hodgkin-Huxley model</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>Hodgkin and Huxley described the membrane potential $V$ of the squid giant axon with four ODEs: one for $V$ and three for gating variables $m$, $h$, $n$ that control the sodium and potassium conductances <span class="co">[</span><span class="ot">@hodgkin1952quantitative</span><span class="co">]</span>:</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>C\dot V = I - \bar g_{\text{Na}} m^3 h (V - V_{\text{Na}}) - \bar g_{\text{K}} n^4 (V - V_{\text{K}}) - g_L (V - V_L),</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>with each gating variable relaxing to a voltage-dependent steady state. The model reproduced the shape and speed of the action potential measured in experiments. Hodgkin and Huxley shared the <span class="co">[</span><span class="ot">1963 Nobel Prize in Physiology or Medicine</span><span class="co">](https://www.nobelprize.org/prizes/medicine/1963/summary/)</span> with John Eccles, for discoveries on the ionic mechanisms of excitation and inhibition in nerve cell membranes.</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>Four variables are hard to analyse geometrically. The two-variable models of this page keep the essential structure and can be studied in the phase plane <span class="co">[</span><span class="ot">@fitzhugh1961impulses; @morris1981voltage</span><span class="co">]</span>.</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="fu">## The ingredients</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>A **fast variable** (membrane potential) with an S-shaped, or cubic, nullcline. The middle branch has positive feedback: a small depolarization opens channels that depolarize further.</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>A **slow recovery variable** that eventually pulls the fast variable back.</span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>A **separation of time scales**: the fast variable changes much faster than the slow one, so trajectories jump quickly between the outer branches of the cubic nullcline and drift slowly along them <span class="co">[</span><span class="ot">@strogatz2024nonlinear, Section 7.5</span><span class="co">]</span>.</span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>The threshold is not a sharp number in general. In FitzHugh's analysis it is a narrow band in the phase plane near the middle branch of the cubic nullcline ("quasi-threshold") <span class="co">[</span><span class="ot">@fitzhugh1961impulses</span><span class="co">]</span>.</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-threshold</span></span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "FitzHugh-Nagumo model at rest (I_app = 0, alpha = 0.1, gamma = 0.5, epsilon = 0.01). Initial kicks v(0) of 0.05 and 0.11 decay; kicks of 0.2 and 0.3 produce a full spike before returning to rest."</span></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 3.5</span></span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_2d.fitzhugh_nagumo <span class="im">import</span> fitzhugh_nagumo</span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.5</span>))</span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> v0 <span class="kw">in</span> [<span class="fl">0.05</span>, <span class="fl">0.11</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>]:</span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    sol <span class="op">=</span> solve_ivp(fitzhugh_nagumo, (<span class="dv">0</span>, <span class="dv">3</span>), [v0, <span class="fl">0.0</span>], args<span class="op">=</span>(<span class="fl">0.0</span>, <span class="fl">0.5</span>, <span class="fl">0.1</span>, <span class="fl">0.01</span>),</span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>                    max_step<span class="op">=</span><span class="fl">0.005</span>)</span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    ax.plot(sol.t, sol.y[<span class="dv">0</span>], label<span class="op">=</span><span class="ss">f"v(0) = </span><span class="sc">{</span>v0<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"t"</span>)</span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"v"</span>)</span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>ax.grid(alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>The response is all or nothing: the spikes started from $v(0) = 0.2$ and $0.3$ have almost the same height, far above the size of the kick.</span>
-<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
-<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise</span></span>
-<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>In @fig-threshold the rest state is $(v, w) = (0, 0)$. Use the Jacobian to show that it is stable.</span>
-<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
-<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
-<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>With $f(v) = v(1-v)(v - \alpha)$, $f'(0) = -\alpha$. The Jacobian at the origin is $\begin{pmatrix} -\alpha/\epsilon &amp; -1/\epsilon <span class="sc">\\</span> 1 &amp; -\gamma \end{pmatrix} = \begin{pmatrix} -10 &amp; -100 <span class="sc">\\</span> 1 &amp; -0.5 \end{pmatrix}$, with $\tau = -10.5 &lt; 0$ and $\Delta = 5 + 100 &gt; 0$. The origin is stable. Excitability is a global property: it cannot be seen in the linearization.</span>
-<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>:::</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Excitability"</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Module 1: Low-Dimensional Dynamics · Session 9"</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">## Reading</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Compulsory:** @strogatz2024nonlinear, Section 7.5 on relaxation oscillators, and the exercises on excitable systems at the end of Sections 4.5 and 7.5.</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Recommended:** @ellner2006dynamic, Section 3.4.2 (action potentials and the Hodgkin–Huxley formalism) and Section 5.5 (the Morris–Lecar phase plane).</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Further reading:** @hodgkin1952quantitative, the original model; @keener2009mathematical, Chapter 5, for a complete treatment of excitability; @izhikevich2007dynamical and @rinzel1998analysis, for the geometry of neural excitability; @ermentrout2010mathematical, Chapter 3.</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="fu">## Learning objectives</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>After this session you should be able to:</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Define an excitable system and recognize its three signatures: a threshold, an all-or-none response and a refractory period.</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Explain how a separation of time scales and a cubic nullcline produce both excitability and relaxation oscillations in the FitzHugh–Nagumo model.</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Derive the Hopf condition for the FitzHugh–Nagumo model and locate the currents at which repetitive firing starts and stops.</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Estimate the period of a relaxation oscillation from the time spent on the slow branches, and use the Liénard transformation for the van der Pol oscillator.</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>Relate the Morris–Lecar model to the Hodgkin–Huxley model, and distinguish onset of firing through a Hopf bifurcation from onset through a saddle-node bifurcation.</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>Find the condition for bistability in the genetic toggle switch, and explain why a bistable system works as a memory.</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>Some systems do not oscillate on their own, but respond dramatically when pushed past a threshold and then return to rest. Nerve cells are the standard example. A small current injected into a neuron raises its membrane potential slightly, and the potential relaxes back. A slightly larger current produces an action potential: a voltage spike of about 100 mV that lasts a millisecond or so, whose size hardly depends on the size of the stimulus <span class="co">[</span><span class="ot">@hodgkin1952quantitative; @strogatz2024nonlinear, exercises to Section 4.5</span><span class="co">]</span>. The same behaviour appears in cardiac cells and in some chemical reactions.</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="fu">## Definition (excitable system)</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>A dynamical system is **excitable** if (1) it has a unique rest state that attracts every initial condition, and (2) a large enough perturbation of the rest state sends the trajectory on a long excursion through phase space before it returns to rest <span class="co">[</span><span class="ot">@strogatz2024nonlinear, exercises to Section 4.5</span><span class="co">]</span>.</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>Strogatz notes that the term is hard to define precisely. In practice three observable signatures identify an excitable system.</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Threshold.** Perturbations below a critical size decay directly; perturbations above it trigger an excursion.</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**All-or-none response.** The size of the excursion is set by the system, not by the stimulus.</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Refractory period.** Immediately after an excursion, a second stimulus of the same size produces no excursion, or a smaller one.</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="fu">## The simplest example</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>Excitability needs no more than one variable on a circle. Consider the nonuniform oscillator <span class="co">[</span><span class="ot">@strogatz2024nonlinear, Section 4.3</span><span class="co">]</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>\dot\theta = \mu + \sin\theta, \qquad \theta \in \mathbb R / 2\pi\mathbb Z, \qquad 0 &lt; \mu &lt; 1 .</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>$$ {#eq-theta}</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>Fixed points satisfy $\sin\theta = -\mu$. There are two of them: $\theta_t = -\arcsin\mu$, where $\cos\theta_t &gt; 0$, so $f'(\theta_t) &gt; 0$ and the point is unstable; and $\theta_r = \pi + \arcsin\mu$, where $\cos\theta_r &lt; 0$, so it is stable. Every initial condition other than $\theta_t$ ends at $\theta_r$, which is therefore the rest state. A perturbation that pushes $\theta$ from $\theta_r$ past $\theta_t$ does not return directly: $\dot\theta &gt; 0$ on the arc between them, so the trajectory goes once around the circle before it comes back to rest. The unstable point $\theta_t$ is the threshold, and the trip around the circle is the excursion. As $\mu \to 1^-$ the two fixed points merge in a saddle-node bifurcation, and for $\mu &gt; 1$ the system oscillates. This route from rest to oscillation returns in the <span class="co">[</span><span class="ot">Morris–Lecar model</span><span class="co">](morris-lecar.qmd)</span>.</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>In this example the threshold is a point. In planar models it is a curve or, more often, a narrow band in the phase plane, which FitzHugh called a "quasi-threshold" <span class="co">[</span><span class="ot">@fitzhugh1961impulses</span><span class="co">]</span>.</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a><span class="fu">## Background: the Hodgkin–Huxley model</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>Hodgkin and Huxley described the membrane of the squid giant axon as an electrical circuit: a capacitor (the lipid membrane) in parallel with three conductances (sodium, potassium and a leak) <span class="co">[</span><span class="ot">@hodgkin1952quantitative</span><span class="co">]</span>. Kirchhoff's current law for a patch of membrane gives</span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>C\dot V = I - \bar g_{\text{Na}}\, m^3 h\,(V - V_{\text{Na}}) - \bar g_{\text{K}}\, n^4\,(V - V_{\text{K}}) - g_L\,(V - V_L),</span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>$$ {#eq-hh}</span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>where $V$ is the membrane potential, $I$ an applied current density, and $V_{\text{Na}}, V_{\text{K}}, V_L$ the reversal potentials. Each term $g\,(V - V_{\text{ion}})$ is Ohm's law for one type of channel: the current vanishes when $V$ equals the reversal potential of that ion. The **gating variables** $m, h, n \in <span class="co">[</span><span class="ot">0, 1</span><span class="co">]</span>$ are the fractions of activation and inactivation gates that are open, and each obeys a linear equation with voltage-dependent rates,</span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>\dot x = \alpha_x(V)\,(1 - x) - \beta_x(V)\,x = \frac{x_\infty(V) - x}{\tau_x(V)}, \qquad x \in <span class="sc">\{</span>m, h, n<span class="sc">\}</span>,</span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>with $x_\infty = \alpha_x/(\alpha_x + \beta_x)$ and $\tau_x = 1/(\alpha_x + \beta_x)$. Hodgkin and Huxley fitted the rate functions $\alpha_x, \beta_x$ to voltage-clamp experiments; their maximal conductances were $\bar g_{\text{Na}} = 120$, $\bar g_{\text{K}} = 36$ and $g_L = 0.3$ mS/cm², with $C = 1$ µF/cm² <span class="co">[</span><span class="ot">@hodgkin1952quantitative</span><span class="co">]</span>. The model reproduced the shape and the conduction speed of the measured action potential. Hodgkin and Huxley shared the <span class="co">[</span><span class="ot">1963 Nobel Prize in Physiology or Medicine</span><span class="co">](https://www.nobelprize.org/prizes/medicine/1963/summary/)</span> with John Eccles.</span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>The mechanism of the spike can be read off @eq-hh. Depolarization opens sodium activation gates ($m$ increases), which lets sodium in and depolarizes further: positive feedback. More slowly, sodium channels inactivate ($h$ decreases) and potassium channels open ($n$ increases), which pulls $V$ back down: negative feedback on a slower time scale. During the recovery, $h$ is low and $n$ is high, so a new stimulus cannot produce a spike: this is the refractory period <span class="co">[</span><span class="ot">@ellner2006dynamic, Section 3.4.2; @keener2009mathematical, Chapter 5</span><span class="co">]</span>.</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a><span class="fu">## From four variables to two</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>Four variables are hard to analyse geometrically, but the time scales of @eq-hh are very different. The activation $m$ is much faster than $h$ and $n$, so one may set $m = m_\infty(V)$. The variables $h$ and $n$ change on similar slow time scales and roughly in opposite directions, so they can be replaced by a single slow recovery variable. What remains is a planar system with a fast excitation variable and a slow recovery variable <span class="co">[</span><span class="ot">@keener2009mathematical, Chapter 5; @ermentrout2010mathematical, Chapter 3</span><span class="co">]</span>. This is the structure that the FitzHugh–Nagumo and Morris–Lecar models keep <span class="co">[</span><span class="ot">@fitzhugh1961impulses; @morris1981voltage</span><span class="co">]</span>.</span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>The ingredients of an excitable planar model are:</span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>A **fast variable** (membrane potential) with an S-shaped, or cubic, nullcline. The middle branch represents positive feedback: a small depolarization opens channels that depolarize further.</span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>A **slow recovery variable** that eventually pulls the fast variable back.</span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>A **separation of time scales**: the fast variable changes much faster than the slow one, so trajectories jump quickly between the outer branches of the cubic nullcline and drift slowly along them <span class="co">[</span><span class="ot">@strogatz2024nonlinear, Section 7.5</span><span class="co">]</span>.</span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>This is the same geometry as the budworm–forest model of session 4 (<span class="co">[</span><span class="ot">Budworm and Forest: Fast and Slow</span><span class="co">](budworm-forest-fast-slow.qmd)</span>), where the budworm density was fast, the forest slow, and the S-shaped curve of equilibria produced jumps.</span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a><span class="fu">## Threshold and all-or-none response</span></span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>@fig-threshold uses the <span class="co">[</span><span class="ot">FitzHugh–Nagumo model</span><span class="co">](fitzhugh-nagumo.qmd)</span> at rest. Each trajectory starts from the rest state $(0, 0)$ with an instantaneous kick to $v$, which models a brief current pulse.</span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-threshold</span></span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "FitzHugh-Nagumo model at rest (I_app = 0, alpha = 0.1, gamma = 0.5, epsilon = 0.01). Initial kicks v(0) of 0.05 and 0.11 decay; kicks of 0.2 and 0.3 produce a full spike before returning to rest."</span></span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 7</span></span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 3.5</span></span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
+<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> amlab.odes_2d.fitzhugh_nagumo <span class="im">import</span> fitzhugh_nagumo</span>
+<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.5</span>))</span>
+<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> v0 <span class="kw">in</span> [<span class="fl">0.05</span>, <span class="fl">0.11</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>]:</span>
+<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a>    sol <span class="op">=</span> solve_ivp(fitzhugh_nagumo, (<span class="dv">0</span>, <span class="dv">3</span>), [v0, <span class="fl">0.0</span>], args<span class="op">=</span>(<span class="fl">0.0</span>, <span class="fl">0.5</span>, <span class="fl">0.1</span>, <span class="fl">0.01</span>),</span>
+<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a>                    max_step<span class="op">=</span><span class="fl">0.005</span>)</span>
+<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a>    ax.plot(sol.t, sol.y[<span class="dv">0</span>], label<span class="op">=</span><span class="ss">f"v(0) = </span><span class="sc">{</span>v0<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb3-98"><a href="#cb3-98" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"t"</span>)</span>
+<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"v"</span>)</span>
+<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1"></a>ax.grid(alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb3-102"><a href="#cb3-102" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb3-103"><a href="#cb3-103" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb3-104"><a href="#cb3-104" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-106"><a href="#cb3-106" aria-hidden="true" tabindex="-1"></a>The response is all or nothing: the spikes started from $v(0) = 0.2$ and $0.3$ have almost the same height, far above the size of the kick. In the singular limit $\epsilon \to 0$ the threshold for a kick from rest is exactly the middle zero $v = \alpha = 0.1$ of the cubic, because on the line $w = 0$ the fast dynamics $\epsilon\dot v = v(1-v)(v-\alpha)$ has an unstable fixed point there. For $\epsilon = 0.01$ the slow variable moves during the kick's growth, and the kick $0.11$, just above $\alpha$, still decays: the threshold is slightly larger than $\alpha$.</span>
+<span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1"></a><span class="fu">## Refractoriness</span></span>
+<span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a>@fig-refractory gives a second kick of the same size, $\Delta v = 0.3$, at a delay $d$ after the first.</span>
+<span id="cb3-111"><a href="#cb3-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-114"><a href="#cb3-114" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb3-115"><a href="#cb3-115" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb3-116"><a href="#cb3-116" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-refractory</span></span>
+<span id="cb3-117"><a href="#cb3-117" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Refractory period in the FitzHugh-Nagumo model (I_app = 0, alpha = 0.1, gamma = 0.5, epsilon = 0.01). Left: v(t) after a first kick v(0) = 0.3 and a second kick of 0.3 at delay d = 0.8 (no second spike) or d = 1.5 (full spike). Right: maximum of v after the second kick as a function of the delay."</span></span>
+<span id="cb3-118"><a href="#cb3-118" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 9</span></span>
+<span id="cb3-119"><a href="#cb3-119" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 3.5</span></span>
+<span id="cb3-120"><a href="#cb3-120" aria-hidden="true" tabindex="-1"></a>args <span class="op">=</span> (<span class="fl">0.0</span>, <span class="fl">0.5</span>, <span class="fl">0.1</span>, <span class="fl">0.01</span>)</span>
+<span id="cb3-121"><a href="#cb3-121" aria-hidden="true" tabindex="-1"></a>first <span class="op">=</span> solve_ivp(fitzhugh_nagumo, (<span class="dv">0</span>, <span class="dv">4</span>), [<span class="fl">0.3</span>, <span class="fl">0.0</span>], args<span class="op">=</span>args, max_step<span class="op">=</span><span class="fl">0.005</span>, dense_output<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-122"><a href="#cb3-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-123"><a href="#cb3-123" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-124"><a href="#cb3-124" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> second_kick(d, dv<span class="op">=</span><span class="fl">0.3</span>, t_after<span class="op">=</span><span class="fl">2.0</span>):</span>
+<span id="cb3-125"><a href="#cb3-125" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> first.sol(d).copy()</span>
+<span id="cb3-126"><a href="#cb3-126" aria-hidden="true" tabindex="-1"></a>    y[<span class="dv">0</span>] <span class="op">+=</span> dv</span>
+<span id="cb3-127"><a href="#cb3-127" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> solve_ivp(fitzhugh_nagumo, (d, d <span class="op">+</span> t_after), y, args<span class="op">=</span>args, max_step<span class="op">=</span><span class="fl">0.005</span>)</span>
+<span id="cb3-128"><a href="#cb3-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-129"><a href="#cb3-129" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-130"><a href="#cb3-130" aria-hidden="true" tabindex="-1"></a>fig, (ax1, ax2) <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">3.5</span>))</span>
+<span id="cb3-131"><a href="#cb3-131" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> d <span class="kw">in</span> [<span class="fl">0.8</span>, <span class="fl">1.5</span>]:</span>
+<span id="cb3-132"><a href="#cb3-132" aria-hidden="true" tabindex="-1"></a>    tt <span class="op">=</span> np.linspace(<span class="dv">0</span>, d, <span class="dv">200</span>)</span>
+<span id="cb3-133"><a href="#cb3-133" aria-hidden="true" tabindex="-1"></a>    s2 <span class="op">=</span> second_kick(d)</span>
+<span id="cb3-134"><a href="#cb3-134" aria-hidden="true" tabindex="-1"></a>    line, <span class="op">=</span> ax1.plot(tt, first.sol(tt)[<span class="dv">0</span>], color<span class="op">=</span><span class="st">"0.6"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-135"><a href="#cb3-135" aria-hidden="true" tabindex="-1"></a>    ax1.plot(s2.t, s2.y[<span class="dv">0</span>], lw<span class="op">=</span><span class="fl">1.5</span>, label<span class="op">=</span><span class="ss">f"d = </span><span class="sc">{</span>d<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb3-136"><a href="#cb3-136" aria-hidden="true" tabindex="-1"></a>ax1.set_xlabel(<span class="st">"t"</span>)</span>
+<span id="cb3-137"><a href="#cb3-137" aria-hidden="true" tabindex="-1"></a>ax1.set_ylabel(<span class="st">"v"</span>)</span>
+<span id="cb3-138"><a href="#cb3-138" aria-hidden="true" tabindex="-1"></a>ax1.legend()</span>
+<span id="cb3-139"><a href="#cb3-139" aria-hidden="true" tabindex="-1"></a>delays <span class="op">=</span> np.linspace(<span class="fl">0.3</span>, <span class="fl">3.0</span>, <span class="dv">28</span>)</span>
+<span id="cb3-140"><a href="#cb3-140" aria-hidden="true" tabindex="-1"></a>peaks <span class="op">=</span> [second_kick(d).y[<span class="dv">0</span>].<span class="bu">max</span>() <span class="cf">for</span> d <span class="kw">in</span> delays]</span>
+<span id="cb3-141"><a href="#cb3-141" aria-hidden="true" tabindex="-1"></a>ax2.plot(delays, peaks, <span class="st">"o-"</span>, ms<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb3-142"><a href="#cb3-142" aria-hidden="true" tabindex="-1"></a>ax2.set_xlabel(<span class="st">"delay d of the second kick"</span>)</span>
+<span id="cb3-143"><a href="#cb3-143" aria-hidden="true" tabindex="-1"></a>ax2.set_ylabel(<span class="st">"max v after second kick"</span>)</span>
+<span id="cb3-144"><a href="#cb3-144" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> (ax1, ax2):</span>
+<span id="cb3-145"><a href="#cb3-145" aria-hidden="true" tabindex="-1"></a>    ax.grid(alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb3-146"><a href="#cb3-146" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb3-147"><a href="#cb3-147" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb3-148"><a href="#cb3-148" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-149"><a href="#cb3-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-150"><a href="#cb3-150" aria-hidden="true" tabindex="-1"></a>For delays up to about $1.1$ the second kick produces no spike, although the first spike itself lasts only about $0.25$ time units. The reason is the slow variable: after a spike $w$ is still positive, which shifts the effective threshold to the right, and the kick no longer reaches the middle branch of the cubic. As $w$ recovers towards $0$, the full spike returns. The refractory period is thus set by the slow time scale, not by the duration of the spike.</span>
+<span id="cb3-151"><a href="#cb3-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-152"><a href="#cb3-152" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercises</span></span>
+<span id="cb3-153"><a href="#cb3-153" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-154"><a href="#cb3-154" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb3-155"><a href="#cb3-155" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 1</span></span>
+<span id="cb3-156"><a href="#cb3-156" aria-hidden="true" tabindex="-1"></a>In @fig-threshold the rest state is $(v, w) = (0, 0)$. Use the Jacobian to show that it is stable.</span>
+<span id="cb3-157"><a href="#cb3-157" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb3-158"><a href="#cb3-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-159"><a href="#cb3-159" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb3-160"><a href="#cb3-160" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb3-161"><a href="#cb3-161" aria-hidden="true" tabindex="-1"></a>With $f(v) = v(1-v)(v - \alpha)$, $f'(0) = -\alpha$. The Jacobian at the origin is $\begin{pmatrix} -\alpha/\epsilon &amp; -1/\epsilon <span class="sc">\\</span> 1 &amp; -\gamma \end{pmatrix} = \begin{pmatrix} -10 &amp; -100 <span class="sc">\\</span> 1 &amp; -0.5 \end{pmatrix}$, with $\tau = -10.5 &lt; 0$ and $\Delta = 5 + 100 &gt; 0$. The origin is stable. Excitability is a global property: it cannot be seen in the linearization.</span>
+<span id="cb3-162"><a href="#cb3-162" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb3-163"><a href="#cb3-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-164"><a href="#cb3-164" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb3-165"><a href="#cb3-165" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 2</span></span>
+<span id="cb3-166"><a href="#cb3-166" aria-hidden="true" tabindex="-1"></a>For @eq-theta with $\mu = 0.9$, find the rest state and the threshold. Starting just past the threshold, how long does the excursion take? (Use $\int_0^{2\pi} d\theta/(\mu + \sin\theta)$ for $\mu &gt; 1$ as a guide, or integrate numerically.)</span>
+<span id="cb3-167"><a href="#cb3-167" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb3-168"><a href="#cb3-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-169"><a href="#cb3-169" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb3-170"><a href="#cb3-170" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb3-171"><a href="#cb3-171" aria-hidden="true" tabindex="-1"></a>$\theta_t = -\arcsin 0.9 \approx -1.120$ and $\theta_r = \pi + \arcsin 0.9 \approx 4.261$. On the arc from $\theta_t$ to $\theta_r$ (going forwards, a length of $\pi + 2\arcsin 0.9 \approx 5.38$) the velocity $\mu + \sin\theta$ is positive, so the trajectory travels it, slowing down near both ends. The excursion time from $\theta_t + \delta$ to $\theta_r - \delta$ grows like $\ln(1/\delta)$ as $\delta \to 0$, because both endpoints are hyperbolic fixed points. Numerically, from $\theta_t + 0.01$ to within $0.01$ of $\theta_r$ it takes about $11$ time units.</span>
+<span id="cb3-172"><a href="#cb3-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-175"><a href="#cb3-175" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb3-176"><a href="#cb3-176" aria-hidden="true" tabindex="-1"></a>mu <span class="op">=</span> <span class="fl">0.9</span></span>
+<span id="cb3-177"><a href="#cb3-177" aria-hidden="true" tabindex="-1"></a>th_t, th_r <span class="op">=</span> <span class="op">-</span>np.arcsin(mu), np.pi <span class="op">+</span> np.arcsin(mu)</span>
+<span id="cb3-178"><a href="#cb3-178" aria-hidden="true" tabindex="-1"></a>reach <span class="op">=</span> <span class="kw">lambda</span> t, th: th[<span class="dv">0</span>] <span class="op">-</span> (th_r <span class="op">-</span> <span class="fl">0.01</span>)</span>
+<span id="cb3-179"><a href="#cb3-179" aria-hidden="true" tabindex="-1"></a>reach.terminal <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb3-180"><a href="#cb3-180" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> solve_ivp(<span class="kw">lambda</span> t, th: mu <span class="op">+</span> np.sin(th), (<span class="dv">0</span>, <span class="dv">100</span>), [th_t <span class="op">+</span> <span class="fl">0.01</span>], events<span class="op">=</span>reach, rtol<span class="op">=</span><span class="fl">1e-9</span>)</span>
+<span id="cb3-181"><a href="#cb3-181" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"threshold </span><span class="sc">{</span>th_t<span class="sc">:.3f}</span><span class="ss">, rest </span><span class="sc">{</span>th_r<span class="sc">:.3f}</span><span class="ss">, excursion time </span><span class="sc">{</span>s<span class="sc">.</span>t_events[<span class="dv">0</span>][<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb3-182"><a href="#cb3-182" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-183"><a href="#cb3-183" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb3-184"><a href="#cb3-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-185"><a href="#cb3-185" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb3-186"><a href="#cb3-186" aria-hidden="true" tabindex="-1"></a><span class="fu">## Exercise 3</span></span>
+<span id="cb3-187"><a href="#cb3-187" aria-hidden="true" tabindex="-1"></a>Explain, using @eq-hh, why the sodium current is a source of positive feedback and the potassium current a source of negative feedback. Why does the positive feedback have to be faster than the negative feedback for the membrane to produce a spike?</span>
+<span id="cb3-188"><a href="#cb3-188" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb3-189"><a href="#cb3-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-190"><a href="#cb3-190" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip collapse="true"}</span>
+<span id="cb3-191"><a href="#cb3-191" aria-hidden="true" tabindex="-1"></a><span class="fu">## Solution</span></span>
+<span id="cb3-192"><a href="#cb3-192" aria-hidden="true" tabindex="-1"></a>Because $V &lt; V_{\text{Na}}$ during the upstroke, the sodium term $-\bar g_{\text{Na}} m^3 h (V - V_{\text{Na}})$ is positive and grows with $m$; depolarization increases $m_\infty(V)$, so it increases the depolarizing current. The potassium term $-\bar g_{\text{K}} n^4 (V - V_{\text{K}})$ is negative for $V &gt; V_{\text{K}}$ and grows with $n$, which also increases with $V$: it opposes the depolarization. If both acted at the same speed, the potassium current would cancel the sodium current as it builds up and the potential would move smoothly to a new equilibrium. Because $m$ is fast and $n$ (and the inactivation $h$) slow, the positive feedback runs away first, producing the upstroke, and the negative feedback catches up later, producing the downstroke and the refractory period.</span>
+<span id="cb3-193"><a href="#cb3-193" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb3-194"><a href="#cb3-194" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-195"><a href="#cb3-195" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb3-196"><a href="#cb3-196" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-197"><a href="#cb3-197" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">FitzHugh-Nagumo Model</span><span class="co">](fitzhugh-nagumo.qmd)</span>{.btn .btn-primary}</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
