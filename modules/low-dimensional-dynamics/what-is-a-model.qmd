@@ -1,16 +1,17 @@
 ---
 title: "What Is a Mathematical Model?"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 1"
 format: html
 ---
 
 ::: {.callout-note}
 ## Reading
-- **Recommended:** @strogatz2024nonlinear, Chapter 1.
-- **Course material:** [Syllabus](../../syllabus.qmd) and [How the Course Works](how-the-course-works.qmd).
+- **Compulsory:** @strogatz2024nonlinear, Chapter 1 (a short overview of the subject and its history).
+- **Recommended:** @box1976science, a short essay by a statistician on how models should be built and judged.
+- **Further reading:** @levins1966strategy and @epstein2008why, two short and readable classics on why we model at all.
 :::
 
-A mathematical model is a deliberate simplification of a real system. You keep a few variables and a few rules that you believe control the behaviour you care about, and you discard the rest. The model then lets you reason about the system with the tools of mathematics and computation.
+A mathematical model is a deliberate simplification of a real system. We throw away almost everything about the system and keep a few variables and a few rules that we believe control the behaviour we care about. The model then lets us reason about the system with the tools of mathematics and computation. Deciding what to keep is the hard part, and most of this course is practice at it.
 
 ## Variables, parameters and rules
 
@@ -18,33 +19,107 @@ Most models in this course have three parts.
 
 - **State variables** describe the system at a given time: a population $x(t)$, the fractions $S, I, R$ of an epidemic, two chemical concentrations.
 - **Parameters** are numbers that stay fixed during one experiment: a growth rate, a carrying capacity, a transmission rate.
-- **Rules** say how the state changes. In Part I of the course the rules are ordinary differential equations $\dot{\mathbf x} = \mathbf f(\mathbf x; \theta)$ [@strogatz2024nonlinear].
+- **Rules** say how the state changes. In Part I of the course the rules are ordinary differential equations $\dot{\mathbf x} = \mathbf f(\mathbf x; \theta)$, where $\theta$ collects the parameters [@strogatz2024nonlinear].
 
-The same structure reappears later with random rules (Module 3), spatial rules (Module 4), networks (Module 5) and discrete rules (Module 6).
+The same structure reappears later with random rules (Part III), spatial rules (Part IV), rules on a network (Part V) and discrete local rules (Part VI).
+
+## Why build a model?
+
+A model is built for a purpose, and the purpose decides how much detail it needs. Three purposes recur in this course.
+
+- **Explain.** Show that a simple mechanism is enough to produce an observed behaviour. The budworm model explains outbreaks with a single equation.
+- **Predict.** Say what will happen, with numbers attached. A weather forecast is the standard example.
+- **Decide.** Compare the consequences of different actions: what vaccination coverage prevents an epidemic, or how many pedestrians a bridge can carry.
+
+Prediction is only one reason to model, and often not the main one. @epstein2008why lists sixteen others, among them guiding which data to collect, revealing thresholds and tipping points, and showing that an apparently simple question is in fact hard. @levins1966strategy argued that no model can be at once fully general, fully realistic and fully precise, so every modeller has to choose which of the three to give up.
 
 ## All models are wrong
 
-George Box wrote that "since all models are wrong the scientist cannot obtain a 'correct' one by excessive elaboration" [@box1976science, p. 792]. A few years later he titled a section "All models are wrong but some are useful" [@box1979robustness, p. 202]. The point is practical. You cannot make a model true by adding detail, so you should ask whether it is useful for a stated purpose.
+George Box wrote that "since all models are wrong the scientist cannot obtain a 'correct' one by excessive elaboration" [@box1976science, p. 792]. A few years later he titled a section "All models are wrong but some are useful" [@box1979robustness, p. 202]. The point is practical. You cannot make a model true by adding detail, so ask instead whether it is useful for a stated purpose. Two consequences follow, and both are less obvious than they sound.
 
-Two consequences follow.
+### A model that fits the data can be useless
 
-- A model that fits the data well can still be useless, for example when it has so many parameters that it would fit any data.
-- A model that gets the numbers wrong can still be useful, for example when it correctly predicts that a system has two stable states.
+Freeman Dyson recalled Fermi quoting John von Neumann: "with four parameters I can fit an elephant, and with five I can make him wiggle his trunk" [@dyson2004meeting]. With enough parameters, a model fits any data, and then the fit tells you nothing.
+
+The figure shows twelve noisy measurements of a growing population. The logistic model $\dot N = rN(1 - N/K)$ has two parameters and a mechanism behind it: growth slows as the population approaches a carrying capacity $K$. A polynomial of degree 9 has ten parameters and no mechanism. The polynomial fits the measurements better, and it is useless the moment you step outside them.
+
+```{python}
+#| echo: false
+#| label: fig-overfit
+#| fig-cap: "Twelve noisy measurements (dots) fitted by the logistic model (2 parameters) and by a polynomial of degree 9 (10 parameters). The polynomial has the smaller error on the data, but its prediction beyond t = 10 is absurd. The grey band marks the observed range."
+#| fig-width: 7
+#| fig-height: 3.6
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import curve_fit
+
+
+def logistic(t, r, k, n0=5.0):
+    return k / (1 + (k / n0 - 1) * np.exp(-r * t))
+
+
+rng = np.random.default_rng(1)
+t_obs = np.linspace(0, 10, 12)
+n_obs = logistic(t_obs, 0.8, 100) + rng.normal(0, 4, t_obs.size)
+
+(r_fit, k_fit), _ = curve_fit(logistic, t_obs, n_obs, p0=(0.5, 80))
+coef = np.polyfit(t_obs, n_obs, deg=9)
+
+
+def rmse(pred):
+    return np.sqrt(np.mean((pred - n_obs) ** 2))
+
+
+t = np.linspace(0, 13, 400)
+fig, ax = plt.subplots()
+ax.axvspan(0, 10, color="0.92", zorder=0)
+ax.plot(t, logistic(t, r_fit, k_fit), lw=2,
+        label=f"logistic, error on data {rmse(logistic(t_obs, r_fit, k_fit)):.1f}")
+ax.plot(t, np.polyval(coef, t), lw=2, ls="--",
+        label=f"degree-9 polynomial, error on data {rmse(np.polyval(coef, t_obs)):.1f}")
+ax.plot(t_obs, n_obs, "o", color="black", label="measurements")
+ax.set_ylim(-20, 160)
+ax.set_xlabel("time t")
+ax.set_ylabel("population N")
+ax.legend(loc="upper left", frameon=False)
+plt.tight_layout()
+plt.show()
+```
+
+A good fit is evidence for a model only when the model could have failed to fit. That is why we prefer models with few parameters and a mechanism behind each term.
+
+### A model that gets the numbers wrong can be useful
+
+The SIR model of epidemics assumes that everyone meets everyone at random, at constant rates [@kermack1927contribution]. No real population behaves like that, and the model's forecasts of case numbers are often poor. Yet it gives the right qualitative message: an epidemic grows only if each case infects more than one other person on average, and vaccinating a fraction of the population can push that number below one. You will derive this threshold in session 5.
+
+Edward Lorenz reduced the equations of atmospheric convection to three variables [@lorenz1963deterministic]. As a weather model his system is far too crude to forecast anything. Its lesson was still right: a deterministic system can be unpredictable, because tiny errors in the initial state grow until the forecast is worthless.
 
 ## Parsimony
 
-Box also argued for parsimonious models: use the fewest parameters that still capture the effect you study [@box1976science]. Each extra parameter must be estimated, and each one makes it harder to see which mechanism produces the behaviour.
+Box also argued for parsimonious models: use the fewest parameters that still capture the effect you study [@box1976science]. Each extra parameter has to be estimated from data, and each one makes it harder to see which mechanism produces the behaviour.
 
-The [spruce budworm model](budworm-model.qmd) is a good example. Ludwig, Jones and Holling reduced a detailed forest simulation to three differential equations, and a single equation for the fast variable already explains the outbreak pattern [@ludwig1978qualitative]. They state that their conclusions depend on the qualitative shape of the terms, not on their exact form [@ludwig1978qualitative, p. 317].
+The [spruce budworm model](budworm-model.qmd) of the next session is a good example. Ludwig, Jones and Holling reduced a detailed forest simulation to three differential equations, and a single equation for the budworm already explains the outbreak pattern [@ludwig1978qualitative]. They state that their conclusions depend on the qualitative shape of the terms, not on their exact form [@ludwig1978qualitative, p. 317].
+
+## A few ideas that keep coming back
+
+The course covers many systems but only a handful of mathematical ideas. Keep this table in mind; we will fill it in as the course goes.
+
+| Idea | Where it appears |
+|---|---|
+| **Equilibria and their stability.** Where can the system rest, and does it return there after a small push? | Budworm (s. 2), epidemics (s. 5), the phase plane (s. 7) |
+| **Thresholds and bifurcations.** A small change in a parameter produces a qualitative change in behaviour. | Budworm outbreaks (s. 4), the epidemic threshold (s. 5), the birth of oscillations (s. 7), the onset of synchrony (s. 11), flocking (s. 13), Turing patterns (s. 20), traffic jams (s. 31) |
+| **Separation of timescales.** One variable moves fast and another slowly. | Budworm and forest (s. 4), neurons (s. 9) |
+| **Collective behaviour from local rules.** Order appears without a leader or a plan. | Fireflies and Kuramoto (s. 10–12), flocks (s. 13), cellular automata (s. 29) |
+| **Randomness and averaging.** Many random events add up to a predictable law, except when they do not. | Diffusion (s. 15), fat tails and markets (s. 16–17), spreading on networks (s. 26) |
 
 ## When is a model good enough?
 
 There is no general rule, but you can ask the same questions every time.
 
-- **Purpose:** what question should the model answer? Explanation, prediction and control need different levels of detail.
+- **Purpose:** what question should the model answer? Explanation, prediction and decision need different levels of detail.
 - **Assumptions:** can you list them? Which one is the weakest?
 - **Sensitivity:** does the conclusion survive small changes in the parameters and in the form of the terms?
-- **Data:** does the model reproduce the observations it was not fitted to?
+- **Data:** does the model reproduce observations it was not fitted to?
 - **Limits:** does it give the right answer in simple limiting cases you already understand?
 
 ::: {.callout-note}
@@ -58,9 +133,26 @@ Possible answers:
 
 - The population is large enough to treat $N$ as a continuous variable. It fails for small or endangered populations, where random births and deaths matter.
 - The per capita growth rate decreases linearly with $N$. It fails when individuals need a minimum density to reproduce (Allee effect).
-- $r$ and $K$ are constant. They fail when food supply or climate changes on the same time scale as the population.
+- $r$ and $K$ are constant. They fail when food supply or climate changes on the same timescale as the population.
+- Growth responds instantly to the current population. It fails when there is a delay, for example a maturation time between birth and reproduction.
+:::
+
+::: {.callout-note}
+## Exercise
+For each situation, say whether the main purpose of the model is to explain, to predict or to decide, and whether the logistic model's lack of detail would be a problem.
+
+1. A fisheries agency sets next year's catch limit for a fish stock.
+2. A biologist wants to know why a bacterial culture stops growing.
+3. A city estimates its population in 2050 to plan water supply.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+1. **Decide.** The catch limit depends on numbers, so the detail matters: age structure, uncertainty in $r$ and $K$, and how fishing pressure enters the model. The logistic model is a starting point at best.
+2. **Explain.** The logistic model is enough to show that a limited resource stops growth. Its exact parameter values are not the point.
+3. **Predict.** Human populations depend on migration, policy and economics, none of which are in the model. A fitted logistic curve should not be trusted 25 years ahead, for the same reason the polynomial in @fig-overfit fails outside the data.
 :::
 
 ## Next
 
-The next page turns these questions into a workflow you will use in every session.
+[The Modelling Workflow](modeling-workflow.qmd){.btn .btn-primary}
