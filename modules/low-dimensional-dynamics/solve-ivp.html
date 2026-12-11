@@ -1069,7 +1069,7 @@ window.Quarto = {
 </ul>
 <p>The result <code>sol</code> has <code>sol.t</code> (times), <code>sol.y</code> (array of shape <code>(n_variables, n_times)</code>), <code>sol.success</code>, and <code>sol.nfev</code> (the number of evaluations of <code>fun</code>, a measure of cost).</p>
 <p>Around the solver you use two more libraries. NumPy holds initial conditions, evaluation grids and the post-processing of trajectories <span class="citation" data-cites="harris2020array">(<a href="#ref-harris2020array" role="doc-biblioref">Harris et al. 2020</a>)</span>. Matplotlib draws time series, parameter comparisons and rate plots <span class="citation" data-cites="hunter2007matplotlib">(<a href="#ref-hunter2007matplotlib" role="doc-biblioref">Hunter 2007</a>)</span>.</p>
-<div id="1ee57a02" class="cell" data-execution_count="1">
+<div id="c7e16a79" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.integrate <span class="im">import</span> solve_ivp</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1095,7 +1095,7 @@ window.Quarto = {
 <section id="fixed-step-methods-by-hand" class="level3">
 <h3 class="anchored" data-anchor-id="fixed-step-methods-by-hand">Fixed-step methods by hand</h3>
 <p>Writing a solver yourself, once, is the best way to understand what <code>solve_ivp</code> does. The two functions below implement <a href="#eq-euler" class="quarto-xref">Equation&nbsp;2</a> and <a href="#eq-rk4" class="quarto-xref">Equation&nbsp;3</a> for a scalar or vector problem. The course repository has similar reference versions in <code>amlab/utils/solver.py</code>.</p>
-<div id="4c81e022" class="cell" data-execution_count="2">
+<div id="a92cc83b" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> euler(fun, t_span, y0, h, args<span class="op">=</span>()):</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Forward Euler with fixed step h. Returns the times and the states."""</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> np.arange(t_span[<span class="dv">0</span>], t_span[<span class="dv">1</span>] <span class="op">+</span> h <span class="op">/</span> <span class="dv">2</span>, h)</span>
@@ -1124,7 +1124,7 @@ window.Quarto = {
 <section id="verification" class="level2">
 <h2 class="anchored" data-anchor-id="verification">Verification</h2>
 <p>Always test a solver on a problem with a known answer before you trust it on a new model. First the fixed-step methods: halve <span class="math inline">\(h\)</span> repeatedly and look at the ratio of successive errors at <span class="math inline">\(t = 10\)</span>.</p>
-<div id="9d8ba723" class="cell" data-execution_count="3">
+<div id="33de68fe" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>exact_10 <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> np.exp(<span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> <span class="dv">10</span>)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'h'</span><span class="sc">:&gt;8}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Euler error'</span><span class="sc">:&gt;12}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'ratio'</span><span class="sc">:&gt;6}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'RK4 error'</span><span class="sc">:&gt;12}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'ratio'</span><span class="sc">:&gt;6}</span><span class="ss">"</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>prev <span class="op">=</span> <span class="va">None</span></span>
@@ -1143,7 +1143,7 @@ window.Quarto = {
 </div>
 </div>
 <p>The Euler ratios approach 2 and the RK4 ratios approach 16, as the convergence theorem predicts for orders 1 and 4. Now the adaptive solver: tighten <code>rtol</code> and watch the error and the cost.</p>
-<div id="6f35136c" class="cell" data-execution_count="4">
+<div id="0c9ca734" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>exact <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> np.exp(<span class="op">-</span><span class="fl">0.5</span> <span class="op">*</span> sol.t)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> rtol <span class="kw">in</span> [<span class="fl">1e-3</span>, <span class="fl">1e-6</span>, <span class="fl">1e-9</span>]:</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> solve_ivp(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], t_eval<span class="op">=</span>sol.t, args<span class="op">=</span>(<span class="fl">0.5</span>,), rtol<span class="op">=</span>rtol, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
@@ -1190,7 +1190,7 @@ rtol = 1e-09: max error = 4.0e-10, evaluations of f = 518</code></pre>
 <li><p>Euler gives <span class="math inline">\(y_{n+1} = (1 - \lambda h) y_n\)</span>. The solution decays monotonically if <span class="math inline">\(0 &lt; 1 - \lambda h &lt; 1\)</span>, that is <span class="math inline">\(h &lt; 1/\lambda = 2\)</span>; it decays with alternating sign for <span class="math inline">\(2 &lt; h &lt; 4\)</span>; and it grows in magnitude for <span class="math inline">\(h &gt; 4\)</span>. With <span class="math inline">\(h = 5\)</span> the factor is <span class="math inline">\(-1.5\)</span>: the numerical solution oscillates and explodes although the exact one decays. A method can be <em>unstable</em> for a perfectly well-behaved problem if the step is too large.</p></li>
 <li><p>RK4 uses <span class="math inline">\(4 \times 80 = 320\)</span> evaluations for an error of about <span class="math inline">\(10^{-8}\)</span>. The adaptive solver reaches an error of the same order with fewer than half as many evaluations, because it takes long steps where the solution is flat.</p></li>
 </ol>
-<div id="f2d1b31b" class="cell" data-execution_count="5">
+<div id="a333f449" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>t_e, y_e <span class="op">=</span> euler(exponential_decay, (<span class="dv">0</span>, <span class="dv">20</span>), [<span class="fl">2.0</span>], <span class="fl">5.0</span>, (<span class="fl">0.5</span>,))</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Euler with h = 5:"</span>, np.<span class="bu">round</span>(y_e[:, <span class="dv">0</span>], <span class="dv">2</span>))</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> solve_ivp(exponential_decay, (<span class="dv">0</span>, <span class="dv">10</span>), [<span class="fl">2.0</span>], args<span class="op">=</span>(<span class="fl">0.5</span>,), rtol<span class="op">=</span><span class="fl">1e-6</span>, atol<span class="op">=</span><span class="fl">1e-12</span>)</span>
