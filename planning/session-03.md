@@ -49,9 +49,9 @@ By the end of the session students can:
 ## Before class
 
 - [ ] Announce again (session 2) that the environment must work before the lab; link the README.
-- [ ] Check that `solve-ivp.qmd` and the budworm pages render (they execute code at build time).
+- [x] Check that `solve-ivp.qmd` and the budworm pages render (they execute code at build time).
 - [ ] Test `streamlit run` with the reference app in `streamlit/` on a classroom machine.
-- [ ] Slides: build `slides/manim/decks/session03/` with `python build.py session03`; PDF at `slides/manim/pdf/session03.pdf`.
+- [x] Slides: build `slides/manim/decks/session03/` with `python build.py session03`; PDF at `slides/manim/pdf/session03.pdf`.
 
 ## References
 
