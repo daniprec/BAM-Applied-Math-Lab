@@ -71,7 +71,7 @@ New entries (Harris et al., Hairer et al.) are in `planning/bib/s02-s03.bib`.
 
 ## Open points
 
-- The reference script `amlab/odes_1d/michaelis_menten.py` integrates $\dot s = +V_{\max}s/(K_m+s)$, which grows without bound. The optional page now also implements the physical depletion model $\dot s = -V_{\max}s/(K_m+s)$ and verifies it with the implicit solution. Consider changing the sign in the script (and its figure) for consistency.
-- Streamlit slider for $k$ stops at 10, so students cannot reach the $k$ range where hysteresis in $k$ appears at $r = 0.5$; the app page uses $r$ for the hysteresis experiment instead. Extend the slider if desired.
+- Done (2026-12-11): `amlab/odes_1d/michaelis_menten.py` now integrates the depletion model $\dot s = -V_{\max}s/(K_m+s)$; the optional page and the Streamlit tab follow it.
+- Done (2026-12-11): the Streamlit slider for $k$ now goes up to 20 (app and the page template).
 - Students without a working environment: decide whether to allow Google Colab for the first two core tasks (Streamlit does not run there).
 - Slides: `slides/manim/decks/session03/`. Speaker notes (key `S` in the HTML) hold the narration for every click.

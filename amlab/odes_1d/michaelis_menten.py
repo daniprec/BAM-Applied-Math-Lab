@@ -6,7 +6,7 @@ from scipy.integrate import solve_ivp
 
 
 def michaelis_menten(t: float, s: float, vmax: float = 1.0, km: float = 0.5) -> float:
-    """Model for the Michaelis-Menten enzyme kinetics.
+    """Substrate depletion under Michaelis-Menten kinetics, ds/dt = -vmax * s / (km + s).
 
     Parameters
     ----------
@@ -22,14 +22,14 @@ def michaelis_menten(t: float, s: float, vmax: float = 1.0, km: float = 0.5) -> 
     Returns
     -------
     float
-        Rate of change of the substrate concentration.
+        Rate of change of the substrate concentration (negative: the enzyme consumes it).
     """
-    dsdt = (vmax * s) / (km + s)
+    dsdt = -(vmax * s) / (km + s)
     return dsdt
 
 
 def plot_michaelis_menten(
-    s0: float = 1, vmax: float = 1.0, km: float = 0.5, t_show: int = 2
+    s0: float = 5, vmax: float = 1.0, km: float = 0.5, t_show: int = 8
 ) -> tuple[Figure, Axes]:
     """Plot the solution of the Michaelis-Menten ODE.
 
@@ -62,7 +62,7 @@ def plot_michaelis_menten(
     axs[0].grid()
 
     s = np.linspace(0, max(solution.y[0]), 100)
-    v = michaelis_menten(0, s, vmax, km)
+    v = -michaelis_menten(0, s, vmax, km)  # reaction rate v(s) > 0
     axs[1].plot(s, v)
     axs[1].hlines(vmax / 2, 0, km, linestyles="--", colors="r")
     axs[1].vlines(km, 0, vmax / 2, linestyles="--", colors="r")

@@ -95,7 +95,7 @@ with ls_tabs[1]:
 
     # Column 2 (right): Carrying capacity
     with col2:
-        k = st.slider("Carrying capacity (k)", 0.1, 10.0, 10.0)
+        k = st.slider("Carrying capacity (k)", 0.1, 20.0, 10.0)
 
     # This placeholder will be used to display the growth rate plot
     st_gr = st.empty()
@@ -188,13 +188,13 @@ with ls_tabs[2]:
 
     # Column 1: Initial substrate concentration and maximum reaction rate
     with col1:
-        s0 = st.slider("Initial substrate concentration (s0)", 0, 100, 10)
+        s0 = st.slider("Initial substrate concentration (s0)", 1, 20, 5)
         vmax = st.slider("Maximum reaction rate (vmax)", 0.0, 1.0, 1.0)
 
     # Column 2: Michaelis constant and time
     with col2:
         km = st.slider("Michaelis constant (km)", 0.0, 1.0, 0.5)
-        t_show = st.slider("Time (seconds)", 1, 10, 2)
+        t_show = st.slider("Time (seconds)", 1, 20, 8)
 
     # Plot the results in Streamlit
     fig, ax = plot_michaelis_menten(s0=s0, vmax=vmax, km=km, t_show=t_show)
