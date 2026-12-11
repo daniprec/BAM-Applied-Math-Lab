@@ -110,7 +110,7 @@ class Lecture(IESlide):
         """A click inside the current page (HTML only)."""
         self.next_slide(); self.say(say)
 
-    def new_page(self, ttl=None, *content, layout=None, say=None, rt=0.8, keep=(), **kw):
+    def new_page(self, ttl=None, *content, layout=None, say=None, rt=0.8, keep=(), number=True, **kw):
         """Close the current page and show the next one. `ttl` is title text (str), False (no title) or None (keep)."""
         if self._started:
             self.next_slide(); self._ends.append(len(self._slides) - 1)
@@ -118,7 +118,11 @@ class Lecture(IESlide):
         self.page_no += 1
         self.say(say)
         t = heading(ttl) if isinstance(ttl, str) else ttl
-        self.go(t, *content, layout=layout, n=self.page_no, rt=rt, keep=keep, **kw)
+        self.go(t, *content, layout=layout or "content", rt=rt, keep=keep, **kw)
+        if number:
+            self.set_number(self.page_no)
+        elif self.numtxt is not None:
+            self.remove(self.numtxt); self.numtxt = None
 
     def reveal(self, *mobs, rt=0.6, lag=0.0, shift=UP * 0.12):
         """Fade new content in (kept on the page until the next page)."""
@@ -136,8 +140,11 @@ class Lecture(IESlide):
         """Tint one piece of a MathTex, colour it, and explain it with a brace + label.
         idx: index of the piece (int) or a list of indices treated as one block. hl: index into HL."""
         fg, bg = HL[hl % len(HL)]
-        idxs = idx if isinstance(idx, (list, tuple)) else [idx]
-        part = VGroup(*[eq[i] for i in idxs])
+        if isinstance(idx, Mobject):
+            part = idx                                   # any glyph or group, e.g. eq[5][2]
+        else:
+            idxs = idx if isinstance(idx, (list, tuple)) else [idx]
+            part = VGroup(*[eq[i] for i in idxs])
         tint = SurroundingRectangle(part, buff=0.07, corner_radius=0.08, stroke_width=0,
                                     fill_color=bg, fill_opacity=1).set_z_index(-5)
         anims = [FadeIn(tint), part.animate.set_color(fg)]
