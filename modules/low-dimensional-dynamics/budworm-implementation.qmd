@@ -1,8 +1,14 @@
 ---
 title: "Budworm: the Model in Code"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 3 (laboratory)"
 format: html
 ---
+
+::: {.callout-note}
+## Reading
+- **Compulsory:** @strogatz2024nonlinear, Section 3.7, and your notes from [Fixed Points and Stability](fixed-points-stability.qmd).
+- **Recommended:** @harris2020array, on the NumPy array operations used below; @hunter2007matplotlib, on Matplotlib.
+:::
 
 ::: {.callout-important}
 ## Core activity
@@ -146,7 +152,7 @@ def plot_spruce_budworm_rate(x_t: float, r: float = 0.5, k: float = 10):
 ```
 :::
 
-## Validation
+## Verification
 
 Compare the crossings found on the grid with the exact roots of the cubic.
 
@@ -164,3 +170,33 @@ print("Exact roots:   ", np.round(budworm_equilibria(0.5, 10.0), 3))
 ```
 
 The first crossing is the fixed point $x = 0$: `np.sign(0)` is 0, so the step from 0 to a positive value counts as a sign change. The other grid values agree with the exact roots to within the grid spacing $10/999 \approx 0.01$.
+
+## Experiment
+
+::: {.callout-note}
+## Exercise
+Use your rate plot with $k = 10$ and $r = 0.30, 0.40, 0.45, 0.55, 0.60$. For each value, count the positive equilibria and classify them. Between which values of $r$ does the number of equilibria change? Is the result consistent with the proposition in [Fixed Points and Stability](fixed-points-stability.qmd) that there are always one or three positive equilibria?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+For $r = 0.30$ there is one positive equilibrium (stable, a refuge). For $r = 0.40$, $0.45$ and $0.55$ there are three: stable, unstable, stable. For $r = 0.60$ there is one (stable, an outbreak). The number changes near $r \approx 0.384$ and $r \approx 0.560$, where two equilibria merge; these are the saddle-node bifurcations of session 4. You never see two equilibria on the grid, except possibly by bad luck exactly at a bifurcation value, which agrees with the proposition.
+
+```{python}
+for r in [0.30, 0.40, 0.45, 0.55, 0.60]:
+    eq = budworm_equilibria(r, 10.0)
+    print(f"r = {r:.2f}: positive equilibria {np.round(eq, 3)}")
+```
+:::
+
+## Interpretation
+
+The rate plot is the whole phase portrait of a one-dimensional model: where the curve is above the axis the population grows, where it is below the population declines, and the crossings are the equilibria. Their stability follows from the direction of the crossing, exactly as in the alternation argument of session 2.
+
+## Limitations
+
+The grid search finds sign changes, so it misses an equilibrium where $f$ touches zero without changing sign (a double root at a bifurcation), and its accuracy is limited by the grid spacing. It also only searches $[0, k]$; for this model that is enough, because $f(x) < 0$ for $x > k$, but you should justify such a choice for every new model.
+
+## Next
+
+[Budworm: Integration and Time Series](budworm-integration.qmd){.btn .btn-primary}

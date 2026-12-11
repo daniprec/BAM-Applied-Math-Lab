@@ -1,13 +1,25 @@
 ---
 title: "Simulating the SIR Model"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 6"
 format: html
 ---
 
 ::: {.callout-note}
 ## Reading
-- **Compulsory:** @castro2020turning.
-- **Course material:** [Compartmental Models](compartmental-models.qmd), [The Reproduction Number](reproduction-number.qmd), [The Final Size of an Epidemic](final-size.qmd).
+- **Course material:** the four pages of this lab, and the session 5 pages [Compartmental Models](compartmental-models.qmd), [The Reproduction Number](reproduction-number.qmd) and [The Final Size of an Epidemic](final-size.qmd).
+- **Recommended:** @castro2020turning, the paper behind the second half of the lab. Read the abstract, the section on the SCIR model and Fig. 4 (pp. 26190–26193).
+- **Further reading:** @chowell2017fitting, a primer on fitting epidemic models with quantified uncertainty; @keeling2008modeling, Chapter 2, for the SIR model and its variants; @cori2013new and @gostic2020practical, on estimating the time-varying reproduction number.
+:::
+
+::: {.callout-tip}
+## Learning objectives
+After this session you should be able to:
+
+1. Implement the SIR and SIS models with `solve_ivp` and verify the numerical solution against conserved quantities and exact formulas.
+2. Write the observation model that links an ODE solution to daily case counts, and fit it by nonlinear least squares.
+3. Define structural and practical identifiability, and explain why the early phase of an epidemic determines the growth rate but not $R_0$.
+4. Define the time-varying reproduction number $R_t$ and relate it to the growth rate of the incidence.
+5. Explain, with the argument of @castro2020turning, why the peak of an expanding epidemic cannot be forecast precisely, and report a forecast as a range rather than a single date.
 :::
 
 ::: {.callout-important}
@@ -15,20 +27,40 @@ format: html
 Simulate SIR and SIS (this page and the next), fit the SIR model to incidence data, and test how well the peak can be predicted from early data.
 :::
 
-The SIR model is a small system of three ODEs [@kermack1927contribution; @keeling2008modeling]. The `solve_ivp` workflow from [Solving Initial Value Problems](solve-ivp.qmd) applies unchanged: the state is now a vector.
-
+The SIR model is a small system of three ODEs [@kermack1927contribution; @keeling2008modeling, Chapter 2]. The `solve_ivp` workflow from [Solving Initial Value Problems](solve-ivp.qmd) applies unchanged: the state is now a vector.
 $$
 \dot S = -\beta SI, \qquad \dot I = \beta SI - \gamma I, \qquad \dot R = \gamma I .
-$$
-
-The state has three components, but $S + I + R = 1$ is conserved, so only two are independent.
+$$ {#eq-sir-lab}
+Here $S, I, R$ are fractions of a closed population, $\beta$ is the transmission rate and $\gamma$ the recovery rate, both per day. Adding the three equations gives $\frac{d}{dt}(S+I+R) = 0$, so $S + I + R = 1$ is conserved and only two components are independent.
 
 ## Prediction
+
+Two exact results from session 5 tell you what the simulation must produce. Both follow from a conserved quantity.
+
+::: {.callout-important}
+## Proposition (a first integral of the SIR model)
+Let $R_0 = \beta/\gamma$. Along every solution of @eq-sir-lab with $S > 0$ the function
+$$
+V(S, I) = S + I - \frac{1}{R_0}\ln S
+$$
+is constant.
+:::
+
+*Proof.* $\dot V = \dot S + \dot I - \dot S/(R_0 S) = -\gamma I + \gamma I = 0$, since $\dot S + \dot I = -\gamma I$ and $\dot S/(R_0 S) = -\gamma I$. $\square$
+
+Consequences [@hethcote2000mathematics; @keeling2008modeling, Chapter 2]:
+
+- **Peak.** $\dot I = \gamma I (R_0 S - 1)$ vanishes when $S = 1/R_0$. Equating $V$ at $t=0$ and at the peak gives
+$$
+I_{\max} = I_0 + S_0 - \frac{1}{R_0}\bigl(1 + \ln(R_0 S_0)\bigr), \qquad R_0 S_0 > 1 .
+$$ {#eq-imax}
+- **Final size.** As $t \to \infty$, $I \to 0$. Equating $V$ at $t=0$ and $t=\infty$ (with $I_0 \to 0$) gives the final size relation $\ln(S_0/S_\infty) = R_0(1 - S_\infty)$ of [The Final Size of an Epidemic](final-size.qmd).
+- **Early growth.** While $S \approx S_0 \approx 1$, $\dot I \approx (\beta - \gamma) I$, so $I(t) \approx I_0 e^{(\beta - \gamma)t}$ with doubling time $\ln 2/(\beta - \gamma)$.
 
 ::: {.callout-note}
 ## Exercise
 
-For $\beta = 0.3$, $\gamma = 0.1$, $S(0) = 0.99$, $I(0) = 0.01$, use the formulas from [The Reproduction Number](reproduction-number.qmd) and [The Final Size of an Epidemic](final-size.qmd) to predict the peak prevalence $I_{\max}$ and the final size before you simulate.
+For $\beta = 0.3$, $\gamma = 0.1$, $S(0) = 0.99$, $I(0) = 0.01$, use @eq-imax and the final size relation to predict the peak prevalence $I_{\max}$ and the final size before you simulate.
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -103,9 +135,9 @@ plt.show()
 plt.close()
 ```
 
-## Validation
+## Verification
 
-Check three facts against the theory: $S + I + R$ stays equal to 1, the peak of $I$ matches the formula, and the peak happens when $S = 1/R_0$.
+Verification asks whether the code solves the equations you wrote down (see [The Modelling Workflow](modeling-workflow.qmd)). Check four facts against the theory: $S + I + R$ stays equal to 1, the first integral $V$ stays constant, the peak of $I$ matches @eq-imax, and the peak happens when $S = 1/R_0$. With tight tolerances, every discrepancy should be of the order of the tolerance.
 
 ```{python}
 import numpy as np
@@ -117,15 +149,17 @@ from amlab.odes_1d.sir_model import sir_model
 sol = solve_ivp(sir_model, (0, 160), [0.99, 0.01, 0.0], args=(0.3, 0.1),
                 t_eval=np.linspace(0, 160, 4001), rtol=1e-9, atol=1e-12)
 s, i, r = sol.y
+v = s + i - np.log(s) / 3
 print(f"max |S+I+R-1| = {np.max(np.abs(s + i + r - 1)):.1e}")
+print(f"max |V(t)-V(0)| = {np.max(np.abs(v - v[0])):.1e}")
 print(f"I_max simulated = {i.max():.4f}, formula = {peak_prevalence(3.0, 0.99, 0.01):.4f}")
 print(f"S at the peak = {s[i.argmax()]:.4f}, 1/R0 = {1 / 3:.4f}")
 ```
 
 ## What to look for
 
-- The susceptible fraction decreases monotonically.
-- The infected fraction rises, peaks and then falls.
+- The susceptible fraction decreases monotonically, since $\dot S = -\beta S I < 0$.
+- The infected fraction rises while $S > 1/R_0$, peaks and then falls.
 - The recovered fraction grows monotonically.
 - Changing $\beta$ mostly affects how fast the outbreak grows.
 - Changing $\gamma$ mostly affects how quickly the outbreak resolves.
@@ -159,11 +193,57 @@ for beta, gamma, i0 in [(0.3, 0.1, 1e-2), (0.45, 0.1, 1e-2), (0.3, 0.15, 1e-2), 
 
 ## Interpretation
 
-$\beta$ and $\gamma$ enter the shape of the outbreak mainly through $R_0 = \beta/\gamma$ (peak height, final size) and $\beta - \gamma$ (early growth rate). The initial seed $I(0)$ shifts the curve in time but hardly changes its shape.
+$\beta$ and $\gamma$ enter the shape of the outbreak mainly through $R_0 = \beta/\gamma$ (peak height, final size) and $\beta - \gamma$ (early growth rate). The initial seed $I(0)$ shifts the curve in time but hardly changes its shape. The shift has a simple explanation: during the exponential phase $I(t) \approx I_0 e^{(\beta-\gamma)t}$, so dividing $I_0$ by 1000 delays the epidemic by about $\ln(1000)/(\beta - \gamma) \approx 35$ days, which is what the experiment shows (day 61 instead of day 27).
+
+This observation is the seed of the rest of the lab. If two very different parameter sets produce the same exponential phase, early data cannot tell them apart, and anything that depends on the parameters separately, such as the time of the peak, is poorly determined.
+
+## Limitations
+
+- The model assumes homogeneous mixing and constant rates. Interventions and behaviour change make $\beta$ depend on time, which @castro2020turning model with an extra compartment for confined individuals ([Predicting the Peak](peak-prediction.qmd)).
+- The infectious period is exponentially distributed with mean $1/\gamma$: an individual who has been infectious for a week is as likely to recover tomorrow as one infected yesterday. Models with a latent class (SEIR) or with gamma-distributed periods change the timing but not the qualitative picture [@keeling2008modeling, Chapter 2].
+- The model is deterministic. At the start of an outbreak, when there are few infected individuals, chance matters, and an introduction with $R_0 > 1$ can still die out.
 
 ::: {.callout-tip}
 ## Optional extension
-Add Streamlit sliders for $\beta$, $\gamma$ and $I(0)$, following [Budworm: a Streamlit App](budworm-streamlit.qmd). Show the peak prevalence formula next to the plot.
+Add Streamlit sliders for $\beta$, $\gamma$ and $I(0)$, following [Budworm: a Streamlit App](budworm-streamlit.qmd). Show the peak prevalence formula @eq-imax next to the plot.
+:::
+
+## Exercises
+
+::: {.callout-note}
+## Exercise 1
+Show that $I_{\max}$ in @eq-imax is an increasing function of $R_0$ when $S_0 = 1$, $I_0 = 0$, and compute its limit as $R_0 \to \infty$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+With $S_0 = 1$, $I_0 = 0$: $I_{\max}(R_0) = 1 - (1 + \ln R_0)/R_0$. Its derivative is $\frac{d}{dR_0}\bigl[-(1+\ln R_0)/R_0\bigr] = \ln R_0 / R_0^2 > 0$ for $R_0 > 1$. As $R_0 \to \infty$, $(1 + \ln R_0)/R_0 \to 0$, so $I_{\max} \to 1$: with a very transmissible infection almost everyone is infected at the same time.
+:::
+
+::: {.callout-note}
+## Exercise 2
+Plot the level curves of $V(S, I)$ in the triangle $S, I \ge 0$, $S + I \le 1$ for $R_0 = 3$, and overlay the trajectory of @fig-sir. What does the plot say about the possible fates of an epidemic?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+Every trajectory lies on a level curve of $V$, so the level curves *are* the trajectories in the $(S, I)$ plane. Each curve starts near the line $I = 0$ at large $S$, rises to a maximum at $S = 1/R_0$, and returns to $I = 0$ at a smaller value $S_\infty < 1/R_0$. The plot shows at a glance that every epidemic ends with susceptibles left, and that the peak always occurs at $S = 1/R_0$, whatever the initial condition.
+
+```{python}
+#| fig-width: 5
+#| fig-height: 4
+S, I = np.meshgrid(np.linspace(0.01, 1, 300), np.linspace(0, 1, 300))
+V = np.where(S + I <= 1, S + I - np.log(S) / 3, np.nan)
+fig, ax = plt.subplots(figsize=(5, 4))
+ax.contour(S, I, V, levels=15, colors="0.6", linewidths=0.8)
+ax.plot(s, i, "tab:red", lw=2, label="trajectory of the figure above")
+ax.axvline(1 / 3, color="k", ls=":", label="S = 1/R0")
+ax.set_xlabel("S")
+ax.set_ylabel("I")
+ax.legend(frameon=False)
+plt.tight_layout()
+plt.show()
+```
 :::
 
 ## Run locally
@@ -173,3 +253,7 @@ To run the standalone script and show the plot:
 ```bash
 python amlab/odes_1d/sir_model.py
 ```
+
+## Next
+
+[Simulating the SIS Model](sis-simulation.qmd){.btn .btn-primary}

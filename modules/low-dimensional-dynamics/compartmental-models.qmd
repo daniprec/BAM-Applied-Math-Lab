@@ -1,20 +1,51 @@
 ---
 title: "Compartmental Models: SIR and SIS"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 5"
 format: html
 ---
 
 ::: {.callout-note}
 ## Reading
-- **Compulsory:** @britton2003essential, chapter on epidemic models.
-- **Recommended:** @murray2002mathematical, chapter on the dynamics of infectious diseases.
+- **Compulsory:** @strogatz2024nonlinear, Section 2.3 (the logistic equation, to which the SIS model reduces) and the exercise "Model of an epidemic" at the end of Section 3.7, which walks through the Kermack–McKendrick model.
+- **Recommended:** @britton2003essential, Chapter 3, Sections 3.1–3.3 and 3.5 (simple epidemics and SIS diseases, SIR epidemics, eradication and control).
+- **Further reading:** @kermack1927contribution, the original paper; @hethcote2000mathematics, Sections 2.1–2.6, a review with many examples; @keeling2008modeling, Chapter 2; @murray2002mathematical, Chapter 10.
 :::
 
-Compartmental models divide a population into groups according to infection status and describe the flows between them. The SIR model goes back to Kermack and McKendrick [@kermack1927contribution]; @hethcote2000mathematics and @keeling2008modeling review the family.
+::: {.callout-tip}
+## Learning objectives
+After this session you should be able to:
+
+1. Derive the SIR and SIS models from a flow diagram and the law of mass action, interpret every term and parameter, and list the assumptions behind them.
+2. Define the basic reproduction number, derive $R_0 = \beta/\gamma$ and prove the threshold theorem for the SIR and SIS models.
+3. Compute the herd immunity threshold and the vaccination coverage needed to prevent an outbreak, for perfect and imperfect vaccines.
+4. Derive the final size relation and the peak prevalence of an SIR epidemic and solve them numerically.
+5. For each assumption of the SIR model, describe a situation in which it fails and the extension that addresses it.
+:::
+
+Compartmental models divide a population into groups according to infection status and describe the flows between them. The SIR model goes back to Kermack and McKendrick [@kermack1927contribution]; @hethcote2000mathematics and @keeling2008modeling review the family. These models are the first example in the course of a system with more than one variable, although conservation laws will reduce them to one or two effective equations.
+
+## Building the model
+
+Consider a closed population of $N$ individuals, each in one of three compartments: susceptible ($S$), infectious ($I$) or removed ($R$; recovered and immune, isolated, or dead). Individuals move between compartments in one direction only,
+$$
+S \xrightarrow{\ \beta S I / N\ } I \xrightarrow{\ \gamma I\ } R .
+$$
+Two processes drive the flows.
+
+**Transmission.** Each infectious individual makes contacts at rate $c$ per unit time with individuals chosen uniformly at random from the population, and each contact with a susceptible transmits the infection with probability $p$. A fraction $S/N$ of contacts are with susceptibles, so the rate of new infections is
+$$
+c\,p\,\frac{S}{N}\,I = \beta\,\frac{S I}{N}, \qquad \beta = cp .
+$$
+The product $SI$ is the *law of mass action*, borrowed from chemistry: the rate of an encounter between two types is proportional to the product of their abundances. From the point of view of a single susceptible, the rate of becoming infected is $\lambda = \beta I/N$, called the *force of infection* [@britton2003essential, Section 3.2].
+
+**Recovery.** Each infectious individual leaves $I$ at a constant rate $\gamma$, independently of the others and of how long it has been infectious. The probability $P(t)$ of still being infectious a time $t$ after infection then satisfies $\dot P = -\gamma P$, $P(0) = 1$, so $P(t) = e^{-\gamma t}$: the infectious period is exponentially distributed, with mean
+$$
+\int_0^\infty P(t)\,dt = \frac{1}{\gamma}.
+$$
+
+Dividing by $N$ and writing $S, I, R$ for the *fractions* in each compartment gives the model we use throughout the session.
 
 ## The SIR model
-
-Let $S$, $I$, $R$ be the fractions of the population that are susceptible, infectious and removed (recovered and immune, or dead). Then
 
 $$
 \begin{aligned}
@@ -24,11 +55,58 @@ $$
 \end{aligned}
 $$ {#eq-sir}
 
-- $\beta$ is the transmission rate: a susceptible person meets infectious people at a rate proportional to $I$, and each contact transmits with a fixed probability.
-- $\gamma$ is the recovery rate. The infectious period is exponentially distributed with mean $1/\gamma$.
-- $S + I + R = 1$ is conserved, so only two equations are independent.
+- $\beta$ is the transmission rate: the number of contacts per unit time, per infectious individual, that would transmit the infection if made with a susceptible.
+- $\gamma$ is the recovery rate. The infectious period is exponential with mean $1/\gamma$.
+- $\dot S + \dot I + \dot R = 0$, so $S + I + R = 1$ is conserved and only two equations are independent. Moreover $R$ does not appear on the right-hand side, so the pair $(S, I)$ forms a closed system and $R = 1 - S - I$.
 
-The SIR model describes a single outbreak of a disease that gives lasting immunity, such as measles in a population without vaccination [@hethcote2000mathematics].
+Measuring time in units of the mean infectious period, $\tau = \gamma t$, gives $dS/d\tau = -R_0 SI$, $dI/d\tau = (R_0 S - 1)I$ with $R_0 = \beta/\gamma$: after nondimensionalization a single parameter remains [@britton2003essential, Section 3.3]. Its meaning is the subject of the [next page](reproduction-number.qmd).
+
+The SIR model describes a single outbreak of a disease that gives lasting immunity, such as measles in a population without vaccination [@hethcote2000mathematics]. The figure below shows a typical solution.
+
+```{python}
+#| echo: false
+#| label: fig-sir-curves
+#| fig-cap: "Solution of the SIR model with beta = 0.3 and gamma = 0.1 per day (R0 = 3), starting from I(0) = 0.001. The infectious fraction peaks when S = 1/R0 (dotted line), and the epidemic ends with some susceptibles left."
+#| fig-width: 7
+#| fig-height: 3.6
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.integrate import solve_ivp
+
+from amlab.epidemics import sir_rhs
+
+beta, gamma = 0.3, 0.1
+t = np.linspace(0, 160, 800)
+sol = solve_ivp(sir_rhs, (0, 160), [0.999, 0.001, 0.0], args=(beta, gamma), t_eval=t, rtol=1e-8)
+s, i, r = sol.y
+
+fig, ax = plt.subplots(figsize=(7, 3.6))
+ax.plot(t, s, label="S (susceptible)")
+ax.plot(t, i, label="I (infectious)")
+ax.plot(t, r, label="R (removed)")
+ax.axhline(gamma / beta, color="gray", ls=":", lw=1)
+ax.set_xlabel("time (days)")
+ax.set_ylabel("fraction of the population")
+ax.legend(frameon=False)
+ax.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+### The model is well posed
+
+A model of fractions must keep them between 0 and 1. This is not automatic for an ODE, and it is worth checking once.
+
+::: {.callout-important}
+## Proposition (invariance of the triangle)
+The triangle $\mathcal T = \{(S, I) : S \ge 0,\ I \ge 0,\ S + I \le 1\}$ is positively invariant for @eq-sir: a solution that starts in $\mathcal T$ stays in $\mathcal T$ and exists for all $t \ge 0$ [@hethcote2000mathematics, Section 2.3].
+:::
+
+*Proof.* The right-hand side is a polynomial, so a unique solution exists for some time (Picard–Lindelöf, session 1). Along it,
+$$
+S(t) = S(0)\exp\Big(-\beta\int_0^t I(s)\,ds\Big) \ge 0, \qquad I(t) = I(0)\exp\Big(\int_0^t \big(\beta S(s) - \gamma\big)\,ds\Big) \ge 0,
+$$
+as you can check by differentiating. Also $\frac{d}{dt}(S + I) = -\gamma I \le 0$, so $S + I \le S(0) + I(0) \le 1$. The solution stays in the compact set $\mathcal T$, so it cannot blow up and exists for all $t \ge 0$. $\square$
 
 ## The SIS model
 
@@ -38,7 +116,31 @@ $$
 \dot S = -\beta S I + \gamma I, \qquad \dot I = \beta S I - \gamma I .
 $$ {#eq-sis}
 
-With $S = 1 - I$ this reduces to one equation, $\dot I = \beta I (1 - I) - \gamma I$, which is a logistic equation for $I$. Its long-run state is a disease-free equilibrium or an endemic equilibrium [@hethcote2000mathematics]. SIS models are used for some bacterial infections and sexually transmitted diseases that do not confer immunity [@keeling2008modeling].
+Since $S + I = 1$, substituting $S = 1 - I$ reduces the model to one equation,
+$$
+\dot I = \beta I(1 - I) - \gamma I = (\beta - \gamma)\, I \left(1 - \frac{I}{1 - \gamma/\beta}\right),
+$$ {#eq-sis-logistic}
+which is the logistic equation of session 1 with growth rate $\beta - \gamma$ and carrying capacity $1 - \gamma/\beta = 1 - 1/R_0$ [@britton2003essential, Section 3.2; @strogatz2024nonlinear, Section 2.3]. Everything about the SIS model therefore follows from what you already know.
+
+::: {.callout-important}
+## Theorem (threshold for the SIS model)
+Let $R_0 = \beta/\gamma$ and $0 < I(0) \le 1$.
+
+- If $R_0 \le 1$, then $I(t) \to 0$ as $t \to \infty$: the disease dies out.
+- If $R_0 > 1$, then $I(t) \to I^* = 1 - 1/R_0$: the disease becomes *endemic*.
+
+[@britton2003essential, Theorem 3.1]
+:::
+
+*Proof.* For $R_0 < 1$, $\dot I \le (\beta - \gamma) I$, so $I(t) \le I(0)e^{(\beta-\gamma)t} \to 0$. For $R_0 = 1$, $\dot I = -\beta I^2$, whose solution $I(t) = I(0)/(1 + \beta I(0) t)$ tends to zero, but only like $1/t$. For $R_0 > 1$, @eq-sis-logistic is logistic with $K = I^* > 0$, and its solution
+$$
+I(t) = \frac{I^*}{1 + \big(I^*/I(0) - 1\big)e^{-(\beta-\gamma)t}}
+$$
+tends to $I^*$. $\square$
+
+As $R_0$ crosses 1, the endemic equilibrium $I^* = 1 - 1/R_0$ passes through the disease-free equilibrium $I = 0$ and the two exchange stability. This is a *transcritical bifurcation* [@strogatz2024nonlinear, Section 3.2], the second of the bifurcations in the explorer of session 4. At $R_0 = 1$ the decay is algebraic rather than exponential: the critical slowing down you met at the saddle-node appears here too.
+
+SIS models are used for some bacterial infections and sexually transmitted diseases that do not confer immunity [@keeling2008modeling; @hethcote2000mathematics].
 
 ## Assumptions
 
@@ -47,15 +149,58 @@ Each assumption is a simplification you should be able to defend or replace.
 - **Well mixed.** Every individual is equally likely to meet every other. Real contacts are structured by households, schools, age and geography.
 - **Constant rates.** $\beta$ and $\gamma$ do not change in time. Seasons, behaviour change and interventions all change $\beta$.
 - **Closed population.** No births, deaths or migration during the outbreak. This is reasonable for a short epidemic, not for an endemic disease over decades.
-- **Exponential infectious period.** Recovery happens at a constant rate, so some people recover almost immediately and others stay infectious for a long time.
-- **Deterministic and continuous.** Fractions change smoothly. This fails at the start of an outbreak, when there are only a few cases and chance matters.
+- **Exponential infectious period.** Recovery happens at a constant rate, so some people recover almost immediately and others stay infectious for a long time. Real infectious periods are much less variable.
+- **Infectious at once.** There is no latent period between infection and infectiousness.
+- **Deterministic and continuous.** Fractions change smoothly. This fails at the start of an outbreak, when there are only a few cases and chance matters: an outbreak with $R_0 > 1$ can still die out by chance.
+
+[SIR Extensions](sir-extensions.qmd) relaxes these assumptions one at a time. Some conclusions survive the relaxation and some do not; knowing which is part of using the model well.
+
+## Exercises
 
 ::: {.callout-note}
-## Exercise
-In @eq-sir, show that $S(t)$ is decreasing and $R(t)$ is increasing for all $t$. Can $I(t)$ increase?
+## Exercise 1 (in class)
+In @eq-sir, show that $S(t)$ is decreasing and $R(t)$ is increasing for all $t$. Can $I(t)$ increase? When?
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Solution
-$\dot S = -\beta S I \le 0$ and $\dot R = \gamma I \ge 0$ because $S, I \ge 0$. $\dot I = I(\beta S - \gamma)$ is positive when $S > \gamma/\beta$. So $I$ grows while the susceptible fraction is above $\gamma/\beta$, then decreases. This threshold is the subject of the next page.
+$\dot S = -\beta S I \le 0$ and $\dot R = \gamma I \ge 0$ because $S, I \ge 0$. $\dot I = I(\beta S - \gamma)$ is positive when $S > \gamma/\beta$. So $I$ grows while the susceptible fraction is above $\gamma/\beta = 1/R_0$, then decreases. This threshold is the subject of the next page.
 :::
+
+::: {.callout-note}
+## Exercise 2
+Write the SIR model for the *numbers* $S, I, R$ (not fractions) in two ways: with frequency-dependent transmission $\beta SI/N$, and with density-dependent transmission $\tilde\beta S I$. Show that both give @eq-sir for the fractions, and find the relation between $\beta$ and $\tilde\beta$. Why does the distinction matter when comparing towns of different sizes?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+With $s = S/N$ etc., frequency dependence gives $\dot s = -\beta s i$ directly. Density dependence gives $\dot s = -\tilde\beta N s i$, the same equation with $\beta = \tilde\beta N$. In the frequency-dependent model the number of contacts per person does not depend on $N$, so $R_0 = \beta/\gamma$ is the same in a village and a city. In the density-dependent model contacts grow with population size, $R_0 = \tilde\beta N/\gamma$, and there is a critical population size $N_c = \gamma/\tilde\beta$ below which the disease cannot invade. @britton2003essential, Section 3.3, uses the density-dependent form, which is why his $R_0$ contains $N$.
+:::
+
+::: {.callout-note}
+## Exercise 3
+Take $\beta = 0.105$ and $\gamma = 0.1$ per day in the SIS model. Compute $I^*$ and the time constant $1/(\beta - \gamma)$ of the approach to it. Compare with $\beta = 0.3$. What happens to the time constant as $R_0 \to 1^+$, and which idea from session 4 does this illustrate?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+For $\beta = 0.105$: $R_0 = 1.05$, $I^* = 1 - 1/1.05 \approx 0.048$, and $1/(\beta - \gamma) = 200$ days. For $\beta = 0.3$: $I^* = 2/3$ and the time constant is 5 days. The linearization of @eq-sis-logistic at $I^*$ has eigenvalue $-(\beta - \gamma)$, which tends to zero as $R_0 \to 1^+$: the time constant diverges. This is critical slowing down near a (transcritical) bifurcation.
+:::
+
+::: {.callout-note}
+## Exercise 4
+Show that the disease-free state $(S, I) = (1, 0)$ of the SIR model is an equilibrium, and that in fact every point $(S, 0)$ is. Compute the Jacobian of the $(S, I)$ system at $(S^*, 0)$. Which equilibria are stable, in which sense?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+If $I = 0$ both right-hand sides vanish, for any $S$. The Jacobian of $(-\beta SI,\ \beta SI - \gamma I)$ is
+$$
+J = \begin{pmatrix} -\beta I & -\beta S \\ \beta I & \beta S - \gamma \end{pmatrix}, \qquad J(S^*, 0) = \begin{pmatrix} 0 & -\beta S^* \\ 0 & \beta S^* - \gamma \end{pmatrix},
+$$
+with eigenvalues $0$ (along the line of equilibria) and $\beta S^* - \gamma$. Equilibria with $S^* < 1/R_0$ attract small perturbations in $I$, but not to themselves: the perturbed solution ends at a nearby point of the line. They are stable but not asymptotically stable. Equilibria with $S^* > 1/R_0$ are unstable [@britton2003essential, Example 3.2 and Theorem 3.3].
+:::
+
+## Next
+
+[The Reproduction Number](reproduction-number.qmd){.btn .btn-primary}

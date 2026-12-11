@@ -1,10 +1,10 @@
 ---
 title: "Fitting an Epidemic to Data"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 6"
 format: html
 ---
 
-You now estimate $\beta$ and $\gamma$ from a time series of daily new cases. This is your first parameter estimation problem of the course.
+You now estimate $\beta$ and $\gamma$ from a time series of daily new cases. This is the first parameter estimation problem of the course. It raises two questions that will come back whenever a model meets data: which parameters do the data actually determine, and how should the result be reported?
 
 ## The data
 
@@ -22,13 +22,29 @@ print("Synthetic data:", synthetic, "| days:", len(days), "| total cases:", int(
 
 ## The observation model
 
-The SIR model predicts fractions. The data are counts of new infections per day. The expected number of new cases on day $d$ is
-
+The SIR model predicts fractions. The data are counts of new infections per day. A model for data has two parts: the *process model* (the ODE) and the *observation model*, which says how the measured quantity relates to the state. Here the expected number of new cases on day $d$ is
 $$
-\mu_d = N\,\bigl(S(d-1) - S(d)\bigr),
-$$
+\mu_d(\theta) = N\,\bigl(S(d-1) - S(d)\bigr), \qquad \theta = (\beta, \gamma, i_0),
+$$ {#eq-obs}
+the number of people who left the susceptible class during that day, with $i_0 = I(0)$ the initial infected fraction. `sir_incidence(days, beta, gamma, i0, N)` computes $\mu_d$. The synthetic counts are drawn as $c_d \sim \operatorname{Poisson}\bigl(\mu_d e^{\sigma Z_d}\bigr)$ with $Z_d$ standard normal and $\sigma = 0.2$, which mimics day-to-day reporting fluctuations larger than pure counting noise.
 
-the number of people who left the susceptible class during that day. `sir_incidence(days, beta, gamma, i0, N)` computes $\mu_d$.
+Real case counts differ from @eq-obs in at least two ways: only a fraction of infections is reported, and reports are delayed. A constant reporting fraction $\rho$ multiplies $\mu_d$ and is indistinguishable from a smaller population $N$; this is one source of the identifiability problem below.
+
+## Least squares
+
+::: {.callout-important}
+## Definition (nonlinear least squares)
+Given observations $c_1, \dots, c_n$, a model prediction $\mu_d(\theta)$ and a transformation $g$, the least squares estimator is
+$$
+\hat\theta = \arg\min_{\theta} \; \mathcal L(\theta), \qquad \mathcal L(\theta) = \sum_{d=1}^{n} \bigl(g(\mu_d(\theta)) - g(c_d)\bigr)^2 .
+$$
+If the transformed observations are $g(c_d) = g(\mu_d(\theta)) + \varepsilon_d$ with independent Gaussian errors of constant variance, $\hat\theta$ is the maximum likelihood estimator [@seber1989nonlinear].
+:::
+
+The model is nonlinear in $\theta$, so there is no closed-form solution; `scipy.optimize.least_squares` minimizes $\mathcal L$ iteratively from an initial guess [@virtanen2020scipy]. Two choices matter.
+
+- **The transformation $g$.** For Poisson counts, $\operatorname{Var}(c_d) = \mu_d$, so the large counts near the peak would dominate an untransformed fit. The delta method gives $\operatorname{Var}\sqrt{c_d} \approx \bigl(\tfrac{1}{2\sqrt{\mu_d}}\bigr)^2 \mu_d = \tfrac14$, independent of $\mu_d$. This is the square-root variance-stabilizing transformation; @anscombe1948transformation showed that $\sqrt{c + 3/8}$ is slightly better for small counts. For multiplicative noise the logarithm stabilizes the variance instead, and @castro2020turning fit their data in logarithmic scale for this reason (p. 26195).
+- **The parametrization.** Rates and population sizes are positive and range over orders of magnitude. Searching over $\log\theta$ keeps them positive and makes the problem better scaled.
 
 ## Prediction
 
@@ -51,8 +67,6 @@ print(f"slope of log(cases) for days 5 to 30: {slope:.3f} per day")
 :::
 
 ## Implementation
-
-Least squares chooses the parameters that minimize $\sum_d (\sqrt{\mu_d} - \sqrt{c_d})^2$, where $c_d$ are the observed counts. The square root reduces the weight of the large counts near the peak, since count noise grows with the mean.
 
 ::: {.callout-note}
 ## Exercise
@@ -119,13 +133,60 @@ plt.tight_layout()
 plt.show()
 ```
 
-## Validation
+## Verification
 
-With the full curve, the fit should recover values close to $\beta = 0.3$, $\gamma = 0.1$. Check the residuals: they should look like noise, with no systematic pattern before or after the peak.
+With synthetic data, verification of the fitting code is possible because the truth is known. With the full curve and $N$ fixed, the fit should recover values close to $\beta = 0.3$, $\gamma = 0.1$. Check the residuals $\sqrt{\mu_d(\hat\theta)} - \sqrt{c_d}$: they should look like noise, with no systematic pattern before or after the peak. A run of positive residuals followed by a run of negative ones would mean that the model misses a feature of the data.
 
 ## Experiment: identifiability
 
-A parameter is identifiable if the data determine it. Now treat the population size $N$ as unknown too (`fit_population=True`); in a real epidemic you rarely know how many people can actually be reached. Fit only the first $T$ days for several values of $T$.
+::: {.callout-important}
+## Definition (identifiability)
+Let $y(t;\theta)$ be the noise-free model output for parameters $\theta$.
+
+- $\theta$ is **structurally identifiable** if $y(t;\theta) = y(t;\theta')$ for all $t$ implies $\theta = \theta'$ [@bellman1970structural]. It is a property of the model and the observation, before any data are collected.
+- A parameter is **practically identifiable** from a given finite, noisy data set if its confidence interval is finite. A structurally identifiable parameter can be practically non-identifiable when the data contain little information about it [@raue2009structural].
+:::
+
+The exponential phase of an epidemic is the standard example of practical non-identifiability.
+
+::: {.callout-important}
+## Proposition (what the exponential phase determines)
+While $S \approx 1$, the incidence of the SIR model is
+$$
+\mu_d \approx A\, e^{r d}, \qquad r = \beta - \gamma, \qquad A = \frac{\beta N i_0\,(1 - e^{-r})}{r}.
+$$
+Any two parameter sets $(\beta, \gamma, i_0, N)$ with the same $r$ and the same $A$ produce the same early incidence.
+:::
+
+*Proof.* With $S \approx 1$, $\dot I = rI$, so $I(t) = i_0 e^{rt}$ and $-\dot S = \beta S I \approx \beta i_0 e^{rt}$. Integrating over day $d$, $\mu_d = N\int_{d-1}^{d} \beta i_0 e^{rt}\,dt = \frac{\beta N i_0}{r}\bigl(e^{rd} - e^{r(d-1)}\bigr) = A e^{rd}$. $\square$
+
+Four unknowns, two numbers determined: the early data fix the growth rate and the size of the seed, and leave a two-dimensional family of parameter sets that fit equally well. In particular, they do not fix $R_0 = \beta/\gamma$. @fig-nonident shows three epidemics with the same $r$ and $A$ but $R_0 = 1.5$, 3 and 10, all with $N$ known.
+
+```{python}
+#| label: fig-nonident
+#| fig-cap: "Three SIR epidemics with the same early growth rate (beta - gamma = 0.2 per day) and the same initial incidence, but R0 = 1.5, 3 and 10 (N = 10^6 in all three). Left: log scale; the curves coincide for about a month. Right: linear scale; peak time and height differ widely."
+#| fig-width: 8
+#| fig-height: 3.2
+dd = np.arange(1, 121)
+fig, axs = plt.subplots(1, 2, figsize=(8, 3.2))
+for r0, color in [(1.5, "tab:blue"), (3.0, "tab:red"), (10.0, "tab:green")]:
+    gam = 0.2 / (r0 - 1)
+    bet = r0 * gam
+    mu = sir_incidence(dd, bet, gam, 0.3e-5 / bet, N)   # same beta * i0
+    for ax in axs:
+        ax.plot(dd, mu, color=color, label=f"R0 = {r0:g}")
+axs[0].set_yscale("log")
+axs[0].set_ylim(1, 2e5)
+for ax in axs:
+    ax.axvspan(0, 30, color="0.92", zorder=0)
+    ax.set_xlabel("Day")
+axs[0].set_ylabel("New cases")
+axs[1].legend(frameon=False)
+plt.tight_layout()
+plt.show()
+```
+
+In practice $N$ is not known either; the number of people the epidemic can actually reach, and the fraction of them that is reported, are uncertain. Now treat the population size $N$ as unknown too (`fit_population=True`) and fit only the first $T$ days for several values of $T$.
 
 ```{python}
 print(" T   beta-gamma    R0          N")
@@ -134,10 +195,123 @@ for T in [20, 30, 40, 60, 90, 120]:
     print(f"{T:3d}   {f['beta'] - f['gamma']:.3f}      {f['r0']:8.2f}   {f['population']:.3g}")
 ```
 
-The growth rate $\beta - \gamma$ is close to the true 0.2 for every $T$. $R_0$ and $N$ are not: before and around the peak (near day 55), the fit can return values far from the truth, including very large $R_0$ with a small $N$, and these fits have a lower cost than the true parameters. During exponential growth $I(t) \approx I(0)e^{(\beta-\gamma)t}$, so very different combinations of $\beta$, $\gamma$ and $N$ produce almost the same curve. Only the decline of the epidemic pins them down.
+The growth rate $\beta - \gamma$ is close to the true 0.2 for every $T$. $R_0$ and $N$ are not: before and around the peak (near day 55), the fit can return values far from the truth, including very large values of $R_0$, and these fits have a lower cost than the true parameters. This is the proposition at work. Only the bending of the curve, when the depletion of susceptibles starts to matter, carries information about $R_0$ and $N$ separately, and that information arrives near the peak. The SIR model with incidence data is structurally identifiable; on early data it is practically non-identifiable. @castro2020turning make the same point about SIR-like models fitted to COVID-19 data: many parameter sets, often a continuum, fit the data (p. 26194).
+
+## The time-varying reproduction number
+
+$R_0$ describes a fully susceptible population at the start. During an epidemic the relevant quantity changes in time.
+
+::: {.callout-important}
+## Definition (time-varying reproduction number)
+The (instantaneous) reproduction number $R_t$ is the average number of secondary infections that an individual infectious at time $t$ would cause if conditions remained as they are at time $t$ [@cori2013new; @gostic2020practical]. In the SIR model, $R_t = R_0 S(t)$.
+:::
+
+$R_t$ is linked to the observable growth rate through the generation interval, the time between the infection of a case and the infection of the person it infects.
+
+::: {.callout-important}
+## Proposition (growth rate and reproduction number)
+Let $j(t)$ be the incidence of new infections and $w(\tau)$ the density of the generation interval. If $j(t) = R \int_0^\infty j(t - \tau) w(\tau)\,d\tau$ (the renewal equation) and $j$ grows like $e^{rt}$, then
+$$
+\frac{1}{R} = \int_0^\infty e^{-r\tau} w(\tau)\,d\tau .
+$$
+For the SIR model, $w(\tau) = \gamma e^{-\gamma\tau}$, and $R = 1 + r/\gamma$ [@wallinga2007generation].
+:::
+
+*Proof.* Substitute $j(t) = j_0 e^{rt}$ in the renewal equation and divide by $j_0 e^{rt}$. For the SIR model, an individual infected at time $0$ is still infectious at time $\tau$ with probability $e^{-\gamma\tau}$ and infects at rate $\beta S$, so its infections occur at times with density proportional to $e^{-\gamma\tau}$, which normalized is $\gamma e^{-\gamma\tau}$; then $j(t) = \beta S(t) \int_0^\infty j(t-\tau) e^{-\gamma\tau}\,d\tau = R_0 S(t) \int_0^\infty j(t-\tau)\,\gamma e^{-\gamma\tau}\,d\tau$, which also shows $R_t = R_0 S(t)$. Finally $\int_0^\infty e^{-r\tau}\gamma e^{-\gamma\tau}\,d\tau = \gamma/(\gamma + r)$. $\square$
+
+The proposition restates the identifiability problem: the data give $r$, but turning $r$ into $R$ needs the generation interval, here $1/\gamma$, which the early incidence does not determine. Epidemiologists therefore estimate the generation interval from contact-tracing data and treat it as known. With $w$ known, @cori2013new estimate $R_t$ from the discrete renewal equation $c_t \sim \operatorname{Poisson}\bigl(R_t \Lambda_t\bigr)$, $\Lambda_t = \sum_{s \ge 1} w_s c_{t-s}$, assuming $R_t$ constant over a window of $\tau$ days. A gamma prior with shape $a$ and scale $b$ gives a gamma posterior with mean
+$$
+\mathbb E[R_t \mid \text{data}] = \frac{a + \sum_{k=t-\tau+1}^{t} c_k}{1/b + \sum_{k=t-\tau+1}^{t} \Lambda_k}.
+$$
+@fig-rt applies this estimator to the synthetic data with the true generation interval.
+
+```{python}
+#| label: fig-rt
+#| fig-cap: "Estimate of R_t from the synthetic incidence (Cori et al. method, 7-day window, gamma prior with shape 1 and scale 5, generation interval geometric on whole days with mean 10 days). Each estimate is plotted at the centre of its window. Shaded: 95% credible interval. Dashed: true R_t = R0 S(t)."
+#| fig-width: 7
+#| fig-height: 3.3
+from scipy.integrate import solve_ivp
+from scipy.stats import gamma as gamma_dist
+
+from amlab.epidemics import sir_rhs
+
+g_rate, window, a_prior, b_prior = 0.1, 7, 1.0, 5.0
+s_ = np.arange(1, 81)
+w = (1 - g_rate) ** (s_ - 1)   # geometric distribution on 1, 2, ... days, mean 1/g_rate
+w /= w.sum()
+lam = np.zeros(len(cases))
+for k in range(1, len(cases)):
+    m = min(k, len(w))
+    lam[k] = np.dot(w[:m], cases[k - 1::-1][:m])
+
+t_rt, mean, lo, hi = [], [], [], []
+for k in range(window + 10, len(cases)):
+    shape = a_prior + cases[k - window + 1:k + 1].sum()
+    scale = 1 / (1 / b_prior + lam[k - window + 1:k + 1].sum())
+    t_rt.append(days[k] - (window - 1) / 2)   # centre of the window
+    mean.append(shape * scale)
+    lo.append(gamma_dist.ppf(0.025, shape, scale=scale))
+    hi.append(gamma_dist.ppf(0.975, shape, scale=scale))
+
+fig, ax = plt.subplots(figsize=(7, 3.3))
+ax.fill_between(t_rt, lo, hi, color="tab:blue", alpha=0.25, lw=0)
+ax.plot(t_rt, mean, "tab:blue", label="estimate")
+if synthetic:
+    true = solve_ivp(sir_rhs, (0, days[-1]), [1 - 1e-5, 1e-5, 0], args=(0.3, 0.1),
+                     t_eval=days, rtol=1e-8)
+    ax.plot(days, 3 * true.y[0], "k--", label="true R0 S(t)")
+ax.axhline(1, color="gray", lw=0.8)
+ax.set_xlabel("Day")
+ax.set_ylabel("R_t")
+ax.legend(frameon=False)
+plt.tight_layout()
+plt.show()
+```
+
+The estimate tracks the truth. It crosses 1 when $S = 1/R_0$, which is when the prevalence $I$ peaks, a few days after the peak of the incidence. It is not exact: the window averages $R_t$ over a week, and daily data force a discrete approximation of the generation interval; both introduce small biases [@gostic2020practical]. Above all, $R_t$ is a statement about the *present*, not a forecast: it says whether the epidemic is growing now, not when it will stop.
+
+## Interpretation
+
+The full curve determines the parameters; the early curve determines only the growth rate. This is not a defect of the fitting algorithm. Every method, Bayesian or frequentist, faces the same flat directions in parameter space, because they are a property of the model and the information in the data. A good fit to early data is therefore weak evidence about the future, which is the lesson of session 1 in a new form.
 
 ## Limitations
 
 - The fit assumes the SIR model is correct. Real outbreaks involve interventions that change $\beta$ in time.
-- Reported cases are a variable, unknown fraction of true infections.
-- Least squares gives a point estimate. Quantifying uncertainty needs bootstrap or Bayesian methods, as in @castro2020turning.
+- Reported cases are a variable, unknown fraction of true infections, with delays between infection and report.
+- Least squares gives a point estimate. Quantifying uncertainty needs a bootstrap [@efron1979bootstrap] or a Bayesian fit, as in @castro2020turning; @chowell2017fitting gives a practical introduction to both for epidemic models.
+
+## Exercises
+
+::: {.callout-note}
+## Exercise 1
+Let $c_d \sim \operatorname{Poisson}(\mu_d)$. Write the log-likelihood $\ell(\theta)$ of the data and show that maximizing it is not equivalent to least squares on the raw counts. Which observations does the least squares fit on raw counts overweight?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$\ell(\theta) = \sum_d \bigl(c_d \ln \mu_d(\theta) - \mu_d(\theta) - \ln c_d!\bigr)$. Its gradient is $\sum_d (c_d - \mu_d)\,\nabla\mu_d / \mu_d$: each residual is divided by $\mu_d$, the variance of $c_d$. Least squares on raw counts has gradient proportional to $\sum_d (c_d - \mu_d)\,\nabla\mu_d$, without the division, so it overweights the days with large counts, near the peak. The square-root transformation approximately restores the weighting of the likelihood.
+:::
+
+::: {.callout-note}
+## Exercise 2
+Using the proposition on the exponential phase, show that early data determine the *number* of initially infected people $N i_0$ only in combination with $\beta$. If the reporting fraction $\rho$ is unknown, which combination is determined?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+The early incidence depends on $r$ and $A = \beta N i_0 (1 - e^{-r})/r$. With $r$ known, the data fix $\beta N i_0$, not $N i_0$. With reported cases $\rho\mu_d$, the data fix $\rho \beta N i_0$. Neither $\rho$ nor $N$ nor $\beta$ can be separated from the others using the exponential phase alone.
+:::
+
+::: {.callout-note}
+## Exercise 3
+Early in an outbreak cases double every 4 days. Estimate $R_0$ if the mean infectious period is 5 days, and again if it is 10 days. What does the comparison say about reporting $R_0$ from growth data alone?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$r = \ln 2/4 \approx 0.173$ per day. With $1/\gamma = 5$ days, $R_0 = 1 + r/\gamma \approx 1.87$; with $1/\gamma = 10$ days, $R_0 \approx 2.73$. The same growth curve is compatible with very different $R_0$, and hence very different final sizes and herd immunity thresholds. An estimate of $R_0$ from growth data is only as good as the independent estimate of the generation interval behind it [@wallinga2007generation].
+:::
+
+## Next
+
+[Predicting the Peak](peak-prediction.qmd){.btn .btn-primary}

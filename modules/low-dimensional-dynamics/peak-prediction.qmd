@@ -1,14 +1,30 @@
 ---
 title: "Predicting the Peak"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 6"
 format: html
 ---
 
-Given the data up to today, can you predict when the epidemic curve will peak? Castro, Ares, Cuesta and Manrubia argue that during the expansion phase you cannot: the time of the turning point cannot be determined with certainty before it is reached, there is only a short horizon for reliable prediction, and this persists even in error-free synthetic data [@castro2020turning]. They reach this conclusion with an SIR model extended by confinement and a Bayesian fit to COVID-19 data from Spain. Here you reproduce the main effect with the plain SIR model.
+Given the data up to today, can you predict when the epidemic curve will peak? Castro, Ares, Cuesta and Manrubia argue that during the expansion phase you cannot: the time of the turning point cannot be determined with certainty before it is reached, there is only a short horizon for reliable prediction, and this persists even in error-free synthetic data [@castro2020turning, p. 26190]. They reach this conclusion with an SIR model extended by confinement and a Bayesian fit to COVID-19 data from Spain. Here you first reproduce the main effect with the plain SIR model, and then study their model.
 
 ## Prediction
 
 Before you run the experiment, write down how many days of data you think you need to predict the peak day within $\pm 3$ days, for an epidemic that peaks around day 55.
+
+A rough calculation tells you what to expect. The peak of $I$ occurs when $S = 1/R_0$, that is, when about $N(1 - 1/R_0)$ people have been infected. If growth stayed exponential until then, with rate $r = \beta - \gamma$ and $N i_0$ initially infected people, cumulative infections would be about $(\beta N i_0/r)\,e^{rt}$, and the peak would come at
+$$
+t_{\text{peak}} \approx \frac{1}{r}\ln\!\left(\frac{r\,N(1 - 1/R_0)}{\beta N i_0}\right).
+$$ {#eq-tpeak}
+This overestimates the cumulative count near the peak, because growth slows before it, but it shows the structure of the problem. The early data fix $r$ and $\beta N i_0$ (see [Fitting an Epidemic to Data](fitting-epidemic-data.qmd)). They do not fix $N(1 - 1/R_0)$, the number of people the epidemic must infect before it turns. An uncertainty by a factor $k$ in that number becomes an uncertainty of $\ln k / r$ days in the peak time: with $r = 0.2$ per day, a factor of 10 is worth about 12 days.
+
+::: {.callout-note}
+## Exercise
+Evaluate @eq-tpeak for the synthetic epidemic ($\beta = 0.3$, $\gamma = 0.1$, $N = 10^6$, $i_0 = 10^{-5}$) and compare with the true peak of the incidence, around day 55.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$r = 0.2$, $N(1 - 1/R_0) \approx 6.7 \times 10^5$ and $\beta N i_0 = 3$. Then $t_{\text{peak}} \approx 5 \ln(0.2 \times 6.7\times10^5/3) = 5\ln(4.4\times 10^4) \approx 53$ days. The estimate is close to the true value, but its value lies in showing how the peak time depends on quantities the early data do not determine.
+:::
 
 ## Implementation
 
@@ -54,22 +70,93 @@ plt.tight_layout()
 plt.show()
 ```
 
-## Validation
+## Verification
 
-After the peak ($T = 60$ and $T = 70$) the predictions cluster around the true peak. This confirms that the fitting code works when the data contain enough information.
+After the peak ($T = 60$ and $T = 70$) the predictions cluster around the true peak. This confirms that the fitting code works when the data contain enough information, so the spread before the peak is a property of the problem, not a bug.
+
+## Experiment: an SIR model with confinement
+
+@castro2020turning add a compartment $C$ of susceptible individuals who are confined and therefore cannot be infected. Susceptibles enter confinement at rate $q$ and leave it at rate $p$; infected individuals recover at rate $r$ or die at rate $\mu$:
+$$
+\dot S = -\beta \frac{SI}{N} - qS + pC, \quad \dot C = qS - pC, \quad \dot I = \beta\frac{SI}{N} - (r + \mu) I, \quad \dot R = rI, \quad \dot D = \mu I .
+$$ {#eq-scir}
+They call it the SCIR model. Its basic reproduction number is $R_0 = \beta/(r + \mu)$.
+
+::: {.callout-important}
+## Proposition (SCIR in the early phase; @castro2020turning, Eqs. 1–3)
+Suppose confinement starts at $t = 0$ with $S(0) = N$, $C(0) = 0$, and that $I \ll N$, so the term $\beta SI/N$ can be neglected in the equation for $S$. Then
+$$
+I(t) = I_0 \exp\Bigl\{\bigl[R_0^*(t) - 1\bigr](r + \mu)\,t\Bigr\}, \qquad
+R_0^*(t) = \frac{R_0}{q + p}\left(p + q\,\frac{1 - e^{-(q+p)t}}{(q+p)t}\right).
+$$
+$R_0^*(t)$ decreases from $R_0$ to $R_0^*(\infty) = R_0\, p/(q+p)$. Confinement inhibits the epidemic if $R_0^*(\infty) < 1$; otherwise it only slows it down. When it inhibits the epidemic, $I$ peaks at
+$$
+t_{\max} = \frac{1}{p+q}\ln\frac{\beta q}{(r+\mu)(p+q) - \beta p}.
+$$
+:::
+
+*Proof.* Neglecting infections, $S + C = N$ and $\dot S = -(q+p)S + pN$, so $S(t)/N = \bigl(p + q e^{-(q+p)t}\bigr)/(q+p)$. Then $\dot I / I = \beta S(t)/N - (r + \mu)$, and integrating,
+$$
+\ln\frac{I(t)}{I_0} = \frac{\beta}{q+p}\left(pt + q\frac{1 - e^{-(q+p)t}}{q+p}\right) - (r+\mu)t = \bigl[R_0^*(t) - 1\bigr](r+\mu)t .
+$$
+The peak is where $\dot I = 0$, that is $\beta S(t)/N = r + \mu$, which gives $q e^{-(q+p)t} = (r+\mu)(q+p)/\beta - p$ and the formula for $t_{\max}$. It has a solution with $t > 0$ exactly when $(r+\mu)(p+q) > \beta p$, that is $R_0^*(\infty) < 1$. $\square$
+
+The key observation is that the curve bends in both regimes. In the mitigation regime ($R_0^*(\infty) > 1$) the growth rate drops from $(R_0 - 1)(r+\mu)$ to the smaller positive value $(R_0^*(\infty) - 1)(r+\mu)$: the bending is a crossover between two exponential phases, and it cannot be taken as a sign that the epidemic will be controlled [@castro2020turning, p. 26191]. @fig-scir shows four confinement strengths. All four curves bend away from the initial exponential growth; only the two with $R_0^*(\infty) < 1$ eventually turn down. Bending alone does not tell you which kind of curve you are on.
+
+```{python}
+#| label: fig-scir
+#| fig-cap: "Linearized SCIR solution I(t)/I0 after confinement starts, with beta = 0.425, p = 0.007 and r + mu = 0.021 per day (the median values of Castro et al., Fig. 4) and four confinement rates q. The threshold R0*(inf) = 1 is at q = p(R0 - 1), about 0.135 per day. All curves bend; only two of them turn."
+#| fig-width: 7
+#| fig-height: 3.6
+beta, p, rm = 0.425, 0.007, 0.021
+R0 = beta / rm
+t = np.linspace(1e-6, 120, 600)
+fig, ax = plt.subplots(figsize=(7, 3.6))
+for q in [0.062, 0.10, 0.17, 0.25]:
+    r_star = R0 / (q + p) * (p + q * (1 - np.exp(-(q + p) * t)) / ((q + p) * t))
+    ax.plot(t, np.exp((r_star - 1) * rm * t), label=f"q = {q}, R0*(inf) = {R0 * p / (q + p):.2f}")
+ax.set_yscale("log")
+ax.set_xlabel("Days since confinement started")
+ax.set_ylabel("I(t) / I0")
+ax.legend(frameon=False, fontsize=8)
+plt.tight_layout()
+plt.show()
+```
+
+::: {.callout-note}
+## Exercise
+With the parameters of @fig-scir, find the confinement rate $q_c$ at the inhibition threshold, and the peak time $t_{\max}$ for $q = 0.17$ and $q = 0.25$. How sensitive is $t_{\max}$ to $q$ near $q_c$?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$R_0 = 0.425/0.021 \approx 20.2$ and $q_c = p(R_0 - 1) \approx 0.135$ per day. The formula gives $t_{\max} \approx 26$ days for $q = 0.17$ and $t_{\max} \approx 15$ days for $q = 0.25$; for $q = 0.14$, just above the threshold, it gives about 43 days. As $q \to q_c^+$ the denominator $(r+\mu)(p+q) - \beta p$ goes to zero and $t_{\max} \to \infty$: near the threshold a small error in $q$ produces an arbitrarily large error in the peak time. This is why @castro2020turning find the forecast most uncertain for regions close to the threshold (p. 26192).
+
+```{python}
+qc = p * (R0 - 1)
+print(f"q_c = {qc:.3f}")
+for q in [0.14, 0.17, 0.25]:
+    print(f"q = {q}: t_max = {np.log(beta * q / (rm * (p + q) - beta * p)) / (p + q):.1f} days")
+```
+:::
 
 ## Interpretation
 
-Before the peak, the predictions spread over several weeks, even though the model is exactly right and only the reporting noise differs. The reason is the identifiability problem from [Fitting an Epidemic to Data](fitting-epidemic-data.qmd): the rising part of the curve fixes $\beta - \gamma$ but not $R_0$ or $N$, and the peak time depends on those. Castro et al. show that this sensitivity is a property of exponential growth, and conclude that forecasts should be given as probabilities of different outcomes, not as a single date [@castro2020turning].
+Before the peak, the predictions of @fig-peak spread over several weeks, even though the model is exactly right and only the reporting noise differs. The reason is the identifiability problem from [Fitting an Epidemic to Data](fitting-epidemic-data.qmd): the rising part of the curve fixes $\beta - \gamma$ but not $R_0$ or $N$, and by @eq-tpeak the peak time depends on those through a logarithm that is multiplied by $1/r$.
+
+Castro et al. find the same with real data and a better model. Fitting the Spanish data up to 29 March 2020, the posterior predicted that confinement would inhibit the epidemic in only 26% of cases and merely slow it down in the remaining 74%, and the 2.5% and 97.5% quantiles of the fit gave almost opposite futures (p. 26192). With error-free synthetic data generated by their own model, the fan of compatible trajectories was still wide (Fig. 4, p. 26193), and adding data points did not necessarily reduce the uncertainty (p. 26193). They conclude that only probabilities of different outcomes can be given with confidence, as in weather forecasts (p. 26190).
+
+The comparison with weather is deliberate. Lorenz showed that a deterministic system can be unpredictable because small differences in the initial state are amplified exponentially [@lorenz1963deterministic]. Epidemics are not chaotic, but in the expansion phase small differences in the *parameters* are amplified exponentially in the same way [@castro2020turning, p. 26190].
 
 ## Limitations
 
-- The model used for the fit is the model that generated the data. With real data the model is also wrong, which adds uncertainty.
+- In the SIR experiment the model used for the fit is the model that generated the data. With real data the model is also wrong, which adds uncertainty.
 - Least squares with ten noise realizations is a rough substitute for a proper uncertainty analysis such as the Bayesian fit of @castro2020turning.
+- The SCIR proposition uses the approximation $I \ll N$. When a large fraction of the population is infected, depletion of susceptibles takes over, and the classical SIR mechanism ends the epidemic [@castro2020turning, p. 26193].
 
 ::: {.callout-tip}
 ## Optional extension
-If you have real incidence data, save them as `data/epidemic/cases.csv` (schema in `data/epidemic/README.md`) and repeat the experiment with a moving cut-off. Compare the predicted peaks with the observed one.
+If you have real incidence data, save them as `data/epidemic/cases.csv` (schema in `data/epidemic/README.md`) and repeat the experiment with a moving cut-off. Compare the predicted peaks with the observed one. The data and code of @castro2020turning are public (p. 26195); you can also repeat the experiment with the SCIR model instead of SIR.
 :::
 
 ## Exit question

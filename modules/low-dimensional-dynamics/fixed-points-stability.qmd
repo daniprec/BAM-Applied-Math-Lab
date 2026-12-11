@@ -1,20 +1,41 @@
 ---
 title: "Fixed Points and Stability"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 2"
 format: html
 ---
 
-A one-dimensional model $\dot x = f(x)$ is fully described by the graph of $f$. This page applies that idea to the budworm model $f(x) = rx(1 - x/k) - x^2/(1+x^2)$ from [The Spruce Budworm Model](budworm-model.qmd) [@strogatz2024nonlinear, Chapter 2 and Section 3.7].
+::: {.callout-note}
+## Reading
+- **Compulsory:** @strogatz2024nonlinear, Sections 2.2 (fixed points and stability) and 2.4 (linear stability analysis), and the "Analysis of fixed points" part of Section 3.7.
+- **Recommended:** @ludwig1978qualitative, pp. 317–319 and Fig. 1, where the graphical method below first appears.
+- **Further reading:** @hirsch2013differential, for the general theory of equilibria and linearization in higher dimensions.
+:::
+
+A one-dimensional model $\dot x = f(x)$ is fully described by the graph of $f$. This page applies that idea to the budworm model
+$$
+\dot x = f(x) = rx\left(1 - \frac{x}{k}\right) - \frac{x^2}{1+x^2}, \qquad r, k > 0,
+$$ {#eq-budworm-f}
+from [The Spruce Budworm Model](budworm-model.qmd) [@strogatz2024nonlinear, Chapter 2 and Section 3.7]. Only $x \ge 0$ is biologically meaningful. Since $f(0) = 0$, the half-line $x \ge 0$ is invariant: a trajectory that starts at a positive density can never reach zero or become negative, because by uniqueness it cannot cross the equilibrium $x = 0$.
 
 ## Fixed points
 
-A fixed point (equilibrium) $x^*$ satisfies $f(x^*) = 0$. For the budworm, $x^* = 0$ is always a fixed point. The others satisfy
+::: {.callout-note}
+## Definition (fixed point, stability)
+A *fixed point* (or equilibrium) of $\dot x = f(x)$ is a point $x^*$ with $f(x^*) = 0$; the constant function $x(t) = x^*$ is then a solution. A fixed point is
+
+- **stable** (more precisely, *locally asymptotically stable*) if every solution that starts close enough to $x^*$ stays close and tends to $x^*$ as $t\to\infty$;
+- **unstable** if some solutions starting arbitrarily close to $x^*$ move away from it.
+
+[@strogatz2024nonlinear, Sections 2.2 and 2.4]
+:::
+
+For the budworm, $x^* = 0$ is always a fixed point. Dividing $f(x) = 0$ by $x$, the others satisfy
 
 $$
-r\left(1 - \frac{x}{k}\right) = \frac{x}{1 + x^2}.
+\underbrace{r\left(1-\frac{x}{k}\right)}_{\text{per capita growth}} = \underbrace{\frac{x}{1 + x^2}}_{\text{per capita predation}} .
 $$ {#eq-budworm-fixed}
 
-The left side is the per capita growth rate, a straight line with intercepts $r$ and $k$. The right side is the per capita predation rate. Fixed points are the intersections of the two curves, and there can be one, two or three of them [@strogatz2024nonlinear, Section 3.7; @ludwig1978qualitative, Fig. 1].
+The left side is a straight line with intercepts $r$ (on the vertical axis) and $k$ (on the horizontal axis). The right side is a fixed curve: it rises from $0$, reaches its maximum $1/2$ at $x = 1$ and decays like $1/x$. All the parameters are in the line, none in the curve; that was the purpose of the scaling chosen in [The Spruce Budworm Model](budworm-model.qmd). Changing $r$ rotates the line about $(k, 0)$; changing $k$ moves its foot. Fixed points are the intersections, and there can be one, two or three of them [@strogatz2024nonlinear, Section 3.7; @ludwig1978qualitative, Fig. 1, p. 318].
 
 ```{python}
 #| echo: false
@@ -39,21 +60,57 @@ plt.tight_layout()
 plt.show()
 ```
 
+The picture can be made exact. Multiplying @eq-budworm-fixed by $k(1+x^2)$ gives a cubic,
+$$
+P(x) = -\frac{r}{k}x^3 + r x^2 - \left(1 + \frac{r}{k}\right)x + r = 0 .
+$$ {#eq-budworm-cubic}
+
+::: {.callout-important}
+## Proposition (number of positive fixed points)
+For all $r, k > 0$, the budworm model has either one or three positive fixed points, counted with multiplicity. It has no negative fixed points.
+:::
+
+*Proof.* The coefficients of $P$ have signs $-, +, -, +$: three sign changes. By Descartes' rule of signs, the number of positive roots is $3$ or $1$. For negative roots, $P(-x) = \frac{r}{k}x^3 + r x^2 + (1+\frac rk)x + r$ has no sign changes, so there are none. $\square$
+
+"Counted with multiplicity" matters: at isolated parameter values two of the three roots coincide, and the model then has exactly two distinct positive fixed points. These are the bifurcation points of session 4. Strogatz shows that three positive fixed points are possible only when $k > 3\sqrt 3 \approx 5.2$ [@strogatz2024nonlinear, Section 3.7]; for $k = 10$ they exist when $0.384 < r < 0.560$, approximately. You will compute these boundaries in [Saddle-Node Bifurcation](saddle-node-bifurcation.qmd).
+
 ## Linear stability
 
-Write $x = x^* + \eta$ with $\eta$ small. A Taylor expansion gives $\dot\eta \approx f'(x^*)\,\eta$, so the perturbation grows or decays like $e^{f'(x^*)t}$ [@strogatz2024nonlinear, Section 2.4].
+Write $x = x^* + \eta$ with $\eta$ small. Taylor's theorem gives
+$$
+\dot\eta = f(x^* + \eta) = f(x^*) + f'(x^*)\,\eta + O(\eta^2) = f'(x^*)\,\eta + O(\eta^2),
+$$
+so as long as the quadratic term is negligible, $\eta(t) \approx \eta(0)\,e^{f'(x^*)t}$ [@strogatz2024nonlinear, Section 2.4].
 
-- $f'(x^*) < 0$: the fixed point is stable.
-- $f'(x^*) > 0$: the fixed point is unstable.
-- $f'(x^*) = 0$: linearization is inconclusive; this happens at a bifurcation.
+::: {.callout-important}
+## Theorem (linear stability in one dimension)
+Let $f$ be continuously differentiable and $f(x^*) = 0$.
 
-The time scale of the decay or growth is $1/|f'(x^*)|$. For the budworm,
+- If $f'(x^*) < 0$, then $x^*$ is stable, and nearby solutions approach it at the exponential rate $|f'(x^*)|$.
+- If $f'(x^*) > 0$, then $x^*$ is unstable.
+- If $f'(x^*) = 0$, the test is inconclusive; the fixed point is called *non-hyperbolic*.
+:::
+
+*Proof sketch.* If $f'(x^*) < 0$, by continuity of $f'$ there is $\delta > 0$ with $f' < 0$ on $(x^*-\delta, x^*+\delta)$. By the mean value theorem $f > 0$ on $(x^*-\delta, x^*)$ and $f < 0$ on $(x^*, x^*+\delta)$, so solutions in this interval move monotonically towards $x^*$, and they cannot overshoot because they cannot cross the fixed point. The unstable case is the same with the signs reversed. For $\dot x = x^3$ and $\dot x = -x^3$ the derivative at $0$ vanishes, yet the origin is unstable in the first and stable in the second, so no conclusion is possible in general. $\square$
+
+The number $1/|f'(x^*)|$ is the *characteristic time* of the fixed point: the time a small perturbation needs to shrink (or grow) by a factor $e$. For the budworm,
 
 $$
 f'(x) = r\left(1 - \frac{2x}{k}\right) - \frac{2x}{(1 + x^2)^2}.
-$$
+$$ {#eq-budworm-slope}
 
-At $x^* = 0$, $f'(0) = r > 0$, so the zero state is always unstable. A small budworm population always grows, because predation vanishes faster than growth as $x \to 0$ [@ludwig1978qualitative, p. 317].
+At $x^* = 0$, $f'(0) = r > 0$, so the zero state is always unstable. A small budworm population always grows, because predation vanishes like $x^2$ while growth vanishes like $x$ [@ludwig1978qualitative, p. 317].
+
+Linear stability can also be read without computing derivatives.
+
+::: {.callout-important}
+## Proposition (stability alternates)
+Let $f$ be continuously differentiable with finitely many zeros $x_1 < x_2 < \dots < x_m$, all of them simple ($f'(x_i) \ne 0$). Then the fixed points alternate between stable and unstable along the line.
+:::
+
+*Proof.* Between two consecutive zeros $f$ has constant sign. At a simple zero $f$ changes sign, so the sign of $f$ alternates from one interval to the next. A fixed point is stable when $f$ goes from positive to negative across it, and unstable when it goes from negative to positive. Consecutive fixed points therefore have opposite types. $\square$
+
+For the budworm with three positive fixed points $a < b < c$: $x=0$ is unstable, so $a$ is stable, $b$ unstable and $c$ stable [@strogatz2024nonlinear, Section 3.7]. Strogatz calls $a$ the **refuge** and $c$ the **outbreak** level. Ludwig et al. interpret them as limitation by predators and limitation by food, respectively [@ludwig1978qualitative, p. 320].
 
 ## The phase line
 
@@ -74,7 +131,7 @@ plt.show()
 plt.close()
 ```
 
-The positive fixed points for these values can be computed exactly, since @eq-budworm-fixed is a cubic in $x$.
+The positive fixed points for these values can be computed exactly from @eq-budworm-cubic, and their stability from @eq-budworm-slope.
 
 ```{python}
 from amlab.odes_1d.budworm_analysis import budworm_equilibria, budworm_slope
@@ -82,15 +139,54 @@ from amlab.odes_1d.budworm_analysis import budworm_equilibria, budworm_slope
 x_star = budworm_equilibria(r=0.5, k=10.0)
 for x in x_star:
     s = budworm_slope(x, 0.5, 10.0)
-    print(f"x* = {x:.3f}, f'(x*) = {s:+.3f}, {'stable' if s < 0 else 'unstable'}")
+    label = "stable" if s < 0 else "unstable"
+    print(f"x* = {x:.3f}, f'(x*) = {s:+.3f}, {label}, time scale 1/|f'| = {1 / abs(s):.1f}")
 ```
 
+The characteristic times are of the order of five dimensionless units. With the time unit $A/B \approx 0.65$ years estimated in [The Spruce Budworm Model](budworm-model.qmd), the budworm relaxes to equilibrium in a few years, as the separation of timescales assumed.
+
+## Exercises
+
 ::: {.callout-note}
-## Exercise
-Show that the middle fixed point for $r = 0.5$, $k = 10$ is exactly $x^* = 2$.
+## Exercise 1
+Show that the middle fixed point for $r = 0.5$, $k = 10$ is exactly $x^* = 2$, and find the other two exactly.
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Solution
-Substitute $x = 2$ in @eq-budworm-fixed: the left side is $0.5(1 - 0.2) = 0.4$ and the right side is $2/5 = 0.4$. The other roots of the cubic $-(r/k)x^3 + rx^2 - (1 + r/k)x + r = 0$ are $4 \pm \sqrt{11} \approx 0.683$ and $7.317$.
+Substitute $x = 2$ in @eq-budworm-fixed: the left side is $0.5(1 - 0.2) = 0.4$ and the right side is $2/5 = 0.4$. Multiplying @eq-budworm-cubic by $-20$ gives $x^3 - 10x^2 + 21x - 10 = (x-2)(x^2 - 8x + 5)$, so the other roots are $4 \pm \sqrt{11} \approx 0.683$ and $7.317$.
 :::
+
+::: {.callout-note}
+## Exercise 2
+For $r = 0.5$, $k = 10$, evaluate @eq-budworm-slope at $x^* = 2$ by hand and confirm that it is unstable. How long does a perturbation of size $0.01$ take to grow to size $0.5$, according to the linearization?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$f'(2) = 0.5(1 - 0.4) - 4/25 = 0.3 - 0.16 = 0.14 > 0$, so $x^*=2$ is unstable. The linearization gives $\eta(t) = 0.01\,e^{0.14t}$, which reaches $0.5$ when $t = \ln 50/0.14 \approx 28$ dimensionless units, about 18 years with $A/B \approx 0.65$ years. The linearization is only approximate by the end, since $0.5$ is no longer small; the lab checks the estimate numerically.
+:::
+
+::: {.callout-note}
+## Exercise 3
+Without computing the roots, use the graph of @eq-budworm-fixed to decide how many positive fixed points there are for $k = 10$ and (a) $r = 0.3$, (b) $r = 0.65$. Which stable state does each one represent?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) The line starts at height $0.3$, below the maximum $1/2$ of the curve, so it crosses the rising part of the curve once, at $x \approx 0.32$. After that the line lies below the curve all the way to its foot at $x = 10$ (for example $0.24 < 0.4$ at $x=2$ and $0.21 < 0.3$ at $x=3$), and beyond $x = 10$ the line is negative. So there is one fixed point, a refuge; the outbreak state does not exist. (b) The line starts at $0.65 > 0.5$ and stays above the hump; it crosses the curve once, on the decaying part, at $x \approx 8.14$. This is an outbreak; the refuge does not exist. @fig-intersections shows both cases.
+:::
+
+::: {.callout-note}
+## Exercise 4
+Show that if $k \le 1$ there is exactly one positive fixed point, for every $r > 0$. (*Hint:* compare the line with the curve on $(0, k)$.)
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+On $(0, k] \subset (0, 1]$ the curve $g(x) = x/(1+x^2)$ is strictly increasing, since $g'(x) = (1-x^2)/(1+x^2)^2 > 0$ for $x < 1$. The line $\ell(x) = r(1-x/k)$ is strictly decreasing on the same interval. Since $\ell(0) = r > 0 = g(0)$ and $\ell(k) = 0 < g(k)$, the difference $\ell - g$ is strictly decreasing and changes sign once, so there is exactly one intersection in $(0,k)$. For $x > k$ the line is negative and the curve positive, so there are no further intersections. (The sharp bound is $k > 3\sqrt3$ for three fixed points; see [Saddle-Node Bifurcation](saddle-node-bifurcation.qmd).)
+:::
+
+## Next
+
+[Bistability](bistability.qmd){.btn .btn-primary}

@@ -1,33 +1,47 @@
 ---
 title: "Michaelis-Menten Kinetics"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 3 (laboratory, optional)"
 format: html
 ---
 
 ::: {.callout-tip}
 ## Optional extension
-This page is optional. It applies the [budworm workflow](budworm-implementation.qmd) to a second rate law, with saturation instead of bistability.
+This page is optional. It applies the [budworm workflow](budworm-implementation.qmd) to a second rate law, with saturation instead of bistability, and it gives you a second problem with a known answer to verify your solver on.
 :::
 
-Michaelis-Menten kinetics is one of the standard examples of a saturating nonlinear rate law [@michaelis1913kinetik]. The classical instantaneous rate is
+::: {.callout-note}
+## Reading
+- **Recommended:** @murray2002mathematical, Section 6.1, for the enzyme reaction behind the rate law and its quasi-steady-state derivation.
+- **Further reading:** @michaelis1913kinetik, the original paper.
+:::
+
+Michaelis-Menten kinetics is one of the standard examples of a saturating nonlinear rate law [@michaelis1913kinetik]. An enzyme converts a substrate into a product. When the enzyme is scarce compared with the substrate, the rate at which substrate is consumed depends on its concentration $s$ as
 
 $$
 v(s) = \frac{V_{\max} s}{K_m + s},
+$$ {#eq-mm-rate}
+
+where $V_{\max}$ is the maximum rate and $K_m$ is the Michaelis constant, the concentration at which the rate is half its maximum [@murray2002mathematical, Section 6.1]. The shape is the same as the Holling type II functional response of [The Spruce Budworm Model](budworm-model.qmd): an enzyme, like a predator, is limited by the time it needs to handle each item.
+
+## Two models with the same rate law
+
+The physically meaningful model is the **depletion** of the substrate:
+
 $$
+\dot s = -\frac{V_{\max}s}{K_m + s}, \qquad s(0) = s_0 > 0 .
+$$ {#eq-mm-depletion}
 
-where $V_{\max}$ is the maximum rate and $K_m$ is the Michaelis constant.
-
-In the reference script used in this course, the same saturating expression is reused as a simple teaching ODE,
+The reference script in `amlab/odes_1d/michaelis_menten.py` instead uses the same expression with a positive sign,
 
 $$
-\dot s = \frac{V_{\max}s}{K_m + s}
+\dot s = \frac{V_{\max}s}{K_m + s},
 $$ {#eq-ode-1d-michaelis-menten-1}
 
-This is not a full enzyme-substrate mass-action model. It is a compact one-dimensional example that lets you study how saturation changes both the rate curve and the time evolution of the state variable.
+as a compact teaching example of how saturation shapes both the rate curve and the time evolution. It is not a model of an enzyme reaction: its $s$ grows without bound. We use both below, and you should always know which one you are solving.
 
-## Small and Large Concentration Regimes
+### Small and large concentration regimes
 
-The rate law has two useful asymptotic regimes:
+The rate law has two asymptotic regimes:
 
 $$
 v(s) \approx \frac{V_{\max}}{K_m} s \quad \text{for } s \ll K_m,
@@ -35,18 +49,45 @@ v(s) \approx \frac{V_{\max}}{K_m} s \quad \text{for } s \ll K_m,
 v(s) \approx V_{\max} \quad \text{for } s \gg K_m.
 $$
 
-So the system is approximately linear at small $s$ and nearly constant-rate at large $s$.
+So @eq-mm-depletion behaves like exponential decay at rate $V_{\max}/K_m$ when the substrate is scarce, and like a linear decrease at the constant rate $V_{\max}$ when it is abundant.
 
-## Implement the Saturating Rate Law
+### An exact (implicit) solution
+
+@eq-mm-depletion is separable. Writing $\frac{K_m + s}{s}\,ds = -V_{\max}\,dt$ and integrating from $0$ to $t$,
+
+$$
+K_m \ln\frac{s(t)}{s_0} + s(t) - s_0 = -V_{\max}\,t .
+$$ {#eq-mm-implicit}
+
+This does not give $s(t)$ in elementary functions, but it gives a conserved quantity: along the exact solution, $Q(t) = K_m\ln(s/s_0) + s - s_0 + V_{\max}t$ is identically zero. That makes @eq-mm-implicit an excellent test for a numerical solver.
+
+## Prediction
+
+::: {.callout-note}
+## Exercise
+For @eq-mm-depletion with $V_{\max} = 1$, $K_m = 0.5$ and $s_0 = 5$, sketch $s(t)$. Roughly when does the decrease stop being linear? Does $s$ ever reach zero?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+At first $s \gg K_m$, so $s$ decreases almost linearly at rate $V_{\max} = 1$. When $s$ becomes comparable with $K_m$, around $t \approx 4$, the decrease slows down and becomes exponential with rate $V_{\max}/K_m = 2$. Since $s = 0$ is an equilibrium, the solution never reaches it in finite time, by uniqueness.
+:::
+
+## Implementation
 
 ::: {.callout-note}
 ## Exercise
 
-Complete the right-hand side of the teaching ODE @eq-ode-1d-michaelis-menten-1.
+Complete the right-hand sides of both models.
 
 ```python
 def michaelis_menten(t, s, vmax=1.0, km=0.5):
-    dsdt = # TODO: saturating rate law
+    dsdt = # TODO: saturating rate law, teaching version (positive sign)
+    return dsdt
+
+
+def substrate_depletion(t, s, vmax=1.0, km=0.5):
+    dsdt = # TODO: substrate consumed by the enzyme
     return dsdt
 ```
 :::
@@ -58,25 +99,26 @@ def michaelis_menten(t, s, vmax=1.0, km=0.5):
 def michaelis_menten(t, s, vmax=1.0, km=0.5):
     """Saturating teaching ODE ds/dt = vmax * s / (km + s)."""
     return (vmax * s) / (km + s)
+
+
+def substrate_depletion(t, s, vmax=1.0, km=0.5):
+    """Substrate depletion ds/dt = -vmax * s / (km + s)."""
+    return -(vmax * s) / (km + s)
 ```
 :::
 
-## Reference Implementation {#sec-reference}
+### Reference implementation {#sec-reference}
 
-See:
+See `amlab/odes_1d/michaelis_menten.py`. The helper `plot_michaelis_menten(...)` integrates the teaching ODE @eq-ode-1d-michaelis-menten-1 and produces
 
-- `amlab/odes_1d/michaelis_menten.py`
+- $s(t)$ over time;
+- $v(s)$ with guides at $s=K_m$ and $v=V_{\max}/2$.
 
-The helper `plot_michaelis_menten(...)` produces:
-
-- $s(t)$ over time
-- $v(s)$ with guides at $s=K_m$ and $v=V_{\max}/2$
-
-## Render-time Figure {#sec-render-figure}
+### Render-time figure {#sec-render-figure}
 
 ```{python}
 #| label: fig-mm
-#| fig-cap: "Michaelis-Menten: time series $s(t)$ and rate curve $v(s)$."
+#| fig-cap: "Michaelis-Menten teaching ODE: time series $s(t)$ and rate curve $v(s)$, with the half-saturation point marked."
 #| fig-width: 8
 #| fig-height: 6
 #| echo: false
@@ -89,21 +131,38 @@ plt.show()
 plt.close()
 ```
 
-## Interpret the Parameters
+## Verification
 
-- Increasing $V_{\max}$ raises the saturation plateau.
-- Increasing $K_m$ shifts the curve so larger values of $s$ are needed before the rate is close to saturation.
-- In the teaching ODE used here, larger $V_{\max}$ also makes the state variable evolve faster in time.
+Integrate the depletion model and evaluate the conserved quantity $Q(t)$ of @eq-mm-implicit along the numerical solution. It should be zero up to the solver's error, and it should shrink when the tolerance is tightened.
 
-## Exploration {#sec-exploration}
+```{python}
+import numpy as np
+from scipy.integrate import solve_ivp
+
+
+def substrate_depletion(t, s, vmax=1.0, km=0.5):
+    """Substrate depletion ds/dt = -vmax * s / (km + s)."""
+    return -(vmax * s) / (km + s)
+
+
+vmax, km, s0 = 1.0, 0.5, 5.0
+t_eval = np.linspace(0, 8, 200)
+for rtol in [1e-3, 1e-6, 1e-9]:
+    sol = solve_ivp(substrate_depletion, (0, 8), [s0], args=(vmax, km),
+                    t_eval=t_eval, rtol=rtol, atol=1e-12)
+    s = sol.y[0]
+    q = km * np.log(s / s0) + s - s0 + vmax * sol.t
+    print(f"rtol = {rtol:.0e}: max |Q| = {np.max(np.abs(q)):.1e}")
+```
+
+## Experiment {#sec-exploration}
 
 ::: {.callout-note}
 ## Exercise
 
-Use `plot_michaelis_menten` to answer both questions.
-
 1. Increase $V_{\max}$ and observe how the rate curve changes.
 2. Increase $K_m$ (lower affinity). How does the saturation point shift?
+3. For the depletion model, how does the time needed to consume 90% of the substrate depend on $K_m$? Use @eq-mm-implicit to answer exactly.
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -111,18 +170,28 @@ Use `plot_michaelis_menten` to answer both questions.
 
 Doubling $V_{\max}$ doubles $v(s)$ at every $s$: the plateau rises and the half-saturation level $V_{\max}/2$ rises with it, but it is still reached at $s = K_m$. Increasing $K_m$ moves the half-saturation point to the right, so you need a larger $s$ before the rate is close to $V_{\max}$. The initial slope $V_{\max}/K_m$ falls.
 
-```{python}
-import numpy as np
+For item 3, set $s = s_0/10$ in @eq-mm-implicit: $t_{90} = \left(K_m\ln 10 + 0.9\,s_0\right)/V_{\max}$. It grows linearly with $K_m$; the term $0.9\,s_0/V_{\max}$ is the time the enzyme would need working at full speed.
 
+```{python}
 from amlab.odes_1d.michaelis_menten import michaelis_menten
 
 s = np.array([0.5, 1.0, 5.0])
-for vmax, km in [(1.0, 0.5), (2.0, 0.5), (1.0, 2.0)]:
-    print(f"vmax={vmax}, km={km}: v(s) = {np.round(michaelis_menten(0, s, vmax, km), 3)}")
+for vmax_, km_ in [(1.0, 0.5), (2.0, 0.5), (1.0, 2.0)]:
+    print(f"vmax={vmax_}, km={km_}: v(s) = {np.round(michaelis_menten(0, s, vmax_, km_), 3)}")
+for km_ in [0.5, 2.0]:
+    exact = (km_ * np.log(10) + 0.9 * s0) / vmax
+    sol = solve_ivp(substrate_depletion, (0, 20), [s0], args=(vmax, km_), dense_output=True, rtol=1e-9, atol=1e-12)
+    tt = np.linspace(0, 20, 200001)
+    t90 = tt[np.argmax(sol.sol(tt)[0] < s0 / 10)]
+    print(f"km = {km_}: t90 numerical {t90:.3f}, exact {exact:.3f}")
 ```
 :::
 
-## Run Locally {#sec-run-locally}
+## Interpretation
+
+Saturation produces two regimes with different dynamics, and $K_m$ marks the crossover between them. In the depletion model the enzyme works at constant speed while substrate is plentiful and slows down exponentially once it is scarce. Unlike the budworm, there is a single equilibrium ($s = 0$) and no threshold: saturation alone does not create bistability. In the budworm it was the combination of saturating predation with logistic growth that did.
+
+### Run locally {#sec-run-locally}
 
 ```bash
 python amlab/odes_1d/michaelis_menten.py
@@ -130,4 +199,5 @@ python amlab/odes_1d/michaelis_menten.py
 
 ## Limitations
 
-In the classical mechanism the substrate is consumed, so $s$ decreases. The teaching ODE above has a positive rate and makes $s$ grow without bound. Use it only to study the shape of the saturating law, not as a model of an enzyme reaction.
+- The rate law @eq-mm-rate is itself an approximation. It follows from the full mass-action mechanism of enzyme, substrate and complex only when the enzyme concentration is small compared with the substrate, so that the complex reaches a quasi-steady state quickly [@murray2002mathematical, Section 6.1].
+- The teaching ODE @eq-ode-1d-michaelis-menten-1 has a positive rate and makes $s$ grow without bound. Use it only to study the shape of the saturating law, not as a model of an enzyme reaction.

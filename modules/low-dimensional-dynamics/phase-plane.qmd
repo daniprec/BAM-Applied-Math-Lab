@@ -1,34 +1,50 @@
 ---
 title: "The Phase Plane"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 7"
 format: html
 ---
 
 A planar system
-
 $$
 \dot x = f(x, y), \qquad \dot y = g(x, y)
 $$ {#eq-planar}
-
 defines a vector field on the $(x, y)$ plane. Each point is a state, and trajectories follow the arrows. You can often understand the whole dynamics from a few geometric objects: nullclines, fixed points and closed orbits [@strogatz2024nonlinear, Chapters 6 and 7].
+
+If $f$ and $g$ are continuously differentiable, the Picard–Lindelöf theorem of session 1 applies: through every point passes exactly one trajectory. Hence **trajectories cannot cross**, and a closed orbit acts as a fence: a trajectory that starts inside it stays inside for ever [@strogatz2024nonlinear, Section 6.2]. In the plane this topological fact is very restrictive, and it is the reason why the long-term behaviour of planar systems can be classified (Poincaré–Bendixson, below).
 
 ## Nullclines
 
-The $x$-nullcline is the curve $f(x, y) = 0$, where the flow is vertical. The $y$-nullcline is $g(x, y) = 0$, where the flow is horizontal. The nullclines divide the plane into regions in which the signs of $\dot x$ and $\dot y$ are fixed, so you can sketch the direction of the flow in each region [@strogatz2024nonlinear, Section 6.1].
+The $x$-nullcline is the curve $f(x, y) = 0$, where the flow is vertical. The $y$-nullcline is $g(x, y) = 0$, where the flow is horizontal. The nullclines divide the plane into regions in which the signs of $\dot x$ and $\dot y$ are fixed, so you can sketch the direction of the flow in each region (up-right, up-left, down-right or down-left) [@strogatz2024nonlinear, Section 6.1]. Fixed points are the intersections of an $x$-nullcline with a $y$-nullcline.
 
 ## Fixed points and the Jacobian
 
-Fixed points are the intersections of the two nullclines. To find their type, linearize: with $\mathbf u = (x - x^*, y - y^*)$, $\dot{\mathbf u} \approx J\mathbf u$ with the Jacobian
-
+To find the type of a fixed point $(x^*, y^*)$, linearize: with $\mathbf u = (x - x^*, y - y^*)$, $\dot{\mathbf u} \approx J\mathbf u$ with the Jacobian
 $$
 J = \begin{pmatrix} \partial f/\partial x & \partial f/\partial y \\ \partial g/\partial x & \partial g/\partial y \end{pmatrix}_{(x^*, y^*)} .
 $$
+Then classify $J$ by its trace and determinant as in [Linear Systems in the Plane](linear-systems-2d.qmd). If no eigenvalue has zero real part (a hyperbolic fixed point), the Hartman–Grobman theorem guarantees that the linearization predicts the local phase portrait correctly [@strogatz2024nonlinear, Section 6.3].
 
-Then classify $J$ by its trace and determinant as in [Linear Systems in the Plane](linear-systems-2d.qmd). If no eigenvalue has zero real part (a hyperbolic fixed point), the linearization predicts the local phase portrait correctly [@strogatz2024nonlinear, Section 6.3].
+A practical recipe for sketching a phase portrait:
+
+1. Draw the nullclines and mark the direction of the flow in each region they define.
+2. Find the fixed points as intersections of nullclines.
+3. Compute $J$ at each fixed point and classify it by $(\tau, \Delta)$.
+4. For saddles, draw the stable and unstable manifolds approximately, starting along the eigenvectors.
+5. Look for regions the flow cannot leave, and use them to locate attractors.
 
 ## Limit cycles
 
-A limit cycle is an isolated closed trajectory. Nearby trajectories spiral towards it (stable limit cycle) or away from it (unstable). A stable limit cycle is a self-sustained oscillation: its amplitude and period are set by the system, not by the initial condition, and the system returns to it after a small perturbation [@strogatz2024nonlinear, Chapter 7]. Linear systems cannot have limit cycles: their closed orbits, when they exist, come in continuous families.
+::: {.callout-important}
+## Definition (limit cycle)
+A **closed orbit** is a trajectory that is not a fixed point and returns to its starting point, $\mathbf x(t + T) = \mathbf x(t)$ for some period $T > 0$. A **limit cycle** is an isolated closed orbit: nearby trajectories are not closed and spiral towards it or away from it. It is **stable** if all nearby trajectories approach it, **unstable** if they all move away, and **half-stable** otherwise [@strogatz2024nonlinear, Section 7.0].
+:::
+
+A stable limit cycle is a self-sustained oscillation: its amplitude and period are set by the system, not by the initial condition, and the system returns to it after a small perturbation [@strogatz2024nonlinear, Chapter 7]. This is the mathematical form of a robust clock. Linear systems cannot have limit cycles: if $\mathbf x(t)$ is a closed orbit of $\dot{\mathbf x} = A\mathbf x$, so is $c\,\mathbf x(t)$ for every $c \neq 0$, and closed orbits come in continuous families, never isolated.
+
+::: {.callout-note}
+## Example
+In polar coordinates, $\dot r = r(1 - r^2)$, $\dot\theta = 1$. The radial equation is one-dimensional, with an unstable fixed point at $r = 0$ and a stable one at $r = 1$. Every trajectory except the origin approaches the circle $r = 1$, which is a stable limit cycle of period $2\pi$ [@strogatz2024nonlinear, Example 7.1.1].
+:::
 
 ```{python}
 #| echo: false
@@ -62,6 +78,8 @@ plt.tight_layout()
 plt.show()
 ```
 
+The Van der Pol oscillator was introduced to describe oscillations in electrical circuits with vacuum tubes [@vanderpol1926relaxation]. In Liénard form, $\dot x = \mu(y - x^3/3 + x)$, $\dot y = -x/\mu$. The term $x - x^3/3$ acts as negative damping for small $|x|$, which pumps energy in, and as positive damping for large $|x|$, which removes it. The balance between the two selects one orbit.
+
 ## Explore the Van der Pol phase plane
 
 ::: {.viz data-viz="phase-plane" data-model="vdp"}
@@ -76,19 +94,43 @@ plt.show()
 **Build this in Python.** In the lab you write the code behind this figure: [Van der Pol Oscillator](van-der-pol.qmd) implements the vector field, plots the nullclines and integrates trajectories onto the limit cycle.
 :::
 
-## The Poincaré-Bendixson theorem
+## Ruling out closed orbits
+
+Two simple tests show that a region contains no closed orbit.
+
+::: {.callout-important}
+## Theorem (Bendixson–Dulac criterion)
+Let $\mathbf F = (f, g)$ be continuously differentiable on a simply connected region $R$ of the plane. If there is a continuously differentiable function $h(x, y)$ such that $\nabla\cdot(h\mathbf F) = \partial_x(hf) + \partial_y(hg)$ has one sign throughout $R$ (and is not identically zero on any open subset), then $R$ contains no closed orbit [@strogatz2024nonlinear, Section 7.2]. With $h = 1$ this is Bendixson's criterion: $\partial_x f + \partial_y g$ of one sign.
+:::
+
+*Proof.* Suppose $C$ is a closed orbit in $R$ enclosing the region $A \subset R$. By Green's theorem, $\iint_A \nabla\cdot(h\mathbf F)\,dA = \oint_C h\,\mathbf F\cdot\mathbf n\,d\ell$. The right-hand side is zero because $\mathbf F$ is tangent to $C$; the left-hand side is not, because the integrand has one sign. $\square$
+
+A second constraint comes from index theory: every closed orbit in the plane must enclose at least one fixed point, and the indices of the fixed points it encloses add up to $+1$ [@strogatz2024nonlinear, Section 6.8]. A saddle has index $-1$ and nodes, spirals and centres have index $+1$, so a closed orbit cannot enclose only a saddle.
+
+## The Poincaré–Bendixson theorem
 
 In the plane, the long-run behaviour of a bounded trajectory is limited.
 
-::: {.callout-note}
-## Theorem (Poincaré-Bendixson)
+::: {.callout-important}
+## Theorem (Poincaré–Bendixson)
 Let $R$ be a closed, bounded region of the plane, and let the vector field be continuously differentiable on an open set containing $R$. If $R$ contains no fixed points and there is a trajectory that starts in $R$ and stays in $R$ for all future time, then that trajectory is a closed orbit or spirals towards a closed orbit as $t \to \infty$ [@strogatz2024nonlinear, Section 7.3].
 :::
 
-In practice you look for a **trapping region**: a region on whose boundary the vector field points inwards. If you remove a small disc around an unstable fixed point, the remaining annulus contains no fixed point, and the theorem guarantees a closed orbit. A consequence is that chaos is impossible in autonomous planar systems; it requires at least three dimensions, as in the [Lorenz system](lorenz.qmd) [@strogatz2024nonlinear, Section 7.3].
+An equivalent formulation uses the $\omega$-limit set of a trajectory, the set of points it approaches along some sequence of times $t_n \to \infty$: a nonempty, compact $\omega$-limit set of a planar $C^1$ flow that contains no fixed point is a closed orbit [@guckenheimer1983nonlinear, Chapter 1; @hirsch2013differential, Chapter 10]. So a bounded trajectory in the plane can only approach a fixed point, approach a closed orbit, or approach a set made of fixed points and the trajectories connecting them.
+
+In practice you look for a **trapping region**: a closed, bounded region on whose boundary the vector field points inwards, so that no trajectory can leave. If the trapping region contains no fixed point, the theorem gives a closed orbit inside it. A typical situation is a region containing a single fixed point that repels trajectories (an unstable node or spiral). Removing a small disc around it leaves an annulus on whose inner boundary the flow points outwards, that is, into the annulus. The annulus contains no fixed point, and the theorem guarantees a closed orbit.
 
 ::: {.callout-note}
-## Exercise
+## Example
+Consider $\dot r = r(1 - r^2) + \mu r\cos\theta$, $\dot\theta = 1$, with $0 < \mu < 1$. On a circle $r = r_{\max}$ with $r_{\max} > \sqrt{1 + \mu}$, $\dot r \le r(1 - r^2 + \mu) < 0$; on a circle $r = r_{\min}$ with $0 < r_{\min} < \sqrt{1 - \mu}$, $\dot r \ge r(1 - r^2 - \mu) > 0$. The annulus $r_{\min} \le r \le r_{\max}$ is a trapping region; it contains no fixed point, because $\dot\theta = 1 \neq 0$. By Poincaré–Bendixson it contains a closed orbit [@strogatz2024nonlinear, Example 7.3.1].
+:::
+
+A consequence of the theorem is that chaos is impossible in autonomous planar systems; it requires at least three dimensions, as in the [Lorenz system](lorenz.qmd) [@strogatz2024nonlinear, Section 7.3]. The theorem is also the main tool for proving that a chemical reaction model oscillates. For the CDIMA model in [Hopf Bifurcation](hopf-bifurcation.qmd), a rectangle bounded by the axes and by two lines on which the flow points inwards is a trapping region [@strogatz2024nonlinear, Section 8.3].
+
+## Exercises
+
+::: {.callout-note}
+## Exercise 1
 For the Van der Pol system in the form $\dot x = \mu(y - x^3/3 + x)$, $\dot y = -x/\mu$, find the fixed point and its type for $\mu = 1$.
 :::
 
@@ -96,3 +138,37 @@ For the Van der Pol system in the form $\dot x = \mu(y - x^3/3 + x)$, $\dot y = 
 ## Solution
 The nullclines $y = x^3/3 - x$ and $x = 0$ meet only at the origin. The Jacobian there is $\begin{pmatrix} \mu & \mu \\ -1/\mu & 0\end{pmatrix}$, with $\tau = \mu = 1$ and $\Delta = 1$. Since $\tau^2 - 4\Delta = -3 < 0$ and $\tau > 0$, the origin is an unstable spiral. Trajectories leave it and approach the limit cycle in @fig-vdp-plane.
 :::
+
+::: {.callout-note}
+## Exercise 2
+Show that the damped nonlinear oscillator $\dot x = y$, $\dot y = -x - (1 + x^2)\,y$ has no closed orbits.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+The divergence is $\partial_x(y) + \partial_y\bigl(-x - (1+x^2)y\bigr) = -(1 + x^2) < 0$ everywhere. By Bendixson's criterion (with $h = 1$ and $R$ the whole plane, which is simply connected) there is no closed orbit.
+:::
+
+::: {.callout-note}
+## Exercise 3
+For the system $\dot r = r(1 - r^2)$, $\dot\theta = 1$, write the equations in Cartesian coordinates and compute the Jacobian at the origin. Which theorem tells you the type of the origin, and what does the linearization say about the limit cycle?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+With $x = r\cos\theta$, $y = r\sin\theta$: $\dot x = \dot r\cos\theta - r\dot\theta\sin\theta = x(1 - x^2 - y^2) - y$ and $\dot y = y(1 - x^2 - y^2) + x$. At the origin $J = \begin{pmatrix} 1 & -1 \\ 1 & 1\end{pmatrix}$, with $\tau = 2$, $\Delta = 2$, $\tau^2 - 4\Delta = -4 < 0$: an unstable spiral. The fixed point is hyperbolic, so Hartman–Grobman applies. The linearization says nothing about the limit cycle, which is a global, nonlinear object at distance 1 from the origin; its existence follows from the radial equation, or from Poincaré–Bendixson applied to an annulus $r_{\min} \le r \le r_{\max}$ with $r_{\min} < 1 < r_{\max}$.
+:::
+
+::: {.callout-note}
+## Exercise 4
+A planar system has exactly one fixed point, a saddle. Can it have a closed orbit?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+No. A closed orbit must enclose fixed points whose indices sum to $+1$. The only fixed point available has index $-1$, and a closed orbit enclosing no fixed point would have index sum $0$. Either way the sum is not $+1$ [@strogatz2024nonlinear, Section 6.8].
+:::
+
+## Next
+
+[Hopf Bifurcation](hopf-bifurcation.qmd){.btn .btn-primary}

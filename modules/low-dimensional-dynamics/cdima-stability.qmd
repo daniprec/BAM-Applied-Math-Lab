@@ -1,10 +1,52 @@
 ---
 title: "CDIMA: Stability and the Hopf Point"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 8"
 format: html
 ---
 
+::: {.callout-note}
+## Reading
+- **Compulsory:** @strogatz2024nonlinear, Sections 6.3 (linearization), 8.2 (Hopf bifurcations) and 8.3 (the CDIMA analysis).
+- **Recommended:** @strogatz2024nonlinear, Section 7.3 (the Poincaré–Bendixson theorem); [Linear Systems in the Plane](linear-systems-2d.qmd) and [Hopf Bifurcation](hopf-bifurcation.qmd) from session 7.
+- **Further reading:** @hirsch2013differential, for proofs of the linearization theorem and of Poincaré–Bendixson.
+:::
+
 This page continues [CDIMA: Nullclines and Fixed Points](cdima-nullclines.qmd). You decide the stability of the fixed point from the Jacobian and check the Hopf condition $b_c = 3a/5 - 25/a$ from [Hopf Bifurcation](hopf-bifurcation.qmd) [@strogatz2024nonlinear, Section 8.3].
+
+## The theory you are testing
+
+Write $\tau = \operatorname{tr} J$ and $\Delta = \det J$ for the Jacobian at a fixed point. The eigenvalues are $\lambda_\pm = \tfrac12\big(\tau \pm \sqrt{\tau^2 - 4\Delta}\big)$. If $\Delta < 0$ the fixed point is a saddle. If $\Delta > 0$ it is stable for $\tau < 0$ and unstable for $\tau > 0$, and it is a spiral when $\tau^2 < 4\Delta$ [@strogatz2024nonlinear, Section 5.2]. If no eigenvalue has zero real part, the linearization predicts the local phase portrait correctly [@strogatz2024nonlinear, Section 6.3].
+
+::: {.callout-important}
+## Theorem (Hopf bifurcation, planar case)
+Let $\dot{\mathbf x} = \mathbf F(\mathbf x; \mu)$ be a smooth planar system with a fixed point $\mathbf x^*(\mu)$ whose eigenvalues are $\lambda(\mu) = \alpha(\mu) \pm i\omega(\mu)$. Suppose that at $\mu = \mu_c$
+(i) $\alpha(\mu_c) = 0$ and $\omega(\mu_c) \neq 0$, and (ii) $\alpha'(\mu_c) \neq 0$.
+Then a one-parameter family of periodic orbits branches from $\mathbf x^*$ at $\mu_c$. Generically their amplitude grows like $\sqrt{|\mu - \mu_c|}$ and their period tends to $2\pi/\omega(\mu_c)$. The cycles are stable (supercritical case) or unstable (subcritical case) depending on the sign of a coefficient computed from the nonlinear terms.
+:::
+
+See @strogatz2024nonlinear, Section 8.2, for the normal forms and the discussion of super- and subcritical cases, and @hirsch2013differential for a proof. In a planar system, condition (i) is equivalent to $\tau = 0$ with $\Delta > 0$, and condition (ii) to $d\tau/d\mu \neq 0$, since $\alpha = \tau/2$ while the eigenvalues are complex.
+
+### Derivation for CDIMA
+
+Write $f(x, y) = a - x - 4xy/(1+x^2)$ and $g(x, y) = bx - bxy/(1+x^2)$. Differentiating,
+$$
+f_x = -1 - \frac{4y(1 - x^2)}{(1+x^2)^2}, \quad f_y = -\frac{4x}{1+x^2}, \quad
+g_x = b - \frac{by(1 - x^2)}{(1+x^2)^2}, \quad g_y = -\frac{bx}{1+x^2}.
+$$
+At the fixed point $y^* = 1 + (x^*)^2$, so $y^*(1 - x^{*2})/(1 + x^{*2})^2 = (1 - x^{*2})/(1 + x^{*2})$, and
+$$
+J = \frac{1}{1 + x^{*2}}\begin{pmatrix} 3x^{*2} - 5 & -4x^* \\ 2b\,x^{*2} & -b x^* \end{pmatrix},
+\qquad
+\Delta = \frac{5bx^*}{1 + x^{*2}} > 0, \qquad \tau = \frac{3x^{*2} - 5 - bx^*}{1 + x^{*2}} .
+$$
+Since $\Delta > 0$ the fixed point is never a saddle. With $x^* = a/5$, $\tau > 0$ exactly when $b < b_c = 3a/5 - 25/a$ [@strogatz2024nonlinear, Section 8.3]. The transversality condition holds because $d\tau/db = -x^*/(1 + x^{*2}) \neq 0$, and at $b = b_c$ the eigenvalues are $\pm i\sqrt{\Delta}$ with $\Delta > 0$. Both conditions of the theorem are satisfied, so a Hopf bifurcation occurs at $b = b_c$ for every $a > \sqrt{125/3}$.
+
+::: {.callout-important}
+## Theorem (Poincaré–Bendixson, applied)
+If a closed bounded region $R$ of the plane is positively invariant and contains no fixed point, then $R$ contains a closed orbit [@strogatz2024nonlinear, Section 7.3].
+:::
+
+Take for $R$ the box $B$ of [CDIMA: Phase Plane](cdima-phase-plane.qmd) with a small disc around the fixed point removed. For $b < b_c$ the fixed point is a repelling spiral, so on a small enough circle around it the flow points outwards, that is into $R$. Hence $R$ is positively invariant and contains no fixed point, and a closed orbit exists for every $b < b_c$ [@strogatz2024nonlinear, Section 8.3]. The theorem guarantees existence only; that the orbit is unique and attracting is what the simulations below suggest.
 
 ## Prediction
 
@@ -71,7 +113,7 @@ Then compute the eigenvalues with `np.linalg.eigvals`:
 - both real parts negative: stable (node or spiral);
 - at least one real part positive: unstable.
 
-## Validation
+## Verification
 
 Compare the numerical Jacobian with the analytical one and check where the real part of the eigenvalues changes sign.
 

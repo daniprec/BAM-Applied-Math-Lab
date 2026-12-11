@@ -1,18 +1,28 @@
 ---
 title: "Simulating the SIS Model"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 6"
 format: html
 ---
 
-In the SIS model recovered individuals become susceptible again [@hethcote2000mathematics]. With $S = 1 - I$,
-
+In the SIS model recovered individuals become susceptible again, as for many bacterial infections and for sexually transmitted diseases [@hethcote2000mathematics]. The equations are $\dot S = -\beta SI + \gamma I$, $\dot I = \beta S I - \gamma I$. Since $S + I = 1$ is conserved, substituting $S = 1 - I$ leaves one equation:
 $$
-\dot I = \beta I (1 - I) - \gamma I .
+\dot I = \beta I (1 - I) - \gamma I = (\beta - \gamma)\, I \left(1 - \frac{I}{1 - 1/R_0}\right), \qquad R_0 = \frac{\beta}{\gamma}.
 $$ {#eq-sis-lab}
+The second form shows that, for $R_0 > 1$, the SIS model is a logistic equation with growth rate $\beta - \gamma$ and carrying capacity $1 - 1/R_0$ (compare [What Is a Mathematical Model?](what-is-a-model.qmd)).
 
 ## Prediction
 
-From [The Reproduction Number](reproduction-number.qmd): for $R_0 = \beta/\gamma > 1$ the solution should approach the endemic level $I^* = 1 - 1/R_0$; for $R_0 < 1$ it should decay to 0.
+::: {.callout-important}
+## Proposition (threshold for the SIS model)
+Let $I(0) \in (0, 1]$.
+
+1. If $R_0 \le 1$, then $I(t) \to 0$ as $t \to \infty$.
+2. If $R_0 > 1$, then $I(t) \to I^* = 1 - 1/R_0$ as $t \to \infty$.
+:::
+
+*Proof.* Write @eq-sis-lab as $\dot I = f(I) = I\bigl(\beta(1-I) - \gamma\bigr)$. The fixed points are $I = 0$ and $I = I^*$. If $R_0 \le 1$, then $\beta(1 - I) - \gamma \le \beta - \gamma \le 0$, with strict inequality for $I > 0$, so $f(I) < 0$ on $(0, 1]$ and $I$ decreases to the only fixed point there, $0$. If $R_0 > 1$, $f > 0$ on $(0, I^*)$ and $f < 0$ on $(I^*, 1]$, so every solution moves monotonically towards $I^*$ [@strogatz2024nonlinear, Section 2.2]. $\square$
+
+The linearization gives the speed of approach: $f'(0) = \beta - \gamma$ and $f'(I^*) = -(\beta - \gamma)$, so near either fixed point perturbations change like $e^{\pm(\beta-\gamma)t}$.
 
 ::: {.callout-note}
 ## Exercise
@@ -50,7 +60,13 @@ def sis_model(t, i, beta, gamma):
 The reference version is `amlab.epidemics.sis_rhs`.
 :::
 
-## Validation
+## Verification
+
+Because @eq-sis-lab is a logistic equation, it has an exact solution. With $r = \beta - \gamma \neq 0$ and $K = 1 - 1/R_0$,
+$$
+I(t) = \frac{K}{1 + \left(\dfrac{K}{I_0} - 1\right) e^{-rt}},
+$$ {#eq-sis-exact}
+the same formula as the logistic solution of session 1. It also holds for $R_0 < 1$, where $K < 0$ and $r < 0$, and the solution decays to 0. The figure compares the numerical solution with the endemic level, and the code compares it with @eq-sis-exact.
 
 ```{python}
 #| label: fig-sis
@@ -67,10 +83,15 @@ gamma = 0.1
 t = np.linspace(0, 200, 800)
 fig, ax = plt.subplots(figsize=(7, 4))
 for r0, color in [(0.8, "tab:gray"), (1.5, "tab:blue"), (3.0, "tab:red")]:
-    sol = solve_ivp(sis_rhs, (0, 200), [0.01], args=(r0 * gamma, gamma), t_eval=t)
+    beta = r0 * gamma
+    sol = solve_ivp(sis_rhs, (0, 200), [0.01], args=(beta, gamma), t_eval=t,
+                    rtol=1e-9, atol=1e-12)
+    k, r = 1 - 1 / r0, beta - gamma
+    exact = k / (1 + (k / 0.01 - 1) * np.exp(-r * t))
     ax.plot(sol.t, sol.y[0], color=color, label=f"R0 = {r0}")
     ax.axhline(sis_endemic_level(r0), color=color, ls=":")
-    print(f"R0 = {r0}: I(200) = {sol.y[0, -1]:.4f}, 1 - 1/R0 = {sis_endemic_level(r0):.4f}")
+    print(f"R0 = {r0}: I(200) = {sol.y[0, -1]:.4f}, 1 - 1/R0 = {sis_endemic_level(r0):.4f}, "
+          f"max |numerical - exact| = {np.max(np.abs(sol.y[0] - exact)):.1e}")
 ax.set_xlabel("Time (days)")
 ax.set_ylabel("I")
 ax.legend()
@@ -94,11 +115,19 @@ plt.show()
 The endemic equilibrium attracts every $I(0) > 0$, from above or below. Near it, perturbations decay like $e^{-(\beta - \gamma)t}$. For $R_0 = 1.05$ and $\gamma = 0.1$, $\beta - \gamma = 0.005$ per day, so the relaxation time is about 200 days.
 :::
 
-## Interpretation and limitations
+## Interpretation
 
-The SIS model has no epidemic peak followed by extinction: the disease settles at a constant endemic level. In a finite population the deterministic endemic state hides random fluctuations, and the infection can go extinct by chance when the number of infected individuals is small [@keeling2008modeling].
+The SIS model has no epidemic peak followed by extinction: the disease settles at a constant endemic level. The same number, $R_0$, decides the fate of both models, but in different ways. In the SIR model $R_0 > 1$ produces a single outbreak that burns out because susceptibles are used up; in the SIS model it produces a persistent infection because susceptibles are replenished by recovery. Near $R_0 = 1$ both models become slow: the relaxation time $1/(\beta - \gamma) = 1/(\gamma(R_0 - 1))$ diverges, an example of *critical slowing down* at a bifurcation. In the language of bifurcations from session 4, $R_0 = 1$ is a transcritical bifurcation of @eq-sis-lab, where the fixed points $0$ and $I^*$ cross and exchange stability [@strogatz2024nonlinear, Section 3.2].
+
+## Limitations
+
+In a finite population the deterministic endemic state hides random fluctuations, and the infection can go extinct by chance when the number of infected individuals is small [@keeling2008modeling, Chapter 6]. The model also ignores any immunity, even temporary; letting recovered individuals lose their immunity at a constant rate gives the SIRS model [@hethcote2000mathematics].
 
 ::: {.callout-tip}
 ## Optional extension
-The SIS equation is a logistic equation. Solve it analytically and compare the formula with the numerical solution.
+Derive @eq-sis-exact by separation of variables, as in Exercise 3 of [What Is a Mathematical Model?](what-is-a-model.qmd), and check it against the numerical solution for $I(0) = 0.9$.
 :::
+
+## Next
+
+[Fitting an Epidemic to Data](fitting-epidemic-data.qmd){.btn .btn-primary}

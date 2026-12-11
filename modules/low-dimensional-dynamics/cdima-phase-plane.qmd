@@ -1,46 +1,71 @@
 ---
 title: "CDIMA: Phase Plane"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 8"
 format: html
 ---
 
 ::: {.callout-note}
 ## Reading
-- **Course material:** [Hopf Bifurcation](hopf-bifurcation.qmd) and [The Phase Plane](phase-plane.qmd); @strogatz2024nonlinear, Section 8.3.
+- **Compulsory:** the lab pages of this session in the course repository, starting with this one; @strogatz2024nonlinear, Section 8.3 (the CDIMA model, its trapping region and its Hopf bifurcation).
+- **Recommended:** @strogatz2024nonlinear, Sections 6.1 (phase portraits) and 7.3 (the Poincaré–Bendixson theorem); [The Phase Plane](phase-plane.qmd) and [Hopf Bifurcation](hopf-bifurcation.qmd) from session 7.
+- **Further reading:** @lengyel1990experimental, where the model was proposed and compared with experiments; @lengyel1991modeling, on the same reaction in an unstirred gel; @epstein1998introduction, for the chemistry of oscillating reactions; @virtanen2020scipy and @hunter2007matplotlib, for the software.
+:::
+
+::: {.callout-tip}
+## Learning objectives
+After this session you should be able to:
+
+1. Integrate a planar system with `solve_ivp` and draw trajectories, nullclines and fixed points in the phase plane.
+2. Compute a Jacobian numerically, check it against the analytical one, and classify a fixed point from its eigenvalues.
+3. Locate a Hopf bifurcation from simulations alone and compare it with the formula $b_c = 3a/5 - 25/a$.
+4. Build an interactive figure (an animation or a clickable parameter map) that restarts when the user changes an initial condition or a parameter.
+5. Apply the same pipeline to a second oscillator (van der Pol or FitzHugh–Nagumo) without rewriting it from scratch.
 :::
 
 ::: {.callout-important}
 ## Core activity
-Build a full phase-plane analysis of the CDIMA model (this page, [nullclines](cdima-nullclines.qmd), [stability](cdima-stability.qmd)), then the clickable [parameter map](parameter-map.qmd) that locates the Hopf point numerically.
+Build a full phase-plane analysis of the CDIMA model (this page, [nullclines](cdima-nullclines.qmd), [stability](cdima-stability.qmd)), then the clickable [parameter map](parameter-map.qmd) that locates the Hopf point numerically. The [animation](animation.qmd), [van der Pol](van-der-pol.qmd) and [practice](practice-2d.qmd) pages are for students who finish early, or for home.
 :::
 
-The CDIMA model (chlorine dioxide-iodine-malonic acid reaction) is a two-variable chemical oscillator [@lengyel1991modeling; @strogatz2024nonlinear, Section 8.3]:
+## The model
+
+The chlorine dioxide–iodine–malonic acid (CDIMA) reaction changes colour periodically in a stirred reactor. @lengyel1990experimental showed that three overall reactions with empirical rate laws reproduce the experiments. In simulations of that scheme, the reactants ClO$_2$, I$_2$ and malonic acid change much more slowly than the intermediates I$^-$ and ClO$_2^-$, whose concentrations vary by orders of magnitude within one period. Treating the slow reactants as constants and nondimensionalizing gives a two-variable model [@lengyel1990experimental; @strogatz2024nonlinear, Section 8.3]:
 
 $$\begin{aligned}
-\dot x &= a - x - \frac{4xy}{1+x^2} \\
-\dot y &= bx \left( 1 - \frac{y}{1+x^2} \right)
+\dot x &= a - x - \frac{4xy}{1+x^2}, \\
+\dot y &= bx \left( 1 - \frac{y}{1+x^2} \right),
 \end{aligned}$$ {#eq-ode-2d-cdima-1}
 
-where $x$ and $y$ are the dimensionless concentrations of I$^-$ and ClO$_2^-$. The parameters $a, b > 0$ depend on the empirical rate constants and on the concentrations assumed for the slow reactants [@strogatz2024nonlinear, Section 8.3].
+where $x$ and $y$ are the dimensionless concentrations of I$^-$ and ClO$_2^-$. The parameters $a, b > 0$ depend on the rate constants and on the concentrations assumed for the slow reactants. Because the slow consumption of the reactants is neglected, the model cannot describe the eventual approach of the real reaction to chemical equilibrium [@strogatz2024nonlinear, Section 8.3].
+
+Concentrations cannot be negative, so the model is only meaningful if it keeps the state in the closed first quadrant.
+
+::: {.callout-important}
+## Proposition (positive invariance)
+For $a, b > 0$ the box $B = [0, a] \times [0, 1 + a^2]$ is positively invariant: a trajectory that starts in $B$ stays in $B$ for all $t \ge 0$.
+:::
+
+*Proof.* It suffices to check that the vector field does not point out of $B$ on its four edges. On $x = 0$, $\dot x = a > 0$. On $y = 0$, $\dot y = bx \ge 0$. On $x = a$, $\dot x = -4ay/(1+a^2) \le 0$. On $y = 1 + a^2$ with $0 \le x \le a$, $1 + x^2 \le 1 + a^2$, so $\dot y = bx\,(1 - (1+a^2)/(1+x^2)) \le 0$. At the corners where one component vanishes, the other points inward. $\square$
+
+This box is the trapping region Strogatz uses with the Poincaré–Bendixson theorem [@strogatz2024nonlinear, Sections 7.3 and 8.3]. You will need it in [CDIMA: Stability and the Hopf Point](cdima-stability.qmd).
 
 ## Prediction
 
 ::: {.callout-note}
 ## Exercise
 
-From [Hopf Bifurcation](hopf-bifurcation.qmd): for $a = 10$ the Hopf point is $b_c = 3.5$. With $b = 4$, do you expect trajectories to converge to the fixed point $(2, 5)$ or to a limit cycle?
+From [Hopf Bifurcation](hopf-bifurcation.qmd): for $a = 10$ the Hopf point is $b_c = 3.5$. With $b = 4$, do you expect trajectories to converge to the fixed point $(2, 5)$ or to a limit cycle? Do you expect them to approach it monotonically or by spiralling?
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Solution
 
-The fixed point is stable for $b > b_c = 3a/5 - 25/a = 3.5$. With $b = 4$ you are on the stable side, so trajectories should spiral into $(2, 5)$. The validation at the end of this page confirms it.
+The fixed point is stable for $b > b_c = 3a/5 - 25/a = 3.5$. With $b = 4$ you are on the stable side, so trajectories should converge to $(2, 5)$. At $x^* = 2$ the trace and determinant of the Jacobian are $\tau = (12 - 5 - 8)/5 = -0.2$ and $\Delta = 5 \cdot 4 \cdot 2/5 = 8$, so $\tau^2 - 4\Delta < 0$: the eigenvalues are complex, and the approach is a slow spiral (decay rate $|\tau|/2 = 0.1$ per unit time, angular frequency close to $\sqrt 8 \approx 2.8$). The verification at the end of this page confirms it.
 :::
 
 ## Implementation
 
-To understand the dynamics, we can analyze the phase plane. 
-A **phase plane** is a 2D plot whose axes are the state variables (here, $x$ and $y$). Each point $(x,y)$ represents the system's state at a given time, and the differential equations define a **vector field** on this plane that indicates how the state evolves. Trajectories (solution curves) show how $(x(t),y(t))$ moves through the plane, revealing features such as equilibrium points, nullclines, limit cycles, and their stability.
+A **phase plane** is the plane whose coordinates are the state variables, here $(x, y)$. The right-hand side of @eq-ode-2d-cdima-1 assigns a velocity vector to every point; a trajectory is a curve $(x(t), y(t))$ tangent to these vectors at every point. By the existence and uniqueness theorem, trajectories cannot cross [@strogatz2024nonlinear, Section 6.2], so a few trajectories already reveal the structure of the flow: fixed points, closed orbits and the regions they attract.
 
 ```{python}
 #| label: fig-phase-plane
@@ -71,14 +96,14 @@ plt.show()
 plt.close()
 ```
 
-Generating this phase plane in Python is simple. We will follow the same approach as in 1D: define the right-hand side as a function, choose a time span and evaluation grid, and integrate with `scipy.integrate.solve_ivp()`. Follow the steps below.
+Generating this phase plane in Python follows the same steps as in one dimension: define the right-hand side as a function, choose a time span and evaluation grid, and integrate with `scipy.integrate.solve_ivp()`.
 
-### Define the ODE Function
+### Define the ODE function
 
 ::: {.callout-note}
 ## Exercise
 
-Define the `cdima()` function for @eq-ode-2d-cdima-1. Remember that any ODE (in any dimension) can be written as:
+Define the `cdima()` function for @eq-ode-2d-cdima-1. Any ODE, in any dimension, can be written as:
 
 ```python
 def ode(t, state, *params):
@@ -97,12 +122,12 @@ Write the `cdima()` function in this format.
 ## Hint
 
 ```python
-def cdima(t: float, state: tuple[float, float], a: int, b: int) -> tuple[float, float]:
+def cdima(t: float, state: tuple[float, float], a: float, b: float) -> tuple[float, float]:
     """Remember the docstring and type hints!"""
     x, y = state  # unpack the state variables
     dxdt =  # compute dx/dt
     dydt = # compute dy/dt
-    return (dxdt, dydt)  # return the derivatives as a list
+    return (dxdt, dydt)  # return the derivatives as a tuple
 ```
 :::
 
@@ -120,15 +145,14 @@ def cdima(t, state, a, b):
 The reference version is `cdima` in `amlab/odes_2d/cdima.py`.
 :::
 
-### Solve the Initial Value Problem
+### Solve the initial value problem
 
-Next, we need to solve the initial value problem (IVP) for a given initial condition and parameters.
-The workflow is similar to 1D, but now we have a vector of state variables instead of a single variable. The `solve_ivp()` function will return the trajectories for both $x(t)$ and $y(t)$, which we can then plot in the phase plane.
+The workflow is the same as in one dimension, but the state is now a vector. `solve_ivp()` returns an array `sol.y` of shape `(2, n)`: the first row is $x(t)$ and the second $y(t)$, evaluated at the times `sol.t`.
 
 ::: {.callout-note}
 ## Exercise
 
-Use `scipy.integrate.solve_ivp()` and your `cdima()` function to solve the IVP for $a=10$, $b=4$ and $(x_0,y_0) = (0,3)$. The output should be the trajectories of $x(t)$ and $y(t)$, two arrays of the same length. You can see this trajectory in @fig-phase-plane. What is the state of the system at $t=5$?
+Use `scipy.integrate.solve_ivp()` and your `cdima()` function to solve the initial value problem for $a=10$, $b=4$ and $(x_0,y_0) = (0,3)$. You can see this trajectory in @fig-phase-plane. What is the state of the system at $t=5$?
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -140,7 +164,7 @@ import numpy as np
 # Define parameters
 a, b = 10, 4
 # Define initial condition
-x0, y0 = 0, 3 
+x0, y0 = 0, 3
 # Define time span and evaluation points
 t_span = (0, 20) # Start at t=0 and end at t=20
 t_eval = np.linspace(t_span[0], t_span[1], 2000)  # Return 2000 points between t=0 and t=20
@@ -172,9 +196,7 @@ print(f"State at t=5: x={final_state[0]:.2f}, y={final_state[1]:.2f}")
 ```
 :::
 
-### Plotting the Phase Plane
-
-Finally, you plot the trajectories in the phase plane using `matplotlib.pyplot`.
+### Plot the phase plane
 
 ::: {.callout-note}
 ## Exercise
@@ -186,7 +208,7 @@ Reproduce @fig-phase-plane by plotting $y(t)$ against $x(t)$ for the initial con
 ## Solution
 
 ```python
-import matplotlib.pyplot as plt 
+import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots(figsize=(8, 4))
 for x0, y0 in [(0, 3), (0, 1.5), (2, 0)]:
@@ -200,6 +222,46 @@ plt.show()
 ```
 :::
 
-## Validation
+## Verification
 
-For $a = 10$, $b = 4$ all trajectories in @fig-phase-plane spiral into the same point near $(2, 5)$. This agrees with the prediction: $b > b_c = 3.5$, so the fixed point $(a/5, 1 + (a/5)^2) = (2, 5)$ is a stable spiral.
+Two checks tell you whether to trust the figure. First, the result must not depend on the solver tolerance: tightening `rtol` by four orders of magnitude should leave the state at $t = 20$ unchanged to the digits you report. Second, for $a = 10$, $b = 4$ every trajectory should end at the analytical fixed point $(a/5,\, 1 + (a/5)^2) = (2, 5)$.
+
+```{python}
+for rtol in [1e-3, 1e-7]:
+    s = solve_ivp(cdima, (0, 60), [0, 3], args=(10, 4), rtol=rtol, atol=rtol * 1e-3)
+    print(f"rtol = {rtol:.0e}: state at t = 60 is ({s.y[0, -1]:.4f}, {s.y[1, -1]:.4f}), "
+          f"{s.t.size} steps")
+```
+
+The two answers differ by about $0.06$ in $y$. The default tolerance (`rtol=1e-3`) is good enough for a picture but not for numbers: its error is larger than the distance that remains to the fixed point. With `rtol=1e-7` the state is $(1.998, 4.998)$, within $2 \times 10^{-3}$ of $(2, 5)$, which is what a decay rate of $0.1$ per unit time predicts after $t = 60$ (a factor $e^{-6} \approx 2.5 \times 10^{-3}$ on an initial distance of order one). Whenever you report a number, check that it survives a tighter tolerance.
+
+## Experiment
+
+::: {.callout-note}
+## Exercise
+Keep $a = 10$ and repeat @fig-phase-plane for $b = 2$. Integrate up to $t = 40$. What do the three trajectories approach now? Plot $x(t)$ against $t$ for one of them and estimate the period.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+For $b = 2 < b_c$ the fixed point is an unstable spiral and all three trajectories approach the same closed orbit, a stable limit cycle. On the cycle $x$ oscillates between about $0.63$ and $3.2$. The period, measured between successive maxima, is about $3.26$. The linear estimate $2\pi/\sqrt{\Delta} = 2\pi/\sqrt 4 \approx 3.14$ is close but not exact: it describes small oscillations near the Hopf point, and at $b = 2$ the cycle is large and no longer a small ellipse.
+
+```{python}
+s = solve_ivp(cdima, (0, 100), [0, 3], args=(10, 2), t_eval=np.linspace(0, 100, 20001), rtol=1e-8)
+x = s.y[0]
+peaks = s.t[1:-1][(x[1:-1] > x[:-2]) & (x[1:-1] > x[2:]) & (s.t[1:-1] > 50)]
+print(f"period at b = 2: {np.diff(peaks).mean():.2f}")
+```
+:::
+
+## Interpretation
+
+The phase plane replaces a pair of time series by a single picture. For $b > b_c$ the reaction relaxes to constant concentrations; the spiralling approach means damped colour oscillations. For $b < b_c$ the concentrations oscillate forever with an amplitude and a period that do not depend on where you start: the oscillation is a property of the reaction, not of the initial mixture.
+
+## Limitations
+
+The phase plane shows what happens for one pair $(a, b)$. It does not tell you where in parameter space the behaviour changes; that is the job of the stability analysis and the [parameter map](parameter-map.qmd). The model itself neglects the consumption of the reactants and assumes perfect stirring, so it describes neither the slow drift of a real batch experiment nor the spatial patterns of an unstirred gel [@lengyel1991modeling], which return in session 20.
+
+## Next
+
+[CDIMA: Nullclines and Fixed Points](cdima-nullclines.qmd){.btn .btn-primary}

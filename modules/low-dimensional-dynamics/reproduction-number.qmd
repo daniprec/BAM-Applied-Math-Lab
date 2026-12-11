@@ -1,50 +1,92 @@
 ---
 title: "The Reproduction Number"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 5"
 format: html
 ---
 
-The basic reproduction number $R_0$ is the average number of secondary infections caused by one infectious individual in a fully susceptible population [@hethcote2000mathematics; @keeling2008modeling].
+::: {.callout-note}
+## Reading
+- **Compulsory:** @strogatz2024nonlinear, the exercise "Model of an epidemic" at the end of Section 3.7.
+- **Recommended:** @britton2003essential, Section 3.3 (Theorem 3.3, the threshold for an SIR epidemic) and Section 3.5 (Example 3.4, vaccination against an SIR epidemic).
+- **Further reading:** @hethcote2000mathematics, Sections 2.2–2.5, on $R_0$, the contact number and herd immunity; @fine2011herd, on the several meanings of "herd immunity"; @wallinga2007generation, on how $R_0$ is estimated from growth rates; @diekmann1990definition and @vandendriessche2002reproduction, for $R_0$ in models with many compartments.
+:::
+
+::: {.callout-important}
+## Definition (basic reproduction number)
+The *basic reproduction number* $R_0$ is the expected number of secondary infections caused by one typical infectious individual introduced into a population in which everyone else is susceptible, over the whole of its infectious period [@hethcote2000mathematics, Section 2.2; @keeling2008modeling].
+:::
+
+The definition is about a single generation of infection at the very start of an outbreak. Once part of the population is immune, the relevant quantity is the *effective* (or replacement) reproduction number $R_{\text{eff}}$, the expected number of secondary infections per case at the current state of the population.
 
 ## R0 in the SIR model
 
-In the SIR model of [Compartmental Models](compartmental-models.qmd), one infectious person infects susceptibles at rate $\beta S \approx \beta$ when $S \approx 1$, during an infectious period of mean length $1/\gamma$. Hence
-
+In the SIR model of [Compartmental Models](compartmental-models.qmd), one infectious individual in a fully susceptible population ($S \approx 1$) infects others at rate $\beta S \approx \beta$. It stays infectious for an exponentially distributed time of mean $1/\gamma$. The expected number of infections it causes is therefore
 $$
-R_0 = \frac{\beta}{\gamma} .
+R_0 = \int_0^\infty \beta\, e^{-\gamma t}\, dt = \frac{\beta}{\gamma} .
 $$ {#eq-r0}
+When the susceptible fraction is $S$, the same argument gives $R_{\text{eff}} = R_0 S$.
 
-## The threshold
+## The threshold theorem
 
-The infectious equation is $\dot I = \gamma I (R_0 S - 1)$. At the start of an outbreak $S(0) \approx 1$, so
+The infectious equation can be written $\dot I = \gamma I\,(R_0 S - 1) = \gamma I\,(R_{\text{eff}} - 1)$. The sign of $R_{\text{eff}} - 1$ decides whether $I$ grows or decays, and because $S$ only decreases, so does $R_{\text{eff}}$.
 
-- $R_0 > 1$: $I$ grows at rate $\gamma(R_0 - 1) = \beta - \gamma$, and an epidemic occurs;
-- $R_0 < 1$: $I$ decays and the infection dies out.
+::: {.callout-important}
+## Theorem (threshold theorem for the SIR epidemic)
+Let $(S(t), I(t))$ solve the SIR model $\dot S = -\beta SI$, $\dot I = \beta SI - \gamma I$ with $S(0) = S_0 > 0$, $I(0) = I_0 > 0$, $S_0 + I_0 \le 1$, and let $R_0 = \beta/\gamma$.
 
-This is the threshold theorem of Kermack and McKendrick [@kermack1927contribution; @hethcote2000mathematics]. During the epidemic, the relevant quantity is the effective reproduction number $R_{\text{eff}}(t) = R_0 S(t)$. The number of infectious people peaks exactly when $R_{\text{eff}} = 1$, that is when $S = 1/R_0$.
+1. If $R_0 S_0 \le 1$, then $I(t)$ decreases monotonically to $0$: there is no epidemic.
+2. If $R_0 S_0 > 1$, then $I(t)$ first increases to a maximum, reached when $S = 1/R_0$, and then decreases to $0$: an epidemic occurs.
 
-The same threshold appears in the SIS model. The endemic equilibrium of $\dot I = \beta I(1 - I) - \gamma I$ is
+In both cases $S(t)$ decreases to a limit $S_\infty > 0$.
 
+[@kermack1927contribution; @hethcote2000mathematics, Theorem 2.1; @britton2003essential, Theorem 3.3]
+:::
+
+*Proof.* By the invariance of the triangle, $S, I \ge 0$ for all $t$. Since $\dot S = -\beta SI \le 0$, $S$ is non-increasing; it is bounded below by $0$, so it has a limit $S_\infty$, and $S_\infty > 0$ because $S(t) = S_0 \exp(-\beta \int_0^t I) $ and the integral is finite (see below).
+
+*Case 1.* $S(t) \le S_0 \le 1/R_0$ for all $t$, so $\dot I = \gamma I(R_0 S - 1) \le 0$, and in fact $\dot I < 0$ for $t > 0$ because $S(t) < S_0$ once $I > 0$.
+
+*Case 2.* At $t = 0$, $\dot I = \gamma I_0(R_0 S_0 - 1) > 0$. $I$ grows as long as $S > 1/R_0$. $S$ must drop below $1/R_0$ in finite time, since otherwise $I(t) \ge I_0$ for all $t$ and $\dot S \le -\beta S I_0$ would force $S \to 0$. After the time at which $S = 1/R_0$, $\dot I < 0$. So $I$ has a single maximum, at $S = 1/R_0$.
+
+*$I \to 0$ in both cases.* From $\dot R = \gamma I$ and $R \le 1$, $\gamma\int_0^\infty I(t)\,dt \le 1$, so $I$ is integrable on $[0, \infty)$. $I$ is eventually monotone decreasing and non-negative, hence it has a limit, and an integrable function with a limit must have limit $0$. The finiteness of $\int_0^\infty I$ also gives $S_\infty > 0$. $\square$
+
+At the start of an outbreak $S_0 \approx 1$, so the threshold reads $R_0 > 1$, the form in which it is usually quoted. The theorem also gives the *timing* of the peak: prevalence is maximal exactly when $R_{\text{eff}} = R_0 S = 1$, that is, when a fraction $1 - 1/R_0$ of the population is no longer susceptible.
+
+### The threshold as a stability statement
+
+The same conclusion follows from linearization. The Jacobian of the $(S, I)$ system at the disease-free state $(1, 0)$ has eigenvalues $0$ and $\gamma(R_0 - 1)$ [@britton2003essential, Example 3.2]. The zero eigenvalue corresponds to the line $I = 0$ of equilibria. The other is negative for $R_0 < 1$ and positive for $R_0 > 1$, so a small introduction of infectives decays or grows exponentially at rate
 $$
-I^* = 1 - \frac{1}{R_0},
-$$
+r = \gamma(R_0 - 1) = \beta - \gamma .
+$$ {#eq-growth}
+This rate is what you can measure in the early phase of an epidemic, when cases grow like $e^{rt}$.
 
-which exists and is stable only for $R_0 > 1$ [@hethcote2000mathematics].
+## The SIS model: an endemic threshold
+
+The same threshold appears in the SIS model. By the theorem on the previous page, the endemic equilibrium
+$$
+I^* = 1 - \frac{1}{R_0}
+$$
+exists and is stable exactly when $R_0 > 1$ [@britton2003essential, Theorem 3.1]. Both thresholds are the same statement: a disease can invade a susceptible population if and only if each case, on average, replaces itself more than once.
 
 ## Herd immunity
 
-Suppose a fraction $p$ of the population is immune before the outbreak, so $S(0) = 1 - p$. An outbreak cannot start if $R_0 (1 - p) < 1$. The critical immunization fraction is
+Suppose a fraction $p$ of the population is immune before the outbreak, so $S(0) \approx 1 - p$. By the threshold theorem an outbreak cannot start if $R_0(1 - p) \le 1$.
 
+::: {.callout-important}
+## Corollary (critical immunization fraction)
+In the SIR model an introduced infection cannot cause an epidemic if the immune fraction satisfies
 $$
-p_c = 1 - \frac{1}{R_0} .
+p \ge p_c = 1 - \frac{1}{R_0} .
 $$ {#eq-herd}
+[@britton2003essential, Example 3.4; @hethcote2000mathematics, Section 2.5]
+:::
 
-Vaccinating more than $p_c$ of the population protects the whole population, including those not vaccinated [@hethcote2000mathematics; @keeling2008modeling]. The formula assumes random mixing and a vaccine that gives full, lasting immunity.
+Vaccinating more than $p_c$ of the population protects the whole population, including those not vaccinated [@hethcote2000mathematics; @keeling2008modeling]. The quantity $p_c$ is usually called the *herd immunity threshold*, although @fine2011herd point out that "herd immunity" is used in the literature with several different meanings. The formula assumes random mixing and a vaccine that gives full, lasting immunity; [SIR Extensions](sir-extensions.qmd) relaxes the second assumption. Using estimates of $R_0$ obtained from ages at infection, Hethcote obtains minimum immune fractions of 0.94 for measles and 0.8 for poliomyelitis and smallpox [@hethcote2000mathematics, p. 612].
 
 ```{python}
 #| echo: false
 #| label: fig-herd
-#| fig-cap: "Critical immunization fraction p_c = 1 - 1/R0."
+#| fig-cap: "Critical immunization fraction p_c = 1 - 1/R0. The curve rises steeply for small R0 and flattens for large R0, so that every additional unit of R0 requires a smaller but harder-to-reach increase in coverage."
 #| fig-width: 6
 #| fig-height: 3.5
 import matplotlib.pyplot as plt
@@ -79,11 +121,14 @@ The figure integrates the SIR and SIS models with the same values as the lab: $\
 
 ## What R0 does not tell you
 
-- $R_0$ depends on the disease and on the population: the same pathogen has different $R_0$ values in different contact patterns [@hethcote2000mathematics].
-- In the SIR model, only $\beta$ and $\gamma$ together determine the shape of the outbreak. Early data, which grow like $e^{(\beta - \gamma)t}$, determine $\beta - \gamma$ but not $R_0$. You will see the consequences in [Predicting the Peak](peak-prediction.qmd).
+- $R_0$ depends on the disease *and* on the population: the same pathogen has different values of $R_0$ under different contact patterns [@hethcote2000mathematics].
+- In the SIR model only $\beta$ and $\gamma$ together determine the shape of the outbreak. Early data, which grow like $e^{(\beta - \gamma)t}$, determine $r = \beta - \gamma$ but not $R_0$. Converting $r$ into $R_0$ requires independent knowledge of the infectious period: by @eq-growth, $R_0 = 1 + r/\gamma$. More generally the conversion depends on the whole distribution of the *generation interval*, the time between the infection of a case and the infection of the people it infects [@wallinga2007generation]. You will see the consequences in [Predicting the Peak](peak-prediction.qmd).
+- In models with several types of host (age groups, or a vector such as a mosquito), "one typical infective" is ambiguous. $R_0$ is then defined as the spectral radius of a *next-generation matrix*, whose entry $(i, j)$ is the expected number of new infections of type $i$ caused by one infective of type $j$ [@diekmann1990definition; @vandendriessche2002reproduction].
+
+## Exercises
 
 ::: {.callout-note}
-## Exercise
+## Exercise 1 (in class)
 A disease has $\beta = 0.3$ per day and a mean infectious period of 10 days. Compute $R_0$, the early growth rate, the doubling time of cases, and the critical vaccination coverage.
 :::
 
@@ -91,3 +136,41 @@ A disease has $\beta = 0.3$ per day and a mean infectious period of 10 days. Com
 ## Solution
 $\gamma = 0.1$ per day, so $R_0 = 3$. The early growth rate is $\beta - \gamma = 0.2$ per day, giving a doubling time $\ln 2 / 0.2 \approx 3.5$ days. The critical coverage is $p_c = 1 - 1/3 \approx 0.67$.
 :::
+
+::: {.callout-note}
+## Exercise 2
+Early in an outbreak, cases double every 4 days. Estimate $R_0$ if the mean infectious period is (a) 5 days, (b) 10 days. What does the comparison tell you about estimating $R_0$ from growth data alone?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$r = \ln 2/4 \approx 0.173$ per day. With $R_0 = 1 + r/\gamma$: (a) $\gamma = 0.2$, $R_0 \approx 1.87$; (b) $\gamma = 0.1$, $R_0 \approx 2.73$. The same growth curve is consistent with very different reproduction numbers, and so with very different vaccination targets ($p_c \approx 0.46$ or $0.63$). Growth data must be combined with independent information on the infectious period.
+:::
+
+::: {.callout-note}
+## Exercise 3
+Suppose every infective stays infectious for *exactly* $D$ days, with constant infectiousness $\beta$ while infectious, instead of an exponentially distributed time. (a) Show that $R_0 = \beta D$. (b) In the early phase, cases at time $t$ are generated by cases infected in the previous $D$ days. Assuming $I(t) \propto e^{rt}$, show that $R_0 = rD/(1 - e^{-rD})$. (c) Compare with $1 + r/\gamma$ for $D = 1/\gamma = 10$ days and $r = 0.2$ per day.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) One infective causes infections at rate $\beta$ for $D$ days: $\beta D$.
+
+(b) New infections at time $t$ are $j(t) = \beta \int_0^D j(t - a)\,da$. With $j(t) = e^{rt}$, $1 = \beta\int_0^D e^{-ra}\,da = \beta(1 - e^{-rD})/r$. Hence $\beta = r/(1 - e^{-rD})$ and $R_0 = \beta D = rD/(1 - e^{-rD})$.
+
+(c) $rD = 2$: fixed period gives $R_0 = 2/(1 - e^{-2}) \approx 2.31$; exponential period gives $1 + 2 = 3$. The assumption about the distribution of the infectious period changes the estimate by 30%, which is the point made by @wallinga2007generation.
+:::
+
+::: {.callout-note}
+## Exercise 4
+Show that in the SIR model the maximum of $I$ occurs when the fraction of the population that has been infected (now or in the past) is $1 - 1/R_0 - (1 - S_0) $. Interpret this for $S_0 \approx 1$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+The peak occurs at $S = 1/R_0$. The fraction infected so far is the loss of susceptibles, $S_0 - 1/R_0 = 1 - 1/R_0 - (1 - S_0)$. For $S_0 \approx 1$ this is $1 - 1/R_0 = p_c$: the epidemic peaks exactly when the population reaches the herd immunity threshold. It does not stop there, as the [next page](final-size.qmd) shows.
+:::
+
+## Next
+
+[The Final Size of an Epidemic](final-size.qmd){.btn .btn-primary}

@@ -1,35 +1,71 @@
 ---
 title: "The Spruce Budworm Model"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 2"
 format: html
 ---
 
 ::: {.callout-note}
 ## Reading
-- **Compulsory:** @strogatz2024nonlinear, Section 3.7, "Insect outbreak".
-- **Recommended:** @ludwig1978qualitative.
+- **Compulsory:** @strogatz2024nonlinear, Section 3.7, "Insect outbreak", up to (not including) the calculation of the bifurcation curves; Sections 2.2–2.4 as a review of fixed points and linear stability.
+- **Recommended:** @ludwig1978qualitative, pp. 315–320 (Level 1, Steps 1 and 2), the original paper and a model of clear modelling prose; @murray2002mathematical, Section 1.2, for a second treatment of the same model.
+- **Further reading:** @holling1959some, on the shapes of predator functional responses; @may1977thresholds, on thresholds and multiple stable states in ecology; @royama1984population, for a field-data critique of the two-equilibrium explanation of budworm outbreaks.
 :::
 
-The spruce budworm is a forest insect whose outbreaks defoliate balsam fir forests. Ludwig, Jones and Holling modelled the budworm and forest system of New Brunswick, Canada, with the budworm as a fast variable and the forest as a slow one [@ludwig1978qualitative]. On this page you keep the forest fixed and study the budworm alone, as in @strogatz2024nonlinear, Section 3.7.
+::: {.callout-tip}
+## Learning objectives
+After this session you should be able to:
+
+1. Explain each term of the budworm equation and the assumption behind it, including why the predation term is of Holling type III.
+2. Nondimensionalize the model, reducing four parameters to two dimensionless groups, and interpret the groups.
+3. Find the equilibria of a one-dimensional model graphically and algebraically, and classify them with the sign of $f'(x^*)$.
+4. Define bistability and basins of attraction, and explain how a threshold separates a refuge from an outbreak.
+5. State what the one-variable model cannot explain, and why the forest must eventually become a variable.
+:::
+
+The spruce budworm (*Choristoneura fumiferana*) is a moth whose larvae feed on the needles of balsam fir and spruce in eastern North America. For decades its density stays low. Then, within a few years, it rises by several orders of magnitude, defoliates the forest and kills most of the mature fir; after that the population collapses and the forest regrows [@strogatz2024nonlinear, Section 3.7; @ludwig1978qualitative]. In New Brunswick the pattern has repeated roughly every 35 to 40 years for about two centuries [@ludwig1978qualitative, p. 326; @royama1984population].
+
+Ludwig, Jones and Holling asked whether this pattern could be explained by a model simple enough to analyse with pencil and paper. Their answer was a system of three ordinary differential equations: one for the budworm, two for the forest [@ludwig1978qualitative]. This session studies the budworm equation alone. Session 4 adds the forest.
+
+## Separating fast and slow
+
+The first modelling decision is about timescales. The budworm can increase its density several hundredfold in a few years, so its characteristic time is of the order of months. Trees need 7 to 10 years to replace their foliage and live 100 to 150 years [@ludwig1978qualitative, p. 316]. On the timescale of the budworm, the forest is practically constant.
+
+We therefore treat the forest as a set of **fixed parameters** and write a single equation for the budworm density $N(t)$. This is the first instance of a strategy used throughout the course: analyse the fast variables with the slow ones frozen, then let the slow ones drift (session 4, and the neuron models of session 9).
 
 ## The dimensional model
 
-Let $N(t)$ be the budworm density. With the forest held fixed,
+With the forest held fixed,
 
 $$
-\frac{dN}{dt} = RN\left(1 - \frac{N}{K}\right) - \frac{BN^2}{A^2 + N^2}.
+\frac{dN}{dt} = RN\left(1 - \frac{N}{K}\right) - \frac{BN^2}{A^2 + N^2},
 $$ {#eq-budworm-dimensional}
 
-- $RN(1 - N/K)$ is logistic growth with rate $R$ and carrying capacity $K$. The carrying capacity depends on the amount of foliage.
-- $p(N) = BN^2/(A^2 + N^2)$ is predation, mainly by birds. It saturates at the maximum rate $B$ when budworms are abundant. It vanishes like $N^2$ at low density, because birds switch to other food when budworms are rare. This is a Holling type III functional response [@ludwig1978qualitative, p. 317].
-- $A$ sets the density at which predation starts to saturate: $p(A) = B/2$.
+with four positive parameters $R, K, A, B$ [@ludwig1978qualitative, eqn 3; @strogatz2024nonlinear, Section 3.7, eqn (1)].
 
-Ludwig et al. chose these forms because they need few parameters, and they state that the conclusions depend only on the qualitative shape of the terms [@ludwig1978qualitative, p. 317].
+**Growth.** Without predators the budworm grows logistically, with intrinsic rate $R$ (1/time) and carrying capacity $K$ (density). $K$ measures how many larvae the foliage can feed, so it is the parameter through which the forest enters. Ludwig et al. chose the logistic form because it has only two parameters, and they state that any other form of self-limited growth would give analogous results [@ludwig1978qualitative, p. 316].
+
+**Predation.** The second term, $p(N) = BN^2/(A^2+N^2)$, is the death rate due to predators, chiefly birds. It has two properties, each with a biological reason [@ludwig1978qualitative, p. 317]:
+
+- *Saturation.* $p(N) \to B$ as $N \to \infty$. A bird can eat only so many larvae per day, and the number of birds is limited by territorial behaviour, so there is a maximum predation rate $B$ (density/time).
+- *Switching.* $p(N) \sim BN^2/A^2$ as $N \to 0$: predation vanishes quadratically. When budworms are rare, birds feed on other prey and meet budworms only incidentally; as budworms become common, birds learn to search for them.
+
+The parameter $A$ (density) sets the scale at which predation switches on: $p(A) = B/2$.
+
+::: {.callout-note}
+## Definition (functional response)
+The *functional response* of a predator is the rate at which one predator consumes prey, as a function of prey density $N$. Holling distinguished three basic shapes [@holling1959some]:
+
+- **Type I:** linear, $aN$, up to a maximum.
+- **Type II:** saturating and concave, $\dfrac{bN}{c+N}$; the predator is limited by the time it takes to handle each prey.
+- **Type III:** sigmoid, $\dfrac{bN^2}{c^2+N^2}$; low at low density (switching or learning), saturating at high density.
+:::
+
+The budworm predation term is of type III [@ludwig1978qualitative, p. 317]. @fig-predation shows its shape. The sigmoid is the mechanism, not a detail: we will see that a type III response is what allows predators to hold the population at a low level that it can escape from.
 
 ```{python}
 #| echo: false
 #| label: fig-predation
-#| fig-cap: "Type III predation term p(N)/B as a function of N/A. It is small at low density and saturates at 1."
+#| fig-cap: "The three functional responses, scaled so that each saturates at 1. The budworm model uses type III (solid): almost no predation at low density, saturation at high density, and half the maximum at N = A."
 #| fig-width: 6
 #| fig-height: 3
 import matplotlib.pyplot as plt
@@ -37,41 +73,66 @@ import numpy as np
 
 x = np.linspace(0, 6, 400)
 fig, ax = plt.subplots(figsize=(6, 3))
-ax.plot(x, x**2 / (1 + x**2))
+ax.plot(x, x**2 / (1 + x**2), lw=2, label="type III, x²/(1+x²)")
+ax.plot(x, x / (1 + x), ls="--", label="type II, x/(1+x)")
+ax.plot(x, np.minimum(x / 2, 1), ls=":", label="type I")
 ax.axhline(1, color="gray", ls="--", lw=1)
 ax.axvline(1, color="gray", ls=":", lw=1)
 ax.set_xlabel("N / A")
 ax.set_ylabel("p(N) / B")
+ax.legend(frameon=False, loc="lower right")
 ax.grid(alpha=0.3)
 plt.tight_layout()
 plt.show()
 ```
 
+**What is left out.** Age structure, weather, parasitoids, disease, dispersal between stands and the dynamics of the forest itself. Ludwig et al. emphasize that the specific forms were chosen to need as few parameters as possible, and that their conclusions depend only on the qualitative shape of the terms [@ludwig1978qualitative, p. 317]. This is the parsimony of session 1 in action.
+
 ## Removing the units
 
-@eq-budworm-dimensional has four parameters $R, K, A, B$. Rescale the density by $A$ and time by $A/B$:
+@eq-budworm-dimensional has four parameters. Following the procedure of [The Modelling Workflow](modeling-workflow.qmd), list the units: $N$, $K$ and $A$ are densities (larvae per acre, say), $R$ is a rate (1/year) and $B$ is a density per unit time (larvae per acre per year). There are two independent units, density and time, so two dimensionless groups should remain [@buckingham1914physically].
 
+Both $A$ and $K$ have the units of $N$, so either could serve as the density scale. Strogatz's heuristic is to choose the scales so that all remaining parameters sit in the logistic term and none in the predation term; this makes the graphical analysis much easier [@strogatz2024nonlinear, Section 3.7]. Write
 $$
-x = \frac{N}{A}, \qquad \tau = \frac{B}{A}t .
+N = A\,x, \qquad t = T\,\tau ,
 $$
-
-Since $dN/dt = B\, dx/d\tau$, dividing @eq-budworm-dimensional by $B$ gives
+with $T$ to be chosen. Then $dN/dt = (A/T)\,dx/d\tau$ and the predation term becomes $B x^2/(1+x^2)$. Substituting,
+$$
+\frac{A}{T}\frac{dx}{d\tau} = RAx\left(1 - \frac{Ax}{K}\right) - \frac{Bx^2}{1+x^2}.
+$$
+Dividing by $B$ and choosing $T = A/B$ removes every parameter from the predation term:
 
 $$
 \frac{dx}{d\tau} = r x\left(1 - \frac{x}{k}\right) - \frac{x^2}{1 + x^2},
 \qquad
-r = \frac{RA}{B}, \quad k = \frac{K}{A}.
+x = \frac{N}{A}, \quad \tau = \frac{B}{A}\,t, \quad r = \frac{RA}{B}, \quad k = \frac{K}{A}.
 $$ {#eq-budworm}
 
-Only two dimensionless groups remain [@strogatz2024nonlinear, Section 3.7]. Ludwig et al. obtain the same groups under the names $R$ and $Q$ [@ludwig1978qualitative, eqn 8].
+Ludwig et al. obtain the same two groups, under the names $R$ and $Q$ [@ludwig1978qualitative, eqn 8].
 
-- $r$ compares the budworm growth rate with the maximum predation rate.
+- $r$ is the dimensionless growth rate. Since $RA$ is the growth rate of a population of size $A$ and $B$ is the maximum predation rate, $r$ compares the budworm's capacity to grow with the birds' capacity to eat.
 - $k$ is the carrying capacity measured in units of the predation scale $A$.
+- The time unit $A/B$ is the time the birds, eating at their maximum rate, would need to remove a population of size $A$.
 
 The rest of the module uses @eq-budworm. Parameter values quoted as $r$ and $k$ are always the dimensionless ones.
 
+::: {.callout-important}
+## Remark (four parameters or five?)
+The forest enters through both $K$ and $A$. Food is proportional to the branch surface area $S$ per acre, and birds search branches, not acres, so Ludwig et al. set $K = K'S$ and $A = \alpha' S$, where $K'$ and $\alpha'$ are densities per unit of branch area [@ludwig1978qualitative, eqns 13–14, p. 323]. Written this way the model has five quantities, $R, K', \alpha', B, S$, but still only two groups:
+$$
+r = \frac{R\,\alpha' S}{B}, \qquad k = \frac{K'}{\alpha'} .
+$$
+So $k$ does not depend on the forest, while $r$ grows in proportion to the branch area. As the forest matures, $r$ slowly increases. This observation is the key to session 4.
+:::
+
+### How big are $r$ and $k$?
+
+Ludwig et al. estimated the parameters from information an experienced forester would have [@ludwig1978qualitative, pp. 325–326]. A branch can support 100 to 300 larvae ($K'$), birds start to saturate at one to two larvae per branch ($\alpha'$), so $k$ lies between about 50 and 300. The budworm can increase fivefold per year, so $R = \ln 5 \approx 1.6$ per year; combined with estimates of $B$ and of the branch area of a mature forest, $r$ lies between about 1.1 and 3.8. In the rest of the module we use smaller illustrative values, such as $r = 0.5$, $k = 10$, which show all the qualitative features on one readable graph.
+
+## Exercises
+
 ::: {.callout-note}
-## Exercise
+## Exercise 1
 Check that $r$ and $k$ are dimensionless. Assume $N$ is measured in larvae per acre and $t$ in years.
 :::
 
@@ -79,3 +140,43 @@ Check that $r$ and $k$ are dimensionless. Assume $N$ is measured in larvae per a
 ## Solution
 $R$ has units 1/year. $A$ has units larvae/acre. $B$ is a rate of larvae eaten, so it has units larvae/acre/year. Then $RA/B$ has units (1/year)(larvae/acre)/(larvae/acre/year), which cancel. $K/A$ is a ratio of two densities.
 :::
+
+::: {.callout-note}
+## Exercise 2
+Ludwig et al.'s detailed estimates include $B = 43\,200$ larvae per acre per year, $\alpha' = 1.11$ larvae per branch and a mature forest of $S = 25\,440$ branches per acre [@ludwig1978qualitative, Table 1, p. 327]. (a) Compute the predation scale $A = \alpha' S$ and the time unit $A/B$ in months. (b) Is the budworm really "fast" compared with the forest?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $A = 1.11 \times 25\,440 \approx 28\,200$ larvae per acre, and $A/B \approx 28\,200 / 43\,200 \approx 0.65$ years, about 8 months.
+
+(b) One unit of $\tau$ is under a year, and the budworm relaxes to an equilibrium in a few units of $\tau$ (see [Fixed Points and Stability](fixed-points-stability.qmd)), so within a few years. Foliage takes 7 to 10 years to recover and trees live 100 to 150 years. The separation is about one order of magnitude for foliage and two for trees, enough to justify freezing the forest as a first approximation.
+:::
+
+::: {.callout-note}
+## Exercise 3
+Nondimensionalize @eq-budworm-dimensional with the other natural density scale, $u = N/K$, and $\tau = Rt$. How many groups remain? Why is this choice less convenient for finding equilibria graphically?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+With $N = Ku$ and $t = \tau/R$, dividing by $RK$ gives
+$$
+\frac{du}{d\tau} = u(1-u) - \beta\,\frac{u^2}{\alpha^2 + u^2}, \qquad \alpha = \frac{A}{K} = \frac1k, \quad \beta = \frac{B}{RK} = \frac{1}{rk}.
+$$
+Two groups remain, as they must, but both now appear in the predation term. The nonzero equilibria satisfy $1-u = \beta u/(\alpha^2+u^2)$: the left side is fixed and the right side changes shape with both parameters, which is harder to picture than a straight line moving against a fixed curve.
+:::
+
+::: {.callout-note}
+## Exercise 4
+Replace the type III term by a type II term, $\dfrac{BN}{A+N}$. Nondimensionalize with $x = N/A$ and $\tau = Bt/A$, and show that $x = 0$ is stable when $r < 1$. What does this say about the role of the sigmoid shape?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+The same substitution gives $\dot x = rx(1-x/k) - x/(1+x)$, with $r = RA/B$, $k = K/A$. Near $x=0$, $\dot x \approx (r-1)x$, so $x = 0$ is stable when $r < 1$: a type II predator, which eats a fixed fraction of a rare prey population, can drive the budworm extinct. With type III the per capita predation rate $x/(1+x^2)$ vanishes at $x=0$, so a small population always grows. The low-density refuge exists because predation switches off when prey are rare [@ludwig1978qualitative, p. 317].
+:::
+
+## Next
+
+[Fixed Points and Stability](fixed-points-stability.qmd){.btn .btn-primary}

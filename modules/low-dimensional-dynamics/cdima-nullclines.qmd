@@ -1,10 +1,39 @@
 ---
 title: "CDIMA: Nullclines and Fixed Points"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 8"
 format: html
 ---
 
+::: {.callout-note}
+## Reading
+- **Compulsory:** @strogatz2024nonlinear, Section 6.1 (nullclines and the sketch of a phase portrait) and Section 8.3 (the CDIMA nullclines).
+- **Recommended:** [The Phase Plane](phase-plane.qmd) from session 7.
+- **Further reading:** @virtanen2020scipy, for `scipy.optimize`.
+:::
+
 This page continues [CDIMA: Phase Plane](cdima-phase-plane.qmd). You add the nullclines and the fixed point to the phase plane [@strogatz2024nonlinear, Sections 6.1 and 8.3].
+
+::: {.callout-important}
+## Definition (nullclines)
+For a planar system $\dot x = f(x, y)$, $\dot y = g(x, y)$, the **$x$-nullcline** is the set $\{f = 0\}$ and the **$y$-nullcline** is the set $\{g = 0\}$. On the $x$-nullcline the flow is vertical; on the $y$-nullcline it is horizontal. Fixed points are exactly the intersections of the two nullclines [@strogatz2024nonlinear, Section 6.1].
+:::
+
+The nullclines also split the plane into regions in which the signs of $\dot x$ and $\dot y$ are constant. In each region the flow points into one quadrant of directions (up-right, up-left, down-right or down-left), so a rough sketch of the phase portrait follows from the nullclines alone, before any simulation.
+
+For the CDIMA model, with $x > 0$,
+$$
+f = 0 \iff y = \frac{(a - x)(1 + x^2)}{4x}, \qquad g = 0 \iff y = 1 + x^2 .
+$$ {#eq-cdima-nullclines}
+The $y$-axis $x = 0$ is also part of the $y$-nullcline, but no fixed point lies on it because $f(0, y) = a > 0$.
+
+::: {.callout-important}
+## Proposition (unique fixed point)
+For every $a, b > 0$ the CDIMA model has exactly one fixed point with $x \ge 0$, namely $(x^*, y^*) = \big(a/5,\ 1 + (a/5)^2\big)$.
+:::
+
+*Proof.* A fixed point needs $g = 0$, so $x = 0$ or $y = 1 + x^2$. The first option is excluded because $f(0, y) = a \neq 0$. Substituting $y = 1 + x^2$ into $f = 0$ gives $a - x - 4x = 0$, so $x = a/5$. $\square$
+
+Note that $b$ does not enter the position of the fixed point. It changes only the vertical speed of the flow, and therefore, as you will see on the next page, the stability.
 
 ## Prediction
 
@@ -184,7 +213,7 @@ plt.show()
 plt.close()
 ```
 
-## Validation
+## Verification
 
 The analytical fixed point is $(a/5, 1 + (a/5)^2) = (2, 5)$ for $a = 10$. Check that `fsolve` returns it and that the analytical nullclines pass through it.
 
@@ -194,3 +223,36 @@ x_test = 2.0
 print("x-nullcline at x = 2:", (a - x_test) * (1 + x_test**2) / (4 * x_test))
 print("y-nullcline at x = 2:", 1 + x_test**2)
 ```
+
+The two nullclines cross at $(2, 5)$, and `fsolve` agrees with the analytical value to the tolerance of the root finder.
+
+## Experiment
+
+::: {.callout-note}
+## Exercise
+Start `fsolve` from the initial guesses $(0.1, 0.1)$, $(4, 1)$, $(1, 10)$ and $(0, 5)$. Does it always return $(2, 5)$? Could a different guess ever return a different fixed point?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+All four guesses converge to $(2, 5)$, and the residual at the returned point is zero to machine precision. No guess can return a different fixed point, because by the proposition above there is none. In models with several fixed points (the budworm, the toggle switch of session 9) the answer of `fsolve` depends on the guess, so always check the result: evaluate the right-hand side at the returned point, and pass `full_output=True` to read the convergence flag.
+
+```{python}
+for guess in [(0.1, 0.1), (4, 1), (1, 10), (0, 5)]:
+    root, info, ier, msg = fsolve(cdima_fixed, guess, full_output=True)
+    print(f"guess {guess}: root ({root[0]:.4f}, {root[1]:.4f}), "
+          f"|f| = {np.max(np.abs(cdima_fixed(root))):.1e}, converged = {ier == 1}")
+```
+:::
+
+## Interpretation
+
+The geometry is simple: a parabola that rises steeply and a decreasing curve that crosses it once. Above the parabola $\dot y < 0$ and below it $\dot y > 0$; above the $x$-nullcline $\dot x < 0$ and below it $\dot x > 0$ (increasing $y$ decreases $f$). Going around the fixed point through the four sign regions, the flow turns counterclockwise, which is why the trajectories in the [phase plane](cdima-phase-plane.qmd) spiral. The Jacobian of the next page confirms it: its off-diagonal entries have $J_{12} < 0 < J_{21}$. Whether trajectories spiral inwards or outwards is not decided by the nullclines; it is decided by the trace of the Jacobian.
+
+## Limitations
+
+Nullclines locate fixed points and give the direction of rotation, but they do not decide stability, and they say nothing about the existence or size of a limit cycle. The numerical nullclines of @fig-nullclines are clouds of points on a grid: their accuracy is limited by the grid spacing, so use the analytical curves @eq-cdima-nullclines when you have them.
+
+## Next
+
+[CDIMA: Stability and the Hopf Point](cdima-stability.qmd){.btn .btn-primary}

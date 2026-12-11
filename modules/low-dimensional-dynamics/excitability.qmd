@@ -1,36 +1,80 @@
 ---
 title: "Excitability"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 9"
 format: html
 ---
 
 ::: {.callout-note}
 ## Reading
-- **Compulsory:** @strogatz2024nonlinear, Section 7.5 on relaxation oscillators.
-- **Recommended:** @ellner2006dynamic, chapter on neural and excitable dynamics.
+- **Compulsory:** @strogatz2024nonlinear, Section 7.5 on relaxation oscillators, and the exercises on excitable systems at the end of Sections 4.5 and 7.5.
+- **Recommended:** @ellner2006dynamic, Section 3.4.2 (action potentials and the Hodgkin–Huxley formalism) and Section 5.5 (the Morris–Lecar phase plane).
+- **Further reading:** @hodgkin1952quantitative, the original model; @keener2009mathematical, Chapter 5, for a complete treatment of excitability; @izhikevich2007dynamical and @rinzel1998analysis, for the geometry of neural excitability; @ermentrout2010mathematical, Chapter 3.
 :::
 
-A system is **excitable** if it has a stable rest state, small perturbations decay back to rest, and perturbations above a threshold produce a large excursion before the system returns to rest. Nerve cells behave this way: a small current injection changes the membrane potential slightly, while a larger one triggers an action potential [@hodgkin1952quantitative; @strogatz2024nonlinear].
+::: {.callout-tip}
+## Learning objectives
+After this session you should be able to:
 
-## Background: the Hodgkin-Huxley model
+1. Define an excitable system and recognize its three signatures: a threshold, an all-or-none response and a refractory period.
+2. Explain how a separation of time scales and a cubic nullcline produce both excitability and relaxation oscillations in the FitzHugh–Nagumo model.
+3. Derive the Hopf condition for the FitzHugh–Nagumo model and locate the currents at which repetitive firing starts and stops.
+4. Estimate the period of a relaxation oscillation from the time spent on the slow branches, and use the Liénard transformation for the van der Pol oscillator.
+5. Relate the Morris–Lecar model to the Hodgkin–Huxley model, and distinguish onset of firing through a Hopf bifurcation from onset through a saddle-node bifurcation.
+6. Find the condition for bistability in the genetic toggle switch, and explain why a bistable system works as a memory.
+:::
 
-Hodgkin and Huxley described the membrane potential $V$ of the squid giant axon with four ODEs: one for $V$ and three for gating variables $m$, $h$, $n$ that control the sodium and potassium conductances [@hodgkin1952quantitative]:
+Some systems do not oscillate on their own, but respond dramatically when pushed past a threshold and then return to rest. Nerve cells are the standard example. A small current injected into a neuron raises its membrane potential slightly, and the potential relaxes back. A slightly larger current produces an action potential: a voltage spike of about 100 mV that lasts a millisecond or so, whose size hardly depends on the size of the stimulus [@hodgkin1952quantitative; @strogatz2024nonlinear, exercises to Section 4.5]. The same behaviour appears in cardiac cells and in some chemical reactions.
 
+::: {.callout-important}
+## Definition (excitable system)
+A dynamical system is **excitable** if (1) it has a unique rest state that attracts every initial condition, and (2) a large enough perturbation of the rest state sends the trajectory on a long excursion through phase space before it returns to rest [@strogatz2024nonlinear, exercises to Section 4.5].
+:::
+
+Strogatz notes that the term is hard to define precisely. In practice three observable signatures identify an excitable system.
+
+- **Threshold.** Perturbations below a critical size decay directly; perturbations above it trigger an excursion.
+- **All-or-none response.** The size of the excursion is set by the system, not by the stimulus.
+- **Refractory period.** Immediately after an excursion, a second stimulus of the same size produces no excursion, or a smaller one.
+
+## The simplest example
+
+Excitability needs no more than one variable on a circle. Consider the nonuniform oscillator [@strogatz2024nonlinear, Section 4.3]
 $$
-C\dot V = I - \bar g_{\text{Na}} m^3 h (V - V_{\text{Na}}) - \bar g_{\text{K}} n^4 (V - V_{\text{K}}) - g_L (V - V_L),
+\dot\theta = \mu + \sin\theta, \qquad \theta \in \mathbb R / 2\pi\mathbb Z, \qquad 0 < \mu < 1 .
+$$ {#eq-theta}
+Fixed points satisfy $\sin\theta = -\mu$. There are two of them: $\theta_t = -\arcsin\mu$, where $\cos\theta_t > 0$, so $f'(\theta_t) > 0$ and the point is unstable; and $\theta_r = \pi + \arcsin\mu$, where $\cos\theta_r < 0$, so it is stable. Every initial condition other than $\theta_t$ ends at $\theta_r$, which is therefore the rest state. A perturbation that pushes $\theta$ from $\theta_r$ past $\theta_t$ does not return directly: $\dot\theta > 0$ on the arc between them, so the trajectory goes once around the circle before it comes back to rest. The unstable point $\theta_t$ is the threshold, and the trip around the circle is the excursion. As $\mu \to 1^-$ the two fixed points merge in a saddle-node bifurcation, and for $\mu > 1$ the system oscillates. This route from rest to oscillation returns in the [Morris–Lecar model](morris-lecar.qmd).
+
+In this example the threshold is a point. In planar models it is a curve or, more often, a narrow band in the phase plane, which FitzHugh called a "quasi-threshold" [@fitzhugh1961impulses].
+
+## Background: the Hodgkin–Huxley model
+
+Hodgkin and Huxley described the membrane of the squid giant axon as an electrical circuit: a capacitor (the lipid membrane) in parallel with three conductances (sodium, potassium and a leak) [@hodgkin1952quantitative]. Kirchhoff's current law for a patch of membrane gives
 $$
+C\dot V = I - \bar g_{\text{Na}}\, m^3 h\,(V - V_{\text{Na}}) - \bar g_{\text{K}}\, n^4\,(V - V_{\text{K}}) - g_L\,(V - V_L),
+$$ {#eq-hh}
+where $V$ is the membrane potential, $I$ an applied current density, and $V_{\text{Na}}, V_{\text{K}}, V_L$ the reversal potentials. Each term $g\,(V - V_{\text{ion}})$ is Ohm's law for one type of channel: the current vanishes when $V$ equals the reversal potential of that ion. The **gating variables** $m, h, n \in [0, 1]$ are the fractions of activation and inactivation gates that are open, and each obeys a linear equation with voltage-dependent rates,
+$$
+\dot x = \alpha_x(V)\,(1 - x) - \beta_x(V)\,x = \frac{x_\infty(V) - x}{\tau_x(V)}, \qquad x \in \{m, h, n\},
+$$
+with $x_\infty = \alpha_x/(\alpha_x + \beta_x)$ and $\tau_x = 1/(\alpha_x + \beta_x)$. Hodgkin and Huxley fitted the rate functions $\alpha_x, \beta_x$ to voltage-clamp experiments; their maximal conductances were $\bar g_{\text{Na}} = 120$, $\bar g_{\text{K}} = 36$ and $g_L = 0.3$ mS/cm², with $C = 1$ µF/cm² [@hodgkin1952quantitative]. The model reproduced the shape and the conduction speed of the measured action potential. Hodgkin and Huxley shared the [1963 Nobel Prize in Physiology or Medicine](https://www.nobelprize.org/prizes/medicine/1963/summary/) with John Eccles.
 
-with each gating variable relaxing to a voltage-dependent steady state. The model reproduced the shape and speed of the action potential measured in experiments. Hodgkin and Huxley shared the [1963 Nobel Prize in Physiology or Medicine](https://www.nobelprize.org/prizes/medicine/1963/summary/) with John Eccles, for discoveries on the ionic mechanisms of excitation and inhibition in nerve cell membranes.
+The mechanism of the spike can be read off @eq-hh. Depolarization opens sodium activation gates ($m$ increases), which lets sodium in and depolarizes further: positive feedback. More slowly, sodium channels inactivate ($h$ decreases) and potassium channels open ($n$ increases), which pulls $V$ back down: negative feedback on a slower time scale. During the recovery, $h$ is low and $n$ is high, so a new stimulus cannot produce a spike: this is the refractory period [@ellner2006dynamic, Section 3.4.2; @keener2009mathematical, Chapter 5].
 
-Four variables are hard to analyse geometrically. The two-variable models of this page keep the essential structure and can be studied in the phase plane [@fitzhugh1961impulses; @morris1981voltage].
+## From four variables to two
 
-## The ingredients
+Four variables are hard to analyse geometrically, but the time scales of @eq-hh are very different. The activation $m$ is much faster than $h$ and $n$, so one may set $m = m_\infty(V)$. The variables $h$ and $n$ change on similar slow time scales and roughly in opposite directions, so they can be replaced by a single slow recovery variable. What remains is a planar system with a fast excitation variable and a slow recovery variable [@keener2009mathematical, Chapter 5; @ermentrout2010mathematical, Chapter 3]. This is the structure that the FitzHugh–Nagumo and Morris–Lecar models keep [@fitzhugh1961impulses; @morris1981voltage].
 
-- A **fast variable** (membrane potential) with an S-shaped, or cubic, nullcline. The middle branch has positive feedback: a small depolarization opens channels that depolarize further.
+The ingredients of an excitable planar model are:
+
+- A **fast variable** (membrane potential) with an S-shaped, or cubic, nullcline. The middle branch represents positive feedback: a small depolarization opens channels that depolarize further.
 - A **slow recovery variable** that eventually pulls the fast variable back.
 - A **separation of time scales**: the fast variable changes much faster than the slow one, so trajectories jump quickly between the outer branches of the cubic nullcline and drift slowly along them [@strogatz2024nonlinear, Section 7.5].
 
-The threshold is not a sharp number in general. In FitzHugh's analysis it is a narrow band in the phase plane near the middle branch of the cubic nullcline ("quasi-threshold") [@fitzhugh1961impulses].
+This is the same geometry as the budworm–forest model of session 4 ([Budworm and Forest: Fast and Slow](budworm-forest-fast-slow.qmd)), where the budworm density was fast, the forest slow, and the S-shaped curve of equilibria produced jumps.
+
+## Threshold and all-or-none response
+
+@fig-threshold uses the [FitzHugh–Nagumo model](fitzhugh-nagumo.qmd) at rest. Each trajectory starts from the rest state $(0, 0)$ with an instantaneous kick to $v$, which models a brief current pulse.
 
 ```{python}
 #| echo: false
@@ -57,10 +101,54 @@ plt.tight_layout()
 plt.show()
 ```
 
-The response is all or nothing: the spikes started from $v(0) = 0.2$ and $0.3$ have almost the same height, far above the size of the kick.
+The response is all or nothing: the spikes started from $v(0) = 0.2$ and $0.3$ have almost the same height, far above the size of the kick. In the singular limit $\epsilon \to 0$ the threshold for a kick from rest is exactly the middle zero $v = \alpha = 0.1$ of the cubic, because on the line $w = 0$ the fast dynamics $\epsilon\dot v = v(1-v)(v-\alpha)$ has an unstable fixed point there. For $\epsilon = 0.01$ the slow variable moves during the kick's growth, and the kick $0.11$, just above $\alpha$, still decays: the threshold is slightly larger than $\alpha$.
+
+## Refractoriness
+
+@fig-refractory gives a second kick of the same size, $\Delta v = 0.3$, at a delay $d$ after the first.
+
+```{python}
+#| echo: false
+#| label: fig-refractory
+#| fig-cap: "Refractory period in the FitzHugh-Nagumo model (I_app = 0, alpha = 0.1, gamma = 0.5, epsilon = 0.01). Left: v(t) after a first kick v(0) = 0.3 and a second kick of 0.3 at delay d = 0.8 (no second spike) or d = 1.5 (full spike). Right: maximum of v after the second kick as a function of the delay."
+#| fig-width: 9
+#| fig-height: 3.5
+args = (0.0, 0.5, 0.1, 0.01)
+first = solve_ivp(fitzhugh_nagumo, (0, 4), [0.3, 0.0], args=args, max_step=0.005, dense_output=True)
+
+
+def second_kick(d, dv=0.3, t_after=2.0):
+    y = first.sol(d).copy()
+    y[0] += dv
+    return solve_ivp(fitzhugh_nagumo, (d, d + t_after), y, args=args, max_step=0.005)
+
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.5))
+for d in [0.8, 1.5]:
+    tt = np.linspace(0, d, 200)
+    s2 = second_kick(d)
+    line, = ax1.plot(tt, first.sol(tt)[0], color="0.6", lw=1)
+    ax1.plot(s2.t, s2.y[0], lw=1.5, label=f"d = {d}")
+ax1.set_xlabel("t")
+ax1.set_ylabel("v")
+ax1.legend()
+delays = np.linspace(0.3, 3.0, 28)
+peaks = [second_kick(d).y[0].max() for d in delays]
+ax2.plot(delays, peaks, "o-", ms=3)
+ax2.set_xlabel("delay d of the second kick")
+ax2.set_ylabel("max v after second kick")
+for ax in (ax1, ax2):
+    ax.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+For delays up to about $1.1$ the second kick produces no spike, although the first spike itself lasts only about $0.25$ time units. The reason is the slow variable: after a spike $w$ is still positive, which shifts the effective threshold to the right, and the kick no longer reaches the middle branch of the cubic. As $w$ recovers towards $0$, the full spike returns. The refractory period is thus set by the slow time scale, not by the duration of the spike.
+
+## Exercises
 
 ::: {.callout-note}
-## Exercise
+## Exercise 1
 In @fig-threshold the rest state is $(v, w) = (0, 0)$. Use the Jacobian to show that it is stable.
 :::
 
@@ -68,3 +156,36 @@ In @fig-threshold the rest state is $(v, w) = (0, 0)$. Use the Jacobian to show 
 ## Solution
 With $f(v) = v(1-v)(v - \alpha)$, $f'(0) = -\alpha$. The Jacobian at the origin is $\begin{pmatrix} -\alpha/\epsilon & -1/\epsilon \\ 1 & -\gamma \end{pmatrix} = \begin{pmatrix} -10 & -100 \\ 1 & -0.5 \end{pmatrix}$, with $\tau = -10.5 < 0$ and $\Delta = 5 + 100 > 0$. The origin is stable. Excitability is a global property: it cannot be seen in the linearization.
 :::
+
+::: {.callout-note}
+## Exercise 2
+For @eq-theta with $\mu = 0.9$, find the rest state and the threshold. Starting just past the threshold, how long does the excursion take? (Use $\int_0^{2\pi} d\theta/(\mu + \sin\theta)$ for $\mu > 1$ as a guide, or integrate numerically.)
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$\theta_t = -\arcsin 0.9 \approx -1.120$ and $\theta_r = \pi + \arcsin 0.9 \approx 4.261$. On the arc from $\theta_t$ to $\theta_r$ (going forwards, a length of $\pi + 2\arcsin 0.9 \approx 5.38$) the velocity $\mu + \sin\theta$ is positive, so the trajectory travels it, slowing down near both ends. The excursion time from $\theta_t + \delta$ to $\theta_r - \delta$ grows like $\ln(1/\delta)$ as $\delta \to 0$, because both endpoints are hyperbolic fixed points. Numerically, from $\theta_t + 0.01$ to within $0.01$ of $\theta_r$ it takes about $11$ time units.
+
+```{python}
+mu = 0.9
+th_t, th_r = -np.arcsin(mu), np.pi + np.arcsin(mu)
+reach = lambda t, th: th[0] - (th_r - 0.01)
+reach.terminal = True
+s = solve_ivp(lambda t, th: mu + np.sin(th), (0, 100), [th_t + 0.01], events=reach, rtol=1e-9)
+print(f"threshold {th_t:.3f}, rest {th_r:.3f}, excursion time {s.t_events[0][0]:.2f}")
+```
+:::
+
+::: {.callout-note}
+## Exercise 3
+Explain, using @eq-hh, why the sodium current is a source of positive feedback and the potassium current a source of negative feedback. Why does the positive feedback have to be faster than the negative feedback for the membrane to produce a spike?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+Because $V < V_{\text{Na}}$ during the upstroke, the sodium term $-\bar g_{\text{Na}} m^3 h (V - V_{\text{Na}})$ is positive and grows with $m$; depolarization increases $m_\infty(V)$, so it increases the depolarizing current. The potassium term $-\bar g_{\text{K}} n^4 (V - V_{\text{K}})$ is negative for $V > V_{\text{K}}$ and grows with $n$, which also increases with $V$: it opposes the depolarization. If both acted at the same speed, the potassium current would cancel the sodium current as it builds up and the potential would move smoothly to a new equilibrium. Because $m$ is fast and $n$ (and the inactivation $h$) slow, the positive feedback runs away first, producing the upstroke, and the negative feedback catches up later, producing the downstroke and the refractory period.
+:::
+
+## Next
+
+[FitzHugh-Nagumo Model](fitzhugh-nagumo.qmd){.btn .btn-primary}

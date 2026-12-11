@@ -1,27 +1,50 @@
 ---
 title: "Bistability"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 2"
 format: html
 ---
 
-For some values of $r$ and $k$ the budworm model has two stable fixed points separated by an unstable one. The system is then **bistable**: the long-run state depends on where you start [@strogatz2024nonlinear, Section 3.7].
+::: {.callout-note}
+## Reading
+- **Compulsory:** @strogatz2024nonlinear, Section 3.7, the discussion of the refuge, the outbreak and the threshold; Section 2.6 (impossibility of oscillations).
+- **Recommended:** @ludwig1978qualitative, pp. 319–320, on the two regimes and how the system jumps between them.
+- **Further reading:** @may1977thresholds and @scheffer2001catastrophic, on alternative stable states in ecosystems.
+:::
+
+For some values of $r$ and $k$ the budworm model has two stable fixed points separated by an unstable one. The system is then **bistable**: the long-run state depends on where you start [@strogatz2024nonlinear, Section 3.7]. This is the key discovery of the session: the same forest conditions can support two very different budworm populations.
 
 ## Two stable states
 
-With $r = 0.5$ and $k = 10$ the positive fixed points are $x_a \approx 0.683$, $x_b = 2$ and $x_c \approx 7.317$ (see [Fixed Points and Stability](fixed-points-stability.qmd)).
+With $r = 0.5$ and $k = 10$ the positive fixed points are $x_a = 4 - \sqrt{11} \approx 0.683$, $x_b = 2$ and $x_c = 4 + \sqrt{11} \approx 7.317$ (see [Fixed Points and Stability](fixed-points-stability.qmd)).
 
 - $x_a$ is stable. Strogatz calls it the **refuge** level: predation keeps the budworm scarce.
 - $x_c$ is stable. It is the **outbreak** level: the budworm is limited by food, not by predators.
-- $x_b$ is unstable. It is the threshold between the two.
+- $x_b$ is unstable. It is the **threshold** between the two.
 
-Ludwig et al. describe the same two regimes as limitation by predators and limitation by food [@ludwig1978qualitative, p. 320].
+Ludwig et al. describe the same two regimes as limitation by predators and limitation by food [@ludwig1978qualitative, p. 320]. The outbreak level is more than ten times the refuge level, and close to the carrying capacity $k$.
 
 ## Basins of attraction
 
-The basin of attraction of a stable fixed point is the set of initial conditions whose trajectories approach it. In one dimension trajectories cannot cross fixed points, so the basins here are intervals:
+::: {.callout-note}
+## Definition (basin of attraction, bistability)
+The *basin of attraction* of a stable fixed point $x^*$ is the set of initial conditions $x_0$ whose solutions tend to $x^*$ as $t \to \infty$. A system is *bistable* when it has two stable fixed points, each with a basin of positive length.
+:::
+
+In one dimension basins have a simple structure.
+
+::: {.callout-important}
+## Proposition (solutions are monotone; basins are intervals)
+Let $f$ be continuously differentiable. Every solution of $\dot x = f(x)$ is monotone in time: it either stays at a fixed point, or it increases or decreases strictly for all time, and if it stays bounded it converges to a fixed point. Consequently the basin of a stable fixed point $x^*$ is the open interval between the nearest fixed points on each side of $x^*$ (or $\pm\infty$ if there is none).
+:::
+
+*Proof sketch.* If $f(x_0) > 0$, the solution starts to increase. It can never reach a point $x^\dagger$ with $f(x^\dagger) = 0$ in finite time, because the constant solution $x^\dagger$ would then pass through the same point and uniqueness would fail. So $f(x(t))$ keeps its sign and $x(t)$ is strictly increasing. A bounded monotone function has a limit $L$, and $f(L)$ must be $0$, otherwise $x$ would keep moving at speed at least $|f(L)|/2$ near $L$. [@strogatz2024nonlinear, Sections 2.2 and 2.6] $\square$
+
+For the budworm with $r = 0.5$, $k = 10$:
 
 - $0 < x_0 < 2$ converges to the refuge $x_a$;
 - $x_0 > 2$ converges to the outbreak $x_c$.
+
+So an outbreak occurs if and only if $x_0 > x_b$; the unstable fixed point plays the role of a threshold [@strogatz2024nonlinear, Section 3.7].
 
 ```{python}
 #| echo: false
@@ -50,8 +73,12 @@ plt.show()
 
 Two features of @fig-bistable-trajectories deserve attention.
 
-- Trajectories that start near $x = 2$ take a long time to leave it, because $|f'(2)| = 0.14$ is small.
-- Trajectories never overshoot. In a one-dimensional autonomous ODE, solutions are monotonic in time, so oscillations are impossible [@strogatz2024nonlinear, Section 2.6].
+- Trajectories that start near $x = 2$ take a long time to leave it. Near an unstable fixed point, a perturbation grows like $e^{f'(x_b)t}$ with $f'(2) = 0.14$, so the time to grow from a distance $\delta_0$ to a distance $\delta_1$ is approximately
+$$
+t_{\text{escape}} \approx \frac{1}{f'(x_b)}\ln\frac{\delta_1}{\delta_0},
+$$
+which becomes arbitrarily long as $\delta_0 \to 0$, though only logarithmically.
+- Trajectories never overshoot. By the proposition above, solutions of a one-dimensional autonomous ODE are monotone, so oscillations are impossible [@strogatz2024nonlinear, Section 2.6].
 
 ## Explore the basins
 
@@ -59,7 +86,7 @@ The figure below solves the same equation in your browser. The left panel is the
 
 ::: {.viz data-viz="budworm-explorer"}
 1. With $r = 0.5$ and $k = 10$, click just left of $x = 2$ and then just right of it. Where does each trajectory end?
-2. Click very close to $x = 2$. Why does the trajectory wait so long before leaving? Relate it to $|f'(2)| = 0.14$.
+2. Click very close to $x = 2$. Why does the trajectory wait so long before leaving? Relate it to $f'(2) = 0.14$.
 3. Press **Fan of starts**, keep $k = 10$ fixed and drag $r$ slowly up towards $0.6$. The refuge and the threshold move towards each other. What happens to the blue trajectories once they meet?
 4. Now fix $r = 0.5$ and lower $k$. Use the readout to find the value of $k$ at which the system stops being bistable. Which two fixed points collide there?
 :::
@@ -68,24 +95,63 @@ The figure below solves the same equation in your browser. The left panel is the
 **Build this in Python.** In the lab you write the code behind this figure: the rate plot in [Budworm: the Model in Code](budworm-implementation.qmd) and the trajectories in [Budworm: Integration and Time Series](budworm-integration.qmd), both with `solve_ivp`.
 :::
 
-## Ecological interpretation
+## Two ways to trigger an outbreak
 
-Bistability means that the same forest conditions ($r$ and $k$ fixed) can support two very different budworm densities. Which one you observe depends on history: a large enough immigration or a good year for the insect can push the population across the threshold, and it will then grow to the outbreak level without any change in the parameters.
+Bistability means that the same forest conditions ($r$ and $k$ fixed) can support two very different budworm densities. Which one you observe depends on history. There are two ways to move from the refuge to the outbreak [@strogatz2024nonlinear, Section 3.7]:
 
-The model also shows what it cannot do. With $r$ and $k$ constant, an outbreak never ends. The observed cycles of outbreak and collapse require the forest to change, which is the subject of [Budworm and Forest: Fast and Slow](budworm-forest-fast-slow.qmd).
+1. **A large perturbation.** Immigration of moths from a neighbouring stand, or a year of unusually good weather, pushes $x$ above the threshold $x_b$. The population then grows to the outbreak level with no change in the parameters.
+2. **A slow drift of the parameters.** As the forest matures, $r$ increases (see the remark on five parameters in [The Spruce Budworm Model](budworm-model.qmd)). In the graph of the fixed point equation ([Fixed Points and Stability](fixed-points-stability.qmd)) the line rotates clockwise about $(k,0)$, the refuge and the threshold approach each other, and at some value of $r$ (about $0.560$ for $k = 10$) they collide and disappear. The population has nowhere to go but the outbreak level.
 
-Bistability with a threshold is common in ecological models of sudden regime shifts in lakes, forests and other systems [@scheffer2001catastrophic].
+The second mechanism is a **saddle-node bifurcation**, and it has an unpleasant consequence: once the outbreak has started, returning $r$ to the value it had just before does not end it. The outbreak state still exists there, and the population stays in it. This is *hysteresis*, the subject of session 4 ([Saddle-Node Bifurcation](saddle-node-bifurcation.qmd), [Hysteresis](hysteresis.qmd)).
+
+## What the model cannot do
+
+With $r$ and $k$ constant, an outbreak never ends: $x_c$ is stable. The observed cycle of outbreak, defoliation and collapse requires the forest to change in response to the budworm, which is the subject of [Budworm and Forest: Fast and Slow](budworm-forest-fast-slow.qmd).
+
+The two-equilibrium explanation is also not the only one on offer. From decades of field data in New Brunswick, @royama1984population argued that budworm outbreaks are better described as a long population oscillation than as switches between two equilibria. Bistability with a threshold is nonetheless a common and well-documented mechanism for sudden regime shifts in lakes, coral reefs, forests and other ecosystems [@may1977thresholds; @scheffer2001catastrophic]. A model of this kind earns its place by the mechanism it exposes, not by being the final word on one insect.
+
+## Exercises
 
 ::: {.callout-note}
-## Exercise
-For $r = 0.5$ and $k = 10$, the population sits at the refuge $x_a \approx 0.68$. What is the smallest instantaneous increase $\Delta x$ that triggers an outbreak?
+## Exercise 1
+For $r = 0.5$ and $k = 10$, the population sits at the refuge $x_a \approx 0.68$. What is the smallest instantaneous increase $\Delta x$ that triggers an outbreak? Convert it to larvae per acre using $A \approx 28\,200$ larvae per acre (see [The Spruce Budworm Model](budworm-model.qmd), Exercise 2).
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Solution
-The population must cross the unstable fixed point $x_b = 2$, so $\Delta x > 2 - 0.683 \approx 1.32$ in dimensionless units, that is about $1.32A$ in larvae per acre.
+The population must cross the unstable fixed point $x_b = 2$, so $\Delta x > 2 - 0.683 \approx 1.32$ in dimensionless units, that is about $1.32A \approx 37\,000$ larvae per acre. The threshold is a finite distance away: small fluctuations do not trigger an outbreak, but a large enough immigration does.
+:::
+
+::: {.callout-note}
+## Exercise 2
+Starting at $x_0 = 2.01$, use the linearization at $x_b = 2$ to estimate the time needed to reach $x = 2.5$. Then explain why the estimate for reaching $x = 7$ would be much worse.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$t \approx \ln(0.5/0.01)/0.14 = \ln 50/0.14 \approx 28$. The linearization replaces $f(x)$ by $f'(x_b)(x-x_b)$, which predicts exponential growth for ever. In reality the rate reaches a maximum between $x_b$ and $x_c$ and then falls to zero at $x_c \approx 7.32$, so the last part of the approach is governed by $f'(x_c) \approx -0.24$ and slows down. The linear estimate knows nothing about this slowdown. The lab ([Budworm: Integration and Time Series](budworm-integration.qmd)) measures both times numerically.
+:::
+
+::: {.callout-note}
+## Exercise 3
+Explain, using only the phase line, why the budworm model cannot oscillate for any values of $r$ and $k$. Which assumption of the model would you have to drop to allow oscillations?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+On the phase line the state can only move in the direction given by the sign of $f$, and it cannot pass through a fixed point. To oscillate it would have to reverse direction, which requires passing a point where $f = 0$, which is a fixed point. So every solution is monotone. To allow oscillations you need at least one more variable (the forest, session 4), a time delay, or a time-dependent parameter (seasonal forcing): any of these breaks the assumption that the future depends only on the current value of $x$.
+:::
+
+::: {.callout-note}
+## Exercise 4
+A forest manager sprays insecticide, which adds a death term $-hx$ to the model, with $h>0$ small. Explain graphically, using the fixed point equation $r(1-x/k) = x/(1+x^2)$, how spraying changes the refuge and the threshold.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+The fixed point equation becomes $r(1-x/k) - h = x/(1+x^2)$: the line is shifted down by $h$. With three fixed points, the lowest intersection (refuge) moves left, the middle one (threshold) moves right, and the outbreak level moves left. Spraying makes the refuge lower and harder to escape, and lowers the outbreak level. If $h$ is large enough, the line falls below the hump of the curve, the threshold and the outbreak collide, and only the refuge remains.
 :::
 
 ## Next
 
-The [budworm model in code](budworm-implementation.qmd) turns this analysis into code.
+The [budworm model in code](budworm-implementation.qmd) turns this analysis into code, in session 3.

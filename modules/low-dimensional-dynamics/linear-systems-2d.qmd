@@ -1,40 +1,78 @@
 ---
 title: "Linear Systems in the Plane"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 7"
 format: html
 ---
 
 ::: {.callout-note}
 ## Reading
-- **Compulsory:** @strogatz2024nonlinear, Chapter 5, Sections 6.1-6.2, Chapter 7 and Section 8.2.
-- **Recommended:** @epstein1998introduction.
+- **Compulsory:** @strogatz2024nonlinear, Chapter 5 (linear systems), Sections 6.1–6.2 (phase portraits; existence, uniqueness and their topological consequences), Chapter 7 (limit cycles) and Section 8.2 (Hopf bifurcations).
+- **Recommended:** @epstein1998introduction, an introduction to oscillating chemical reactions by one of the authors of the CDIMA model.
+- **Further reading:** @strogatz2024nonlinear, Sections 6.3 and 8.3, for linearization and for the CDIMA reaction; @hirsch2013differential, Chapters 2–4, for a complete treatment of planar linear systems; @guckenheimer1983nonlinear and @kuznetsov2004elements, Chapter 3, for the Hopf bifurcation theorem and its proof; @goldbeter1996biochemical, on oscillations in biochemistry and cell biology.
 :::
 
-In one dimension a trajectory can only move monotonically towards a fixed point or away from it. In two dimensions it can also rotate, and sustained oscillations become possible. The first step is to understand linear systems, because near a fixed point every smooth system looks linear [@strogatz2024nonlinear, Chapter 5].
+::: {.callout-tip}
+## Learning objectives
+After this session you should be able to:
 
-## Eigenvalues from trace and determinant
+1. Solve a linear system $\dot{\mathbf x} = A\mathbf x$ in the plane with eigenvalues and eigenvectors, and sketch its phase portrait.
+2. Classify the fixed point of a linear system from the trace and determinant of $A$.
+3. Linearize a nonlinear planar system at a fixed point, and state when the linearization predicts the local phase portrait (Hartman–Grobman).
+4. Draw nullclines and use them, with the Jacobian, to sketch the phase portrait of a nonlinear system.
+5. Define a limit cycle, state the Poincaré–Bendixson theorem, and use a trapping region to prove that a closed orbit exists.
+6. State the Hopf bifurcation theorem, distinguish supercritical from subcritical bifurcations, and locate the Hopf point of the CDIMA model.
+:::
 
-Consider $\dot{\mathbf x} = A\mathbf x$ with $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$. Let
+## Why two dimensions?
 
+Session 1 showed that a one-dimensional autonomous system $\dot x = f(x)$ cannot oscillate: since trajectories cannot cross, $x(t)$ moves monotonically towards a fixed point or to infinity [@strogatz2024nonlinear, Section 2.6]. Yet oscillations are everywhere in nature: the heartbeat, the cell cycle, circadian rhythms, predator–prey cycles and chemical reactions that change colour periodically for minutes at a time [@goldbeter1996biochemical; @epstein1998introduction]. In two dimensions a trajectory can turn around, and periodic motion becomes possible. The first step is to understand linear systems, because near a fixed point every smooth system looks linear [@strogatz2024nonlinear, Chapter 5].
+
+The simplest example is the harmonic oscillator $\ddot x + \omega^2 x = 0$. With $y = \dot x$ it becomes the planar system
+$$
+\dot x = y, \qquad \dot y = -\omega^2 x,
+$$
+whose solutions $x = A\cos(\omega t + \varphi)$ trace ellipses in the $(x, y)$ plane. We will see that this kind of oscillation, although periodic, is a poor model of a biological or chemical clock.
+
+## Solving linear systems
+
+Consider $\dot{\mathbf x} = A\mathbf x$ with $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$. Trying $\mathbf x(t) = e^{\lambda t}\mathbf v$ gives $A\mathbf v = \lambda\mathbf v$: straight-line solutions correspond to eigenvectors. Let
 $$
 \tau = \operatorname{tr} A = a + d, \qquad \Delta = \det A = ad - bc .
 $$
-
-The eigenvalues are the roots of $\lambda^2 - \tau\lambda + \Delta = 0$:
-
+The eigenvalues are the roots of the characteristic polynomial $\det(A - \lambda I) = \lambda^2 - \tau\lambda + \Delta = 0$:
 $$
 \lambda_{1,2} = \frac{\tau \pm \sqrt{\tau^2 - 4\Delta}}{2}, \qquad \lambda_1 + \lambda_2 = \tau, \quad \lambda_1\lambda_2 = \Delta .
 $$ {#eq-eigen}
 
-Solutions are combinations of $e^{\lambda_1 t}$ and $e^{\lambda_2 t}$, so the signs and the type (real or complex) of the eigenvalues decide the phase portrait [@strogatz2024nonlinear, Section 5.2].
+::: {.callout-important}
+## Theorem (general solution of a planar linear system)
+1. If $A$ has real eigenvalues $\lambda_1 \neq \lambda_2$ with eigenvectors $\mathbf v_1, \mathbf v_2$, every solution is $\mathbf x(t) = c_1 e^{\lambda_1 t}\mathbf v_1 + c_2 e^{\lambda_2 t}\mathbf v_2$.
+2. If $A$ has complex eigenvalues $\alpha \pm i\omega$, $\omega > 0$, with eigenvector $\mathbf a + i\mathbf b$ for $\alpha + i\omega$, every solution is
+$$
+\mathbf x(t) = e^{\alpha t}\Bigl[c_1\bigl(\mathbf a\cos\omega t - \mathbf b\sin\omega t\bigr) + c_2\bigl(\mathbf a\sin\omega t + \mathbf b\cos\omega t\bigr)\Bigr].
+$$
+3. If $A$ has a repeated eigenvalue $\lambda$, either $A = \lambda I$ and $\mathbf x(t) = e^{\lambda t}\mathbf x_0$, or $A$ has a single eigenvector $\mathbf v$ and $\mathbf x(t) = e^{\lambda t}\bigl[c_1\mathbf v + c_2(t\mathbf v + \mathbf w)\bigr]$, where $(A - \lambda I)\mathbf w = \mathbf v$.
+:::
+
+*Proof sketch.* In case 1, $\mathbf v_1, \mathbf v_2$ form a basis, and each $e^{\lambda_i t}\mathbf v_i$ solves the system; by linearity the combination does, and by uniqueness every solution is of this form. In case 2, $e^{(\alpha + i\omega)t}(\mathbf a + i\mathbf b)$ is a complex solution; its real and imaginary parts are real solutions, and they are the two brackets above. Case 3 is checked by substitution [@hirsch2013differential, Chapters 2–3; @strogatz2024nonlinear, Section 5.2]. $\square$
+
+The long-term behaviour is decided by the eigenvalues. In case 2 the factor $e^{\alpha t}$ sets the growth or decay and the trigonometric functions set the rotation, with angular frequency $\omega = \sqrt{4\Delta - \tau^2}/2$.
 
 ## Classification
 
-- $\Delta < 0$: real eigenvalues of opposite sign. **Saddle point**.
-- $\Delta > 0$ and $\tau^2 > 4\Delta$: real eigenvalues of the same sign. **Node**, stable if $\tau < 0$ and unstable if $\tau > 0$.
-- $\Delta > 0$ and $\tau^2 < 4\Delta$: complex eigenvalues $\tau/2 \pm i\omega$. **Spiral**, stable if $\tau < 0$ and unstable if $\tau > 0$. The frequency is $\omega = \sqrt{4\Delta - \tau^2}/2$.
-- $\Delta > 0$ and $\tau = 0$: purely imaginary eigenvalues. **Center**, with closed orbits.
-- $\Delta = 0$: at least one zero eigenvalue. Non-isolated fixed points.
+::: {.callout-important}
+## Theorem (classification by trace and determinant)
+Let $\tau = \operatorname{tr} A$ and $\Delta = \det A$. The fixed point $\mathbf x = 0$ of $\dot{\mathbf x} = A\mathbf x$ is
+
+- a **saddle** if $\Delta < 0$ (real eigenvalues of opposite sign);
+- a **node** if $\Delta > 0$ and $\tau^2 > 4\Delta$ (real eigenvalues of the same sign), stable if $\tau < 0$ and unstable if $\tau > 0$;
+- a **spiral** (focus) if $\Delta > 0$ and $\tau^2 < 4\Delta$ (complex eigenvalues $\tau/2 \pm i\omega$), stable if $\tau < 0$ and unstable if $\tau > 0$;
+- a **centre** if $\Delta > 0$ and $\tau = 0$ (purely imaginary eigenvalues), surrounded by closed orbits.
+
+The borderline cases are $\Delta = 0$ (a zero eigenvalue; a line or plane of fixed points) and $\tau^2 = 4\Delta$ (repeated eigenvalue; star or degenerate node). In particular, $\mathbf x = 0$ is asymptotically stable if and only if $\tau < 0$ and $\Delta > 0$ [@strogatz2024nonlinear, Section 5.2].
+:::
+
+*Proof.* Everything follows from @eq-eigen. If $\Delta = \lambda_1\lambda_2 < 0$, the eigenvalues are real (since $\tau^2 - 4\Delta > 0$) with opposite signs. If $\Delta > 0$ and $\tau^2 > 4\Delta$, they are real with product positive, hence of the same sign, which is the sign of their sum $\tau$. If $\tau^2 < 4\Delta$ they are complex with real part $\tau/2$. Stability requires both eigenvalues (or their real parts) to be negative: for real eigenvalues this means $\lambda_1\lambda_2 > 0$ and $\lambda_1 + \lambda_2 < 0$; for complex ones $\Delta > \tau^2/4 \ge 0$ and $\tau < 0$. $\square$
 
 ```{python}
 #| echo: false
@@ -91,18 +129,34 @@ plt.tight_layout()
 plt.show()
 ```
 
+## Linear oscillations are fragile
+
+Centres are the only linear systems with periodic orbits, and they occupy a single line, $\tau = 0$, of the trace–determinant plane. Any perturbation of $A$ that makes $\tau \neq 0$, such as a small amount of friction in the oscillator, $\ddot x + \varepsilon\dot x + \omega^2 x = 0$ (for which $\tau = -\varepsilon$), turns the centre into a spiral, and the oscillation decays or grows. Even when $\tau = 0$ holds exactly, the amplitude is set by the initial condition and a perturbation moves the system to a different orbit permanently. Neither property fits a heartbeat or a chemical clock, which oscillate with a definite amplitude and period and return to them after a disturbance. Such *self-sustained* oscillations need nonlinear terms: they are the limit cycles of [The Phase Plane](phase-plane.qmd) [@strogatz2024nonlinear, Section 7.0].
+
 ## From linear to nonlinear
 
-For a nonlinear system, the Jacobian at a fixed point plays the role of $A$. The linear classification carries over to the nonlinear system for saddles, nodes and spirals. Centers and the borderline cases on $\Delta = 0$ or $\tau^2 = 4\Delta$ can change type under nonlinear terms [@strogatz2024nonlinear, Section 6.3].
+For a nonlinear system $\dot{\mathbf x} = \mathbf f(\mathbf x)$ with a fixed point $\mathbf x^*$, write $\mathbf x = \mathbf x^* + \mathbf u$ and expand: $\dot{\mathbf u} = J\mathbf u + O(|\mathbf u|^2)$, where $J = D\mathbf f(\mathbf x^*)$ is the Jacobian matrix. Dropping the quadratic terms gives the *linearization* $\dot{\mathbf u} = J\mathbf u$.
+
+::: {.callout-important}
+## Theorem (Hartman–Grobman)
+A fixed point is **hyperbolic** if no eigenvalue of $J$ has zero real part. If $\mathbf x^*$ is a hyperbolic fixed point of $\dot{\mathbf x} = \mathbf f(\mathbf x)$, with $\mathbf f$ continuously differentiable, then there is a neighbourhood of $\mathbf x^*$ in which the phase portrait is topologically equivalent to that of the linearization: a continuous change of coordinates with continuous inverse maps trajectories onto trajectories, preserving the direction of time [@strogatz2024nonlinear, Section 6.3; @guckenheimer1983nonlinear, Chapter 1].
+:::
+
+So saddles, nodes and spirals of the linearization are saddles, nodes and spirals of the nonlinear system, and their stability is the same. (Topological equivalence alone does not distinguish nodes from spirals; @strogatz2024nonlinear, Section 6.3, explains why these are also preserved, while the borderline cases, such as centres, stars and degenerate nodes, are not.) The theorem says nothing about non-hyperbolic points. A linear centre can become a spiral of either stability:
+
+::: {.callout-note}
+## Example
+The system $\dot x = -y + a x(x^2 + y^2)$, $\dot y = x + a y(x^2 + y^2)$ has linearization $\dot x = -y$, $\dot y = x$ at the origin, a centre for every $a$. In polar coordinates the system is $\dot r = a r^3$, $\dot\theta = 1$. For $a < 0$ the origin is a stable spiral and for $a > 0$ an unstable spiral: the cubic terms decide [@strogatz2024nonlinear, Example 6.3.2].
+:::
+
+This is exactly the situation at a Hopf bifurcation ([Hopf Bifurcation](hopf-bifurcation.qmd)), where the trace of $J$ passes through zero.
 
 ## Worked example: species in competition
 
 Rabbits $x$ and sheep $y$ compete for the same grass [@strogatz2024nonlinear, Section 6.4]:
-
 $$
 \dot x = x(3 - x - b\,y), \qquad \dot y = y(2 - c\,x - y),
 $$
-
 with $b = 2$ and $c = 1$ in Strogatz's example. Each species grows logistically on its own, and $b$ and $c$ measure how strongly each one is harmed by the other. The fixed points are $(0, 0)$, $(3, 0)$, $(0, 2)$ and, when it lies in the positive quadrant, a coexistence point where the two slanted nullclines cross. Classify each one with the Jacobian, then check your answer in the figure.
 
 ::: {.viz data-viz="phase-plane" data-model="lv"}
@@ -112,12 +166,26 @@ with $b = 2$ and $c = 1$ in Strogatz's example. Each species grows logistically 
 4. Set $b = 0.8$ and $c = 1$. Who wins now, from any start with both species present?
 :::
 
+::: {.callout-tip collapse="true"}
+## Solution for $b = 2$, $c = 1$
+The Jacobian is $J = \begin{pmatrix} 3 - 2x - 2y & -2x \\ -y & 2 - x - 2y \end{pmatrix}$.
+
+- $(0,0)$: $J = \operatorname{diag}(3, 2)$, an unstable node.
+- $(3,0)$: $J = \begin{pmatrix} -3 & -6 \\ 0 & -1\end{pmatrix}$, eigenvalues $-3, -1$: a stable node (rabbits win).
+- $(0,2)$: $J = \begin{pmatrix} -1 & 0 \\ -2 & -2\end{pmatrix}$, eigenvalues $-1, -2$: a stable node (sheep win).
+- $(1,1)$: $J = \begin{pmatrix} -1 & -2 \\ -1 & -1\end{pmatrix}$, $\Delta = -1 < 0$: a saddle. Its stable manifold separates the basins of the two stable nodes, so the initial condition decides which species survives.
+
+All four are hyperbolic, so by Hartman–Grobman the linear classification holds for the nonlinear system [@strogatz2024nonlinear, Section 6.4].
+:::
+
 ::: {.python-next}
 **Build this in Python.** In the lab you draw phase portraits like this one in code: [CDIMA: Phase Plane](cdima-phase-plane.qmd) builds the pipeline (vector field, nullclines, trajectories from several initial conditions) and [CDIMA: Nullclines and Fixed Points](cdima-nullclines.qmd) adds the fixed points. Apply the same pipeline to this competition model.
 :::
 
+## Exercises
+
 ::: {.callout-note}
-## Exercise
+## Exercise 1
 Classify the fixed point of $\dot x = -x + 2y$, $\dot y = -2x - y$.
 :::
 
@@ -129,3 +197,37 @@ $\tau = -2$, $\Delta = 1 + 4 = 5$, $\tau^2 - 4\Delta = 4 - 20 < 0$. The eigenval
 print(np.linalg.eigvals([[-1, 2], [-2, -1]]))
 ```
 :::
+
+::: {.callout-note}
+## Exercise 2
+Write the damped oscillator $\ddot x + 2\zeta\dot x + x = 0$, $\zeta \ge 0$, as a planar system. Trace the path of the system in the trace–determinant plane as $\zeta$ increases from 0, and name the type of the origin for $\zeta = 0$, $0 < \zeta < 1$, $\zeta = 1$ and $\zeta > 1$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+With $y = \dot x$: $\dot x = y$, $\dot y = -x - 2\zeta y$, so $A = \begin{pmatrix} 0 & 1 \\ -1 & -2\zeta\end{pmatrix}$, $\tau = -2\zeta$, $\Delta = 1$. The point $(\tau, \Delta)$ moves left along the horizontal line $\Delta = 1$. For $\zeta = 0$ it is a centre; for $0 < \zeta < 1$ ($\tau^2 < 4$) a stable spiral (underdamped); for $\zeta = 1$ it hits the parabola, a degenerate node (critically damped); for $\zeta > 1$ a stable node (overdamped).
+:::
+
+::: {.callout-note}
+## Exercise 3
+Find the general solution of $\dot x = x + y$, $\dot y = 4x + y$ and sketch the phase portrait, including the straight-line solutions.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$\tau = 2$, $\Delta = 1 - 4 = -3 < 0$: a saddle. The eigenvalues are $\lambda = (2 \pm \sqrt{4 + 12})/2 = 3, -1$. For $\lambda = 3$, $(A - 3I)\mathbf v = 0$ gives $\mathbf v_1 = (1, 2)$; for $\lambda = -1$, $\mathbf v_2 = (1, -2)$. So $\mathbf x(t) = c_1 e^{3t}(1, 2) + c_2 e^{-t}(1, -2)$. Trajectories approach the origin along the line $y = -2x$ (the stable manifold) and leave along $y = 2x$ (the unstable manifold).
+:::
+
+::: {.callout-note}
+## Exercise 4
+Show that for a $2 \times 2$ matrix with $\Delta > 0$ and $\tau = 0$ the orbits are ellipses (or circles). *Hint:* find a quadratic function $E(x, y)$ with $\dot E = 0$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+With $\tau = 0$, $A = \begin{pmatrix} a & b \\ c & -a\end{pmatrix}$ and $\Delta = -a^2 - bc > 0$, so $bc < 0$. Try $E = c x^2 - 2a xy - b y^2$. Then $\dot E = 2cx\dot x - 2a(\dot x y + x\dot y) - 2by\dot y$ with $\dot x = ax + by$, $\dot y = cx - ay$; expanding, all terms cancel and $\dot E = 0$. The quadratic form $E$ has discriminant $4a^2 + 4bc = -4\Delta < 0$, so it is definite and its level sets are ellipses.
+:::
+
+## Next
+
+[The Phase Plane](phase-plane.qmd){.btn .btn-primary}

@@ -1,60 +1,109 @@
 ---
 title: "The Final Size of an Epidemic"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 5"
 format: html
 ---
 
-An SIR epidemic always ends with some susceptibles left. How many people are infected in total can be computed without solving the ODE in time [@kermack1927contribution; @hethcote2000mathematics].
+::: {.callout-note}
+## Reading
+- **Compulsory:** @strogatz2024nonlinear, the exercise "Model of an epidemic" at the end of Section 3.7, parts on the final state of the epidemic.
+- **Recommended:** @britton2003essential, Section 3.3, from equation (3.3.6) to the end of the section (the final size of an SIR epidemic).
+- **Further reading:** @hethcote2000mathematics, Section 2.3 (Theorem 2.1 and the estimation of contact numbers from serological data); @ma2006generality, on why the final size formula holds for much more general models; @kermack1927contribution, where the relation first appears.
+:::
+
+An SIR epidemic always ends with some susceptibles left. How many people are infected in total can be computed without solving the ODE in time [@kermack1927contribution; @hethcote2000mathematics]. The method is to find a quantity that the flow conserves.
+
+## A conserved quantity
+
+Divide $\dot S = -\beta S I$ by $\dot R = \gamma I$, which is legitimate while $I > 0$:
+$$
+\frac{dS}{dR} = -R_0 S \quad \Longrightarrow \quad S(t) = S(0)\, e^{-R_0 (R(t) - R(0))} .
+$$ {#eq-s-of-r}
+Time has disappeared: whatever the time course of the epidemic, $S$ and $R$ are tied together by @eq-s-of-r. Equivalently, dividing $\dot I$ by $\dot S$,
+$$
+\frac{dI}{dS} = -1 + \frac{1}{R_0 S} \quad \Longrightarrow \quad I + S - \frac{1}{R_0}\ln S = \text{constant along solutions}.
+$$ {#eq-first-integral}
+A function that is constant along every solution is called a *first integral*. The phase curves of the $(S, I)$ system are its level sets [@britton2003essential, Section 3.3; @hethcote2000mathematics, Section 2.3].
 
 ## The final size relation
 
-Divide $\dot S = -\beta S I$ by $\dot R = \gamma I$:
-
+::: {.callout-important}
+## Theorem (final size of an SIR epidemic)
+Let $S(0) = S_0 > 0$, $I(0) = I_0 > 0$ and $R(0) = 0$, so $S_0 + I_0 = 1$. Then $S(t) \to S_\infty$, where $S_\infty$ is the unique root in $(0, 1/R_0)$ of
 $$
-\frac{dS}{dR} = -R_0 S \quad \Longrightarrow \quad S(t) = S(0)\, e^{-R_0 (R(t) - R(0))} .
-$$
-
-As $t \to \infty$, $I \to 0$. With $R(0) = 0$ and $R(\infty) = 1 - S(\infty)$ you get
-
-$$
-\ln\frac{S(0)}{S(\infty)} = R_0 \bigl(1 - S(\infty)\bigr) .
+\ln\frac{S_0}{S_\infty} = R_0 \bigl(1 - S_\infty\bigr) .
 $$ {#eq-final-size}
+In particular, the fraction of the population ever infected, $1 - S_\infty$, exceeds the herd immunity threshold $1 - 1/R_0$.
 
-For a small initial seed, $S(0) \to 1$, and the fraction ever infected, $z = 1 - S(\infty)$, satisfies
+[@hethcote2000mathematics, Theorem 2.1; @britton2003essential, equation (3.3.8)]
+:::
+
+*Proof.* By the threshold theorem $I(t) \to 0$ and $S(t) \to S_\infty > 0$; since $S + I + R = 1$, $R(t) \to 1 - S_\infty$. Letting $t \to \infty$ in @eq-s-of-r gives @eq-final-size.
+
+For uniqueness, define $F(s) = \ln(S_0/s) - R_0(1 - s)$ on $(0, S_0]$. Then $F(s) \to +\infty$ as $s \to 0^+$, $F'(s) = R_0 - 1/s$, and $F''(s) = 1/s^2 > 0$. So $F$ is strictly decreasing on $(0, 1/R_0)$ and strictly increasing on $(1/R_0, S_0]$ (if $1/R_0 < S_0$). At the right end, $F(S_0) = -R_0(1 - S_0) = -R_0 I_0 < 0$. At the minimum, $F(1/R_0) = \ln(R_0 S_0) + 1 - R_0 \le \ln R_0 + 1 - R_0 < 0$ when $R_0 \neq 1$, because $\ln x < x - 1$ for $x \neq 1$ (for $R_0 = 1$ use $S_0 < 1$). Hence $F$ has exactly one zero, and it lies in $(0, 1/R_0)$. Since $S_\infty < 1/R_0$, the fraction ever infected is $1 - S_\infty > 1 - 1/R_0$. $\square$
+
+The last statement is called *overshoot*. When $S$ reaches $1/R_0$ the number of infectious people is at its maximum, and they still cause many infections on the way down. An unmitigated epidemic does not stop at the herd immunity threshold; it goes past it.
+
+### The limit of a small initial seed
+
+For a small initial seed, $S_0 \to 1$, and the fraction ever infected, $z = 1 - S_\infty$, satisfies
 
 $$
 z = 1 - e^{-R_0 z} .
 $$ {#eq-final-size-z}
 
-For $R_0 \le 1$ the only solution in $[0, 1]$ is $z = 0$. For $R_0 > 1$ there is a unique positive solution, and it is the final size [@hethcote2000mathematics].
+The right-hand side $g(z) = 1 - e^{-R_0 z}$ is increasing and concave, with $g(0) = 0$, $g'(0) = R_0$ and $g(1) < 1$. If $R_0 \le 1$, then $g(z) < z$ for $z > 0$ and the only solution in $[0, 1]$ is $z = 0$. If $R_0 > 1$, the graph of $g$ starts above the diagonal and ends below it, and concavity allows exactly one crossing: there is a unique positive solution, and it is the final size [@britton2003essential, Section 3.3]. The final size, like the existence of an epidemic, changes qualitatively at $R_0 = 1$: it is zero below the threshold and grows continuously from zero above it.
 
-## Solving it numerically
+## Solving it
 
-@eq-final-size-z has no closed-form solution in elementary functions, but a root finder solves it instantly.
+@eq-final-size-z has no solution in elementary functions, but a root finder solves it instantly. It can also be written with the Lambert $W$ function, the inverse of $w \mapsto w e^w$: setting $s = 1 - z$, the equation $s = e^{-R_0(1 - s)}$ becomes $(-R_0 s)e^{-R_0 s} = -R_0 e^{-R_0}$, so
+$$
+z = 1 + \frac{W_0\!\left(-R_0\, e^{-R_0}\right)}{R_0},
+$$
+where $W_0$ is the principal branch (the branch with $W_0 \ge -1$, which picks out the root $s < 1/R_0$).
 
 ```{python}
 import numpy as np
 from scipy.optimize import brentq
+from scipy.special import lambertw
 
 for r0 in [1.5, 2.0, 3.0, 5.0]:
     z = brentq(lambda z: z - 1 + np.exp(-r0 * z), 1e-9, 1.0)
-    print(f"R0 = {r0}: final size z = {z:.3f}, herd immunity threshold = {1 - 1 / r0:.3f}")
+    z_w = 1 + lambertw(-r0 * np.exp(-r0)).real / r0
+    print(f"R0 = {r0}: final size z = {z:.3f} (Lambert W: {z_w:.3f}), "
+          f"herd immunity threshold = {1 - 1 / r0:.3f}")
 ```
 
-The final size is larger than the herd immunity threshold $1 - 1/R_0$. The epidemic overshoots: when $S$ reaches $1/R_0$ the number of infectious people is at its maximum, and they still cause many infections on the way down.
+In every case the final size is larger than the herd immunity threshold, as the theorem says. For $R_0 = 3$, about 94% of the population is infected, although immunity in 67% would have been enough to prevent the epidemic.
 
 ## Peak prevalence
 
-The same trick gives the maximum of $I$. From $dI/dS = -1 + 1/(R_0 S)$,
-
+The first integral @eq-first-integral gives the maximum of $I$ in the same way. The maximum is reached at $S = 1/R_0$ (threshold theorem). Evaluating the first integral at $t = 0$ and at the peak,
 $$
-I_{\max} = I(0) + S(0) - \frac{1}{R_0} - \frac{1}{R_0}\ln\bigl(R_0 S(0)\bigr),
+I_{\max} + \frac{1}{R_0} - \frac{1}{R_0}\ln\frac{1}{R_0} = I_0 + S_0 - \frac{1}{R_0}\ln S_0,
 $$
+that is,
+$$
+I_{\max} = I_0 + S_0 - \frac{1}{R_0} - \frac{1}{R_0}\ln\bigl(R_0 S_0\bigr),
+$$ {#eq-imax}
+valid when $R_0 S_0 > 1$ [@hethcote2000mathematics, Theorem 2.1]. `amlab.epidemics.peak_prevalence` implements this formula. For $R_0 = 3$ and a small seed, $I_{\max} = 1 - (1 + \ln 3)/3 \approx 0.30$: at the peak, 30% of the population is infectious at the same time.
 
-valid when $R_0 S(0) > 1$ [@hethcote2000mathematics]. `amlab.epidemics.peak_prevalence` implements this formula.
+## Estimating R0 from the end of an epidemic
+
+@eq-final-size can be read backwards. If blood tests (serology) measure the susceptible fractions $S_0$ and $S_\infty$ before and after an epidemic, and $I_0$ is negligible, then
+$$
+R_0 \approx \frac{\ln(S_0/S_\infty)}{S_0 - S_\infty}.
+$$ {#eq-r0-serology}
+Hethcote reports the classic examples [@hethcote2000mathematics, p. 611]: blood samples from Yale students at the start and end of their first year showed susceptible fractions to rubella of $0.25$ and $0.090$, giving $R_0 \approx 6.4$; for the 1957 Asian influenza in Melbourne, $S_0 = 1$ and $S_\infty = 0.55$ give $R_0 \approx 1.33$. In these examples the population at the start was not fully susceptible, so the quantity estimated is strictly the contact number $\beta/\gamma$, which in the SIR model equals $R_0$.
+
+## How general is the final size relation?
+
+The derivation used the exponential infectious period and the absence of a latent period. Neither matters. @ma2006generality show that @eq-final-size-z is unchanged if there is a latent stage, any number of infectious stages, or a stage in which infectives are isolated, with stage durations drawn from arbitrary distributions, and even for a general class of spatial contact structures. What the relation does need is a closed, homogeneously mixing population and an $R_0$ that does not change during the epidemic. This robustness is one reason the final size is a more reliable prediction of the SIR model than the timing of the peak, which depends strongly on details (session 6).
+
+## Exercises
 
 ::: {.callout-note}
-## Exercise
+## Exercise 1
 Check the final size relation against a simulation for $R_0 = 3$ ($\beta = 0.3$, $\gamma = 0.1$) with $I(0) = 10^{-4}$.
 :::
 
@@ -72,16 +121,55 @@ print(f"Relation:  {final_size(3.0, s0=1 - 1e-4) + 1e-4:.4f}")
 The simulated fraction $1 - S(\infty)$ matches @eq-final-size including the initial seed.
 :::
 
+::: {.callout-note}
+## Exercise 2
+Use @eq-r0-serology to check the two values quoted by Hethcote: rubella among Yale students ($S_0 = 0.25$, $S_\infty = 0.090$) and Asian influenza in Melbourne ($S_0 = 1$, $S_\infty = 0.55$). Then compute the herd immunity threshold for each.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+Rubella: $\ln(0.25/0.09)/(0.25 - 0.09) = 1.022/0.16 \approx 6.4$, so $p_c \approx 0.84$. Influenza: $\ln(1/0.55)/0.45 = 0.598/0.45 \approx 1.33$, so $p_c \approx 0.25$.
+:::
+
+::: {.callout-note}
+## Exercise 3
+Show that for $R_0 = 1 + \delta$ with small $\delta > 0$ the final size is approximately $z \approx 2\delta$. Why is this important when estimating the burden of a mildly transmissible disease?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+Expand @eq-final-size-z for small $z$: $z = R_0 z - R_0^2 z^2/2 + O(z^3)$. Dividing by $z$, $1 = R_0 - R_0^2 z/2$, so $z \approx 2(R_0 - 1)/R_0^2 \approx 2\delta$. The final size grows linearly from zero at the threshold, with slope 2. A small error in $R_0$ near 1 changes the predicted final size by twice that error, as a fraction of the population: a disease with $R_0 = 1.1$ infects about 18% of the population, one with $R_0 = 1.05$ about 9.4%.
+:::
+
+::: {.callout-note}
+## Exercise 4
+A fraction $p < p_c$ of the population is vaccinated (perfectly) before an outbreak with $R_0 = 3$. Show that the final size among the unvaccinated, $z_u$, satisfies $z_u = 1 - e^{-R_0(1-p)z_u}$. Compute the total fraction infected for $p = 0, 0.3, 0.5$, and compare the number of infections prevented with the number of people vaccinated.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+With $S_0 = 1 - p$ (and a negligible seed), @eq-s-of-r gives $S_\infty = (1-p)e^{-R_0 (1-p) z_u}$, where $(1-p)z_u$ is the fraction of the whole population infected; dividing by $1 - p$ gives the stated equation with effective reproduction number $R_0(1-p)$.
+
+```{python}
+for p in [0.0, 0.3, 0.5]:
+    r_eff = 3.0 * (1 - p)
+    z_u = brentq(lambda z: z - 1 + np.exp(-r_eff * z), 1e-9, 1.0)
+    print(f"p = {p}: total infected = {(1 - p) * z_u:.3f}")
+```
+
+Vaccinating 30% reduces the total infected from about 0.94 to about 0.58, preventing about 0.36 infections for 0.3 vaccinations; vaccinating 50% reduces it to about 0.29, preventing about 0.65 infections for 0.5 vaccinations. Each vaccination prevents more than one infection (about 1.2 and 1.3 respectively), because vaccinated people also stop transmitting to the unvaccinated: this is the indirect protection behind herd immunity.
+:::
+
 ## Extensions
 
 The SIR model is the starting point of a large family. Each extension relaxes one assumption from [Compartmental Models](compartmental-models.qmd). The page [SIR Extensions: Vaccination and Herd Immunity](sir-extensions.qmd) develops vaccination, leaky vaccines, SEIR and SIRS and lists the others.
 
-- **SEIR:** an exposed class $E$ for people infected but not yet infectious. It changes the timing of the epidemic but, in the simplest case, not $R_0$ [@hethcote2000mathematics; @keeling2008modeling].
-- **Vital dynamics:** births and deaths allow endemic equilibria and recurrent epidemics [@hethcote2000mathematics].
+- **SEIR:** an exposed class $E$ for people infected but not yet infectious. It changes the timing of the epidemic but, in the simplest case, neither $R_0$ nor the final size [@hethcote2000mathematics; @ma2006generality].
+- **Vital dynamics:** births and deaths allow endemic equilibria and recurrent epidemics [@hethcote2000mathematics, Section 2.4].
 - **Age structure:** contact rates that depend on age [@hethcote2000mathematics; @keeling2008modeling].
 - **Spatial structure and networks:** contacts limited to neighbours or to a contact network. Module 5 studies epidemics on networks [@pastor2015epidemic].
 - **Stochastic models:** needed when the number of cases is small, for example to compute the probability that an outbreak dies out by chance [@keeling2008modeling].
 
 ## Next
 
-[Simulating the SIR Model](sir-simulation.qmd) implements these models, and [Fitting an Epidemic to Data](fitting-epidemic-data.qmd) fits them to data.
+[SIR Extensions: Vaccination and Herd Immunity](sir-extensions.qmd){.btn .btn-primary}

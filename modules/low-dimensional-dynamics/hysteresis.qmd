@@ -1,19 +1,33 @@
 ---
 title: "Hysteresis"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 4"
 format: html
 ---
 
-When a system has an S-shaped bifurcation diagram, the state it occupies depends on the direction in which the parameter changes. This is hysteresis: undoing the change in the parameter does not undo the change in the state [@strogatz2024nonlinear, Sections 3.7 and 3.4].
+::: {.callout-note}
+## Reading
+- **Compulsory:** @strogatz2024nonlinear, Sections 3.6 (imperfect bifurcations, the cusp catastrophe) and 3.7 (insect outbreak).
+- **Recommended:** @ludwig1978qualitative, pp. 319–320 and the Appendix, where the critical curves and the cusp are derived; @scheffer2001catastrophic, a short review of hysteresis in lakes, coral reefs, woodlands and deserts.
+- **Further reading:** @scheffer2009early, on early warning signals of critical transitions; @vannes2007slow, on slow recovery as an indicator of a nearby shift.
+:::
+
+When a system has an S-shaped bifurcation diagram, the state it occupies depends on the direction in which the parameter has been changing. This is hysteresis: undoing the change in the parameter does not undo the change in the state [@strogatz2024nonlinear, Sections 3.4 and 3.7].
+
+::: {.callout-important}
+## Definition (hysteresis)
+A system shows *hysteresis* in a parameter $\mu$ if, when $\mu$ is increased slowly from $\mu_1$ to $\mu_2$ and then decreased slowly back to $\mu_1$, the state follows different paths on the way up and on the way down. "Slowly" means that the state has time to relax to an attractor for every value of $\mu$ along the way.
+:::
+
+In one dimension, hysteresis needs bistability. If $\dot x = f(x;\mu)$ has two stable equilibria $x_-(\mu) < x_+(\mu)$ for $\mu$ in an interval $(\mu_{\text{down}}, \mu_{\text{up}})$, bounded by saddle-node bifurcations at which $x_-$ and $x_+$ respectively disappear, then a slow increase of $\mu$ keeps the state on $x_-$ until $\mu_{\text{up}}$, and a slow decrease keeps it on $x_+$ until $\mu_{\text{down}}$. The interval $(\mu_{\text{down}}, \mu_{\text{up}})$ is the width of the loop.
 
 ## The loop in k
 
-Take $r = 0.56$ and let $k$ grow slowly from 5 to 15, then decrease back to 5. "Slowly" means that the population has time to reach the attracting fixed point for each value of $k$. @fig-hysteresis shows the result on top of the bifurcation diagram from [Saddle-Node Bifurcation](saddle-node-bifurcation.qmd).
+Take $r = 0.56$ and let $k$ grow slowly from 5 to 15, then decrease back to 5. @fig-hysteresis shows the result on top of the bifurcation diagram from [Saddle-Node Bifurcation](saddle-node-bifurcation.qmd).
 
 ```{python}
 #| echo: false
 #| label: fig-hysteresis
-#| fig-cap: "Hysteresis loop of the budworm model for r = 0.56. Increasing k (blue), the population stays on the refuge branch until the fold near k = 9.94 and then jumps to the outbreak branch. Decreasing k (red), it stays on the outbreak branch until the fold near k = 6.45."
+#| fig-cap: "Hysteresis loop of the budworm model for r = 0.56. Increasing k (blue), the population stays on the refuge branch until the fold at k ≈ 9.93 and then jumps to the outbreak branch. Decreasing k (red), it stays on the outbreak branch until the fold at k ≈ 6.45. Grey: stable equilibria; pink: unstable."
 #| fig-width: 7
 #| fig-height: 4
 import matplotlib.pyplot as plt
@@ -44,14 +58,14 @@ plt.tight_layout()
 plt.show()
 ```
 
-The outbreak starts at $k \approx 9.94$ but only ends when $k$ drops below $6.45$. Between these values the answer to "what is the budworm density for this forest?" depends on history.
+The outbreak starts at $k \approx 9.93$ but ends only when $k$ drops below $6.45$. Between these values the answer to "what is the budworm density for this forest?" depends on history. Ludwig, Jones and Holling described exactly this sequence for their parameter $R$: the lower equilibrium is lost and the density jumps up; when $R$ is reversed, the upper level "will decrease very slowly, even beyond the time where" the lower equilibria are recreated, and the population collapses only at a lower value of $R$ [@ludwig1978qualitative, p. 319].
 
 ## Run the loop yourself
 
 Here the population is integrated continuously while you change $k$. The left panel is the bifurcation diagram for the current $r$ (solid: stable, dashed: unstable), with the path of the state drawn on top. The right panel shows where you are in the $(k, r)$ plane described in the next section.
 
 ::: {.viz data-viz="budworm-hysteresis"}
-1. Press **Sweep k up**. The state follows the lower stable branch. At which value of $k$ does it jump? Compare with the dotted fold line: why does the jump come slightly *after* the fold? (Look at how slowly $x$ moves just past it.)
+1. Press **Sweep k up**. The state follows the lower stable branch. At which value of $k$ does it jump? Compare with the dotted fold line: why does the jump come slightly *after* the fold? (Look at how slowly $x$ moves just past it, and recall the bottleneck time $\pi/\sqrt\mu$.)
 2. When $k$ reaches 16, press **Sweep k down**. Where does the outbreak end? The blue and red paths enclose the hysteresis loop.
 3. Reset, drag $k$ by hand to about 8 and wiggle it between 7 and 9. Does the state ever leave the branch it is on? Repeat after a full sweep up.
 4. Switch the speed to **fast** and sweep up and down again. Why is the loop wider than the one predicted by the folds?
@@ -64,18 +78,31 @@ Here the population is integrated continuously while you change $k$. The left pa
 
 ## The region of bistability
 
-The saddle-node curves from the exercise on the previous page,
+The saddle-node curves of Exercise 1 on the previous page,
 
 $$
 r(x) = \frac{2x^3}{(1+x^2)^2}, \qquad k(x) = \frac{2x^3}{x^2 - 1}, \qquad x > 1,
-$$
+$$ {#eq-sn-curves}
 
-bound the region of the $(k, r)$ plane with three positive fixed points [@strogatz2024nonlinear, Section 3.7]. The two branches meet at a cusp. Both $dr/dx$ and $dk/dx$ vanish at $x = \sqrt 3$, which gives the cusp point $(k, r) = (3\sqrt 3, 3\sqrt 3/8) \approx (5.20, 0.65)$.
+parametrize, by the double root $x$, the boundary of the region of the $(k, r)$ plane with three positive fixed points [@strogatz2024nonlinear, Section 3.7]. Three facts about these curves organise the whole picture.
+
+::: {.callout-important}
+## Proposition (stability diagram of the budworm model)
+1. As $x$ increases from $1$ to $\sqrt3$, the point $(k(x), r(x))$ moves along the *upper* fold curve, from $(+\infty, \tfrac12)$ to $(3\sqrt3, 3\sqrt3/8)$. On it the refuge collides with the threshold.
+2. As $x$ increases from $\sqrt 3$ to $\infty$, the point moves along the *lower* fold curve from $(3\sqrt3, 3\sqrt3/8)$ towards $(+\infty, 0)$, with $r \approx 4/k$ for large $k$. On it the outbreak level collides with the threshold.
+3. The two curves meet at the *cusp* $(k, r) = (3\sqrt3, 3\sqrt3/8) \approx (5.20, 0.65)$, where $k'(x) = r'(x) = 0$ and three equilibria coalesce. For $k < 3\sqrt 3$ the model is never bistable.
+:::
+
+*Proof.* Differentiating,
+$$
+r'(x) = \frac{2x^2(3 - x^2)}{(1+x^2)^3}, \qquad k'(x) = \frac{2x^2(x^2-3)}{(x^2-1)^2},
+$$
+so both vanish only at $x = \sqrt3$, where $r$ attains its maximum and $k$ its minimum on $x > 1$. Substituting gives $k(\sqrt3) = 6\sqrt3/2 = 3\sqrt3$ and $r(\sqrt3) = 6\sqrt3/16 = 3\sqrt3/8$. As $x \to 1^+$, $k \to +\infty$ and $r \to 2/4 = 1/2$. As $x \to \infty$, $k \approx 2x$ and $r \approx 2/x$, so $r \approx 4/k$. Which equilibria collide follows from the location of the double root: on the upper curve the double root $x \in (1, \sqrt 3)$ is the smaller of the two nonzero roots involved (the refuge and threshold merge), and on the lower curve it is the larger one. That three roots coalesce at the cusp is Exercise 4 of the previous page ($f_{xx} = 0$ there as well). $\square$
 
 ```{python}
 #| echo: false
 #| label: fig-cusp
-#| fig-cap: "Stability diagram of the budworm model in the (k, r) plane. Inside the shaded region there are two stable fixed points (bistability). The horizontal line r = 0.56 is the path of the loop above."
+#| fig-cap: "Stability diagram of the budworm model in the (k, r) plane. Inside the shaded region there are two stable fixed points (bistability). The horizontal line r = 0.56 is the path of the loop above; it crosses the fold curves at k ≈ 6.45 and k ≈ 9.93."
 #| fig-width: 6
 #| fig-height: 4
 from amlab.odes_1d.budworm_analysis import bifurcation_curves
@@ -102,21 +129,50 @@ plt.tight_layout()
 plt.show()
 ```
 
-As $k \to \infty$ the upper curve approaches $r = 1/2$. Ludwig et al. used this fact: for a large carrying capacity, outbreaks require $R > 1/2$ in their notation [@ludwig1978qualitative, p. 325].
+Because the upper curve approaches $r = 1/2$ as $k \to \infty$, a large carrying capacity is not enough by itself to cause an outbreak: the growth rate must also exceed half the maximal predation rate in these units. Ludwig et al. used this fact: for a large carrying capacity, outbreaks require $R > 1/2$ in their notation [@ludwig1978qualitative, p. 325].
+
+### The cusp catastrophe
+
+Plot the equilibria $x^*$ above the $(k, r)$ plane. Over the bistable region the surface has three sheets, which fold over along the two saddle-node curves and merge at the cusp. A slow path in parameter space that crosses the bistable region moves the state along one sheet until the sheet ends at a fold, and the state then drops to the other sheet. This geometry is called a *cusp catastrophe* [@strogatz2024nonlinear, Section 3.6]. Ludwig et al. pointed out that the budworm jumps are governed by a cusp catastrophe and that, at the appropriate qualitative level, all systems with a cusp behave in the same way, which is why the exact form of their equations matters less than their qualitative shape [@ludwig1978qualitative, pp. 315 and 320]. Paths that pass *around* the cusp, at small $k$, change the state smoothly and show no hysteresis; this is what you saw in question 5 of the explorer.
 
 ## Consequences
 
-- An outbreak is triggered by crossing one fold and ended only by crossing the other. Returning the parameter to its value just before the outbreak is not enough.
-- Near a fold the refuge state loses resilience: the decay rate $|f'(x^*)|$ tends to zero, so the system recovers more slowly from perturbations. Similar arguments are used for sudden shifts in lakes, coral reefs and forests [@scheffer2001catastrophic].
+- **Irreversibility.** An outbreak is triggered by crossing one fold and ended only by crossing the other. Returning the parameter to its value just before the outbreak is not enough; it has to go back past the other fold. For $r = 0.56$ the trigger is $k \approx 9.93$ and the release $k \approx 6.45$, a reduction of about 35%.
+- **Large effects from small causes.** Near the upper fold, an arbitrarily small increase in $k$ produces a jump of more than a factor of six in the budworm density (from $x \approx 1.14$ to $x \approx 7.7$ at $r = 0.56$). On the way down, the collapse at $k \approx 6.45$ takes the density from $x \approx 2.8$ to $x \approx 0.81$.
+- **Loss of resilience before the jump.** As the fold approaches, the refuge equilibrium and the threshold move towards each other. The basin of the refuge shrinks, so smaller perturbations can trigger an outbreak, and the recovery rate $|f'(x^*)|$ tends to zero (critical slowing down). @scheffer2001catastrophic describe the same pattern of hysteresis and loss of resilience in lakes, coral reefs, woodlands and deserts, and @scheffer2009early review how the slowing down can be detected in time series as an early warning. Whether a real system shows these signals in time to act on them is an empirical question; the model only says what to look for.
+
+## Exercises
 
 ::: {.callout-note}
-## Exercise
-Fix $k = 10$ and vary $r$ instead. The folds are at $r \approx 0.384$ and $r \approx 0.560$. Describe what happens when $r$ increases from 0.3 to 0.7 and then decreases back to 0.3.
+## Exercise 1
+Fix $k = 10$ and vary $r$ instead. The folds are at $r \approx 0.384$ and $r \approx 0.560$. Describe what happens when $r$ increases from 0.3 to 0.7 and then decreases back to 0.3. Use @eq-sn-curves to explain where the two numbers come from.
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Solution
 Starting on the refuge branch, the population stays low until $r \approx 0.560$, where the refuge fixed point disappears and the population jumps to the outbreak level. On the way back it stays high until $r \approx 0.384$, where the outbreak fixed point disappears and it drops to the refuge. Between 0.384 and 0.560 the state depends on the direction of change.
+
+The two numbers are the values of $r(x)$ at the two solutions of $k(x) = 10$: $2x^3 = 10(x^2 - 1)$ has roots $x \approx 1.138$ (upper curve, $r \approx 0.560$) and $x \approx 4.781$ (lower curve, $r \approx 0.384$).
+:::
+
+::: {.callout-note}
+## Exercise 2
+Show that the width of the hysteresis loop in $k$ at fixed $r$ shrinks to zero as $r \to 3\sqrt3/8$ from below, and that it grows without bound as $r \to 1/2$ from above. What does the second fact mean ecologically?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+At fixed $r$ the two folds are $k(x_1)$ and $k(x_2)$, where $x_1 < \sqrt3 < x_2$ solve $r(x) = r$. As $r \uparrow 3\sqrt3/8 = \max r$, both solutions tend to $\sqrt3$, so $k(x_2) - k(x_1) \to 0$. As $r \downarrow 1/2$, the solution on the upper curve satisfies $x_1 \to 1^+$, so the upper fold $k(x_1) \to \infty$, while the lower fold stays finite. For $r$ slightly above $1/2$ an outbreak needs a very large carrying capacity, but once it has happened it persists until $k$ falls to the lower fold. For $r \le 1/2$ the refuge never disappears as $k$ grows, so outbreaks cannot be triggered by the forest alone; they need a perturbation of $x$ across the threshold.
+:::
+
+::: {.callout-note}
+## Exercise 3
+A forest manager observes the budworm at the refuge level for $r = 0.56$ and $k = 9$. Write down two ways in which an outbreak could begin without $k$ crossing $9.93$, and say which quantity the manager should monitor to anticipate each.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(1) A perturbation in $x$ (immigration of moths, a warm year that boosts survival) large enough to cross the unstable threshold. At $k = 9$ the threshold is close to the refuge, so the required perturbation is small; the manager should monitor the distance between the refuge and the threshold, or equivalently the slowness of recovery after small disturbances. (2) A change in $r$, for instance a decline in bird predation, which moves the system across the upper fold curve at fixed $k$. The manager should monitor predator abundance or other drivers of $r$. In both cases the warning is a slowing down of the return to the refuge after small perturbations.
 :::
 
 ::: {.callout-tip}
@@ -131,3 +187,7 @@ make_animation()
 
 Change `r` inside `make_animation` to 0.56 and `k0`, `amp` so that $k$ spans the interval $[6, 11]$. Does a loop appear? What happens if you increase the frequency `freq`?
 :::
+
+## Next
+
+[Budworm and Forest: Fast and Slow](budworm-forest-fast-slow.qmd){.btn .btn-primary}

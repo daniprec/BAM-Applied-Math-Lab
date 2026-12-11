@@ -1,26 +1,39 @@
 ---
 title: "Solving Initial Value Problems"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 3 (laboratory)"
 format: html
 ---
 
 ::: {.callout-note}
 ## Reading
-- **Recommended:** SciPy documentation for [`solve_ivp`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html); [Streamlit documentation](https://docs.streamlit.io).
-- **Course material:** @virtanen2020scipy.
+- **Compulsory:** @strogatz2024nonlinear, Section 2.8 (solving equations on the computer: Euler, improved Euler and fourth-order Runge–Kutta).
+- **Recommended:** the SciPy documentation for [`solve_ivp`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html) and @virtanen2020scipy; the [Streamlit documentation](https://docs.streamlit.io); @sandve2013ten, on reproducible computational work.
+- **Further reading:** @hairer1993solving, Chapter II, the standard reference on Runge–Kutta methods and step size control; @dormand1980family, the paper behind SciPy's default integrator; @harris2020array and @hunter2007matplotlib, on NumPy and Matplotlib.
 :::
 
-This page builds the numerical workflow you will use in the whole course: define a right-hand side, choose an initial condition, integrate forward in time, and interpret the solution. There is no new mathematics. The core activity is the budworm pipeline in the next three pages.
+::: {.callout-tip}
+## Learning objectives
+After this session you should be able to:
 
-The workflow has five steps, and you will repeat them in every laboratory:
+1. Write the right-hand side of an ODE in the form required by `scipy.integrate.solve_ivp`, integrate it, and plot the solution.
+2. Explain what the order of a numerical method means, and verify it numerically for Euler's method and the fourth-order Runge–Kutta method.
+3. Explain what `rtol` and `atol` control in an adaptive solver, and check a numerical solution against a known answer before trusting it.
+4. Implement the budworm model, find its equilibria numerically, and confirm the predictions of session 2.
+5. Build a small Streamlit app in which a slider changes a parameter and the dynamics respond immediately.
+:::
 
-- write the right-hand side of the model;
-- choose parameters, a time span and an initial condition;
-- integrate with `solve_ivp`;
-- plot the solution and interpret it;
-- compare how the behaviour changes when you vary parameters or initial data.
+::: {.callout-important}
+## Before you start
+You need a working Python environment with the course packages (`numpy`, `scipy`, `matplotlib`, `streamlit`). Follow the instructions in the [README](https://github.com/daniprec/BAM-Applied-Math-Lab#readme) of the course repository, then check that
+```bash
+python -c "import numpy, scipy, matplotlib, streamlit; print('ok')"
+```
+prints `ok`.
+:::
 
-Once you understand this pipeline, you can reuse it almost unchanged for planar systems, coupled oscillators and PDE reductions later in the course.
+This page builds the numerical workflow you will use in the whole course: define a right-hand side, choose an initial condition, integrate forward in time, and interpret the solution. The core activity of the lab is the budworm pipeline in the next three pages: [the model in code](budworm-implementation.qmd), [integration and time series](budworm-integration.qmd) and [a Streamlit app](budworm-streamlit.qmd).
+
+Every laboratory follows the six steps of [The Modelling Workflow](modeling-workflow.qmd): **prediction, implementation, verification, experiment, interpretation, limitations**. You will see them as headings below.
 
 ## The initial value problem
 
@@ -30,9 +43,75 @@ $$
 \dot{\mathbf y} = \mathbf f(t, \mathbf y), \qquad \mathbf y(t_0) = \mathbf y_0 .
 $$ {#eq-ivp}
 
-In a scalar problem $\mathbf y(t)$ is one number; in a small system it is a vector. The code does not change.
+In a scalar problem $\mathbf y(t)$ is one number; in a small system it is a vector. The code does not change. By the Picard–Lindelöf theorem of [session 1](what-is-a-model.qmd), @eq-ivp has a unique solution on some interval when $\mathbf f$ is continuously differentiable. A numerical method approximates this solution at discrete times $t_n = t_0 + nh$, where $h$ is the step size.
 
-## The `solve_ivp` pipeline
+### Euler's method
+
+The simplest method replaces the derivative by a forward difference [@strogatz2024nonlinear, Section 2.8]:
+$$
+\mathbf y_{n+1} = \mathbf y_n + h\,\mathbf f(t_n, \mathbf y_n).
+$$ {#eq-euler}
+Geometrically, it follows the tangent line for a time $h$.
+
+::: {.callout-note}
+## Definition (local error, order)
+The *local error* of a one-step method is the error made in a single step starting from the exact solution, $\mathbf y(t_{n+1}) - \mathbf y_{n+1}$ given $\mathbf y_n = \mathbf y(t_n)$. A method has *order* $p$ if the local error is $O(h^{p+1})$ as $h \to 0$.
+:::
+
+For Euler's method, Taylor's theorem gives $\mathbf y(t_n + h) = \mathbf y(t_n) + h\,\dot{\mathbf y}(t_n) + \tfrac12 h^2\ddot{\mathbf y}(\xi)$, so the local error is $O(h^2)$ and the order is $p = 1$.
+
+::: {.callout-important}
+## Theorem (convergence of one-step methods)
+Suppose $\mathbf f$ is continuously differentiable and the exact solution exists on $[t_0, T]$. If a one-step method has order $p$, then the *global error* at time $T$ satisfies
+$$
+\|\mathbf y(T) - \mathbf y_N\| \le C\,h^p, \qquad N = (T-t_0)/h,
+$$
+for all sufficiently small $h$, with a constant $C$ independent of $h$.
+:::
+
+The idea of the proof is that about $N \propto 1/h$ local errors of size $O(h^{p+1})$ accumulate, and the Lipschitz continuity of $\mathbf f$ prevents them from being amplified by more than a bounded factor over a finite time interval; see @hairer1993solving, Chapter II. So halving $h$ halves the global error of Euler's method, but divides that of a fourth-order method by $2^4 = 16$.
+
+### Runge–Kutta methods
+
+Runge–Kutta methods evaluate $\mathbf f$ several times per step and combine the results so that the Taylor expansions agree to higher order. The classical fourth-order method is [@strogatz2024nonlinear, Section 2.8]
+$$
+\begin{aligned}
+\mathbf k_1 &= \mathbf f(t_n, \mathbf y_n), &
+\mathbf k_2 &= \mathbf f\!\left(t_n + \tfrac h2, \mathbf y_n + \tfrac h2 \mathbf k_1\right),\\
+\mathbf k_3 &= \mathbf f\!\left(t_n + \tfrac h2, \mathbf y_n + \tfrac h2 \mathbf k_2\right), &
+\mathbf k_4 &= \mathbf f(t_n + h, \mathbf y_n + h\mathbf k_3),
+\end{aligned}
+$$
+$$
+\mathbf y_{n+1} = \mathbf y_n + \frac h6\left(\mathbf k_1 + 2\mathbf k_2 + 2\mathbf k_3 + \mathbf k_4\right).
+$$ {#eq-rk4}
+It costs four evaluations of $\mathbf f$ per step and has order 4.
+
+### Adaptive step size
+
+A fixed $h$ wastes effort where the solution is smooth and may be too large where it changes fast. *Embedded* Runge–Kutta pairs compute two approximations of different orders from the same evaluations of $\mathbf f$; their difference estimates the local error, and the step is accepted only if the estimate is small enough, after which $h$ is adjusted for the next step [@hairer1993solving, Chapter II]. SciPy's default method, `"RK45"`, is the pair of Dormand and Prince: it advances with a fifth-order formula and uses an embedded fourth-order formula for the error estimate [@dormand1980family; @virtanen2020scipy].
+
+The step is accepted when each component of the estimated local error is below
+$$
+\texttt{atol} + \texttt{rtol}\cdot|y_i| ,
+$$
+so `rtol` controls the relative error when $|y_i|$ is large and `atol` the absolute error when $y_i$ is close to zero. The tolerances bound the *local* error per step, not the global error, which is why you must still verify the result.
+
+## Prediction
+
+::: {.callout-note}
+## Exercise
+For the test problem $\dot y = -\lambda y$, $y(0) = 2$, $\lambda = 0.5$, the exact solution is $y(t) = 2e^{-\lambda t}$. Before running any code, predict: (a) by what factor the error at $t = 10$ of Euler's method changes when you halve $h$; (b) the same for the fourth-order Runge–Kutta method; (c) what happens to the error of `solve_ivp` when you divide `rtol` by 1000.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) It is halved (order 1). (b) It is divided by about 16 (order 4). (c) It should fall by roughly a factor of 1000, as long as `atol` is small enough not to dominate. The verification below checks all three.
+:::
+
+## Implementation
+
+### The `solve_ivp` pipeline
 
 `scipy.integrate.solve_ivp` takes
 
@@ -41,14 +120,13 @@ In a scalar problem $\mathbf y(t)$ is one number; in a small system it is a vect
 - `y0`: the initial state, as a list or array.
 - `t_eval`: optional times at which you want the solution stored. Without it, you get the solver's own steps.
 - `args`: a tuple of extra parameters passed to `fun`.
-- `method`: the integrator. The default `"RK45"` is the explicit Runge-Kutta pair of Dormand and Prince, of order 5 with an embedded order 4 error estimate used to adapt the step size [@dormand1980family].
+- `method`: the integrator. The default `"RK45"` is the Dormand–Prince pair described above.
 - `rtol`, `atol`: relative and absolute error tolerances (defaults `1e-3` and `1e-6`).
+- `dense_output=True`: also return a continuous interpolant `sol.sol(t)`, useful for locating events between output times.
 
-The default `RK45` method is a good first choice for most examples in this module. Later sessions make the choice of method part of the modelling discussion.
+The result `sol` has `sol.t` (times), `sol.y` (array of shape `(n_variables, n_times)`), `sol.success`, and `sol.nfev` (the number of evaluations of `fun`, a measure of cost).
 
-The result `sol` has `sol.t` (times), `sol.y` (array of shape `(n_variables, n_times)`), and `sol.success`.
-
-Around the solver you use two more libraries. NumPy holds initial conditions, evaluation grids and the post-processing of trajectories. Matplotlib draws time series, parameter comparisons and rate plots.
+Around the solver you use two more libraries. NumPy holds initial conditions, evaluation grids and the post-processing of trajectories [@harris2020array]. Matplotlib draws time series, parameter comparisons and rate plots [@hunter2007matplotlib].
 
 ```{python}
 import numpy as np
@@ -70,21 +148,100 @@ sol = solve_ivp(
 print(sol.success, sol.y.shape)
 ```
 
-## Validation
+### Fixed-step methods by hand
 
-Always test the solver on a problem with a known answer before you trust it on a new model.
+Writing a solver yourself, once, is the best way to understand what `solve_ivp` does. The two functions below implement @eq-euler and @eq-rk4 for a scalar or vector problem. The course repository has similar reference versions in `amlab/utils/solver.py`.
+
+```{python}
+def euler(fun, t_span, y0, h, args=()):
+    """Forward Euler with fixed step h. Returns the times and the states."""
+    t = np.arange(t_span[0], t_span[1] + h / 2, h)
+    y = np.empty((len(t), np.size(y0)))
+    y[0] = y0
+    for n in range(len(t) - 1):
+        y[n + 1] = y[n] + h * fun(t[n], y[n], *args)
+    return t, y
+
+
+def rk4(fun, t_span, y0, h, args=()):
+    """Classical fourth-order Runge-Kutta with fixed step h."""
+    t = np.arange(t_span[0], t_span[1] + h / 2, h)
+    y = np.empty((len(t), np.size(y0)))
+    y[0] = y0
+    for n in range(len(t) - 1):
+        k1 = fun(t[n], y[n], *args)
+        k2 = fun(t[n] + h / 2, y[n] + h / 2 * k1, *args)
+        k3 = fun(t[n] + h / 2, y[n] + h / 2 * k2, *args)
+        k4 = fun(t[n] + h, y[n] + h * k3, *args)
+        y[n + 1] = y[n] + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+    return t, y
+```
+
+## Verification
+
+Always test a solver on a problem with a known answer before you trust it on a new model. First the fixed-step methods: halve $h$ repeatedly and look at the ratio of successive errors at $t = 10$.
+
+```{python}
+exact_10 = 2.0 * np.exp(-0.5 * 10)
+print(f"{'h':>8} {'Euler error':>12} {'ratio':>6} {'RK4 error':>12} {'ratio':>6}")
+prev = None
+for h in [0.5, 0.25, 0.125, 0.0625]:
+    e_eu = abs(euler(exponential_decay, (0, 10), [2.0], h, (0.5,))[1][-1, 0] - exact_10)
+    e_rk = abs(rk4(exponential_decay, (0, 10), [2.0], h, (0.5,))[1][-1, 0] - exact_10)
+    r_eu, r_rk = ("", "") if prev is None else (f"{prev[0] / e_eu:.1f}", f"{prev[1] / e_rk:.1f}")
+    print(f"{h:>8} {e_eu:>12.2e} {r_eu:>6} {e_rk:>12.2e} {r_rk:>6}")
+    prev = (e_eu, e_rk)
+```
+
+The Euler ratios approach 2 and the RK4 ratios approach 16, as the convergence theorem predicts for orders 1 and 4. Now the adaptive solver: tighten `rtol` and watch the error and the cost.
 
 ```{python}
 exact = 2.0 * np.exp(-0.5 * sol.t)
 for rtol in [1e-3, 1e-6, 1e-9]:
     s = solve_ivp(exponential_decay, (0, 10), [2.0], t_eval=sol.t, args=(0.5,), rtol=rtol, atol=1e-12)
-    print(f"rtol = {rtol:.0e}: max error = {np.max(np.abs(s.y[0] - exact)):.1e}")
+    err = np.max(np.abs(s.y[0] - exact))
+    print(f"rtol = {rtol:.0e}: max error = {err:.1e}, evaluations of f = {s.nfev}")
 ```
 
-The error falls as you tighten `rtol`. If it does not, the right-hand side has a bug or the problem needs a different method.
+The error falls as you tighten `rtol`, at the price of more evaluations of $f$. If it does not fall, the right-hand side has a bug or the problem needs a different method.
+
+## Experiment
 
 ::: {.callout-note}
 ## Exercise
+(a) For Euler's method on the decay problem, find the largest step $h$ for which the numerical solution still decays monotonically to zero. What happens for $h = 5$? (b) Compare the number of evaluations of $f$ that RK4 with $h = 0.125$ and `solve_ivp` with `rtol=1e-6` need on $[0, 10]$, and their errors. Which is more efficient here?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Euler gives $y_{n+1} = (1 - \lambda h) y_n$. The solution decays monotonically if $0 < 1 - \lambda h < 1$, that is $h < 1/\lambda = 2$; it decays with alternating sign for $2 < h < 4$; and it grows in magnitude for $h > 4$. With $h = 5$ the factor is $-1.5$: the numerical solution oscillates and explodes although the exact one decays. A method can be *unstable* for a perfectly well-behaved problem if the step is too large.
+
+(b) RK4 uses $4 \times 80 = 320$ evaluations for an error of about $10^{-8}$. The adaptive solver reaches an error of the same order with fewer than half as many evaluations, because it takes long steps where the solution is flat.
+
+```{python}
+t_e, y_e = euler(exponential_decay, (0, 20), [2.0], 5.0, (0.5,))
+print("Euler with h = 5:", np.round(y_e[:, 0], 2))
+s = solve_ivp(exponential_decay, (0, 10), [2.0], args=(0.5,), rtol=1e-6, atol=1e-12)
+e_rk = abs(rk4(exponential_decay, (0, 10), [2.0], 0.125, (0.5,))[1][-1, 0] - exact_10)
+print(f"RK4 h = 0.125: 320 evaluations, error {e_rk:.1e}")
+print(f"solve_ivp rtol = 1e-6: {s.nfev} evaluations, error {abs(s.y[0, -1] - exact_10):.1e}")
+```
+:::
+
+## Interpretation
+
+A numerical solution is an approximation with an error you can control and measure. The order of a method tells you how fast the error falls as you refine, and the verification tables are the evidence that your code achieves it. Adaptive solvers choose the step for you, but only to meet a *local* tolerance; you still check the global result against something you know.
+
+## Limitations
+
+- **Blow-up.** If the exact solution ceases to exist, as for $\dot x = x^2$, $x(0)=1$ at $t = 1$ (see [What Is a Mathematical Model?](what-is-a-model.qmd)), the solver will either stop with `sol.success = False` or produce huge numbers. The numerics cannot repair the model.
+- **Stiffness.** When a problem has very different timescales, explicit methods such as `RK45` need tiny steps for stability, not accuracy. Implicit methods (`method="Radau"`, `"BDF"` or `"LSODA"`) are then much faster. You will meet this with the neuron models of session 9.
+- **Tolerances are not accuracy guarantees.** They bound the local error per step. Long integrations, or solutions that pass close to an unstable equilibrium, can accumulate larger global errors.
+
+## Exercises
+
+::: {.callout-note}
+## Exercise 1
 `args=(0.5)` without the comma raises an error. Explain why.
 :::
 
@@ -93,7 +250,21 @@ The error falls as you tighten `rtol`. If it does not, the right-hand side has a
 `(0.5)` is just the number `0.5`, not a tuple. `solve_ivp` expects a tuple and unpacks it into `fun(t, y, *args)`. A one-element tuple needs a trailing comma: `(0.5,)`.
 :::
 
+::: {.callout-note}
+## Exercise 2
+Show that Euler's method applied to $\dot y = -\lambda y$ gives $y_N = y_0(1-\lambda h)^N$, and deduce directly that the error at a fixed time $T = Nh$ is $O(h)$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+Each step multiplies by $(1-\lambda h)$, so $y_N = y_0(1-\lambda h)^{T/h}$. Taking logarithms, $\frac Th\ln(1-\lambda h) = \frac Th\left(-\lambda h - \tfrac12\lambda^2h^2 + O(h^3)\right) = -\lambda T - \tfrac12\lambda^2 T h + O(h^2)$. Hence $y_N = y_0 e^{-\lambda T}\left(1 - \tfrac12\lambda^2 T h + O(h^2)\right)$, and the error $y(T) - y_N = \tfrac12\lambda^2 T y_0 e^{-\lambda T} h + O(h^2)$ is proportional to $h$.
+:::
+
 ::: {.callout-tip}
 ## Optional extension
-Implement the forward Euler method $y_{n+1} = y_n + \Delta t\, f(t_n, y_n)$ for the decay problem. Halve $\Delta t$ several times and check that the error at $t = 10$ halves too (first-order convergence). The reference code in `amlab/utils/solver.py` contains Euler and Runge-Kutta versions.
+Implement the improved Euler (Heun) method, $\tilde{\mathbf y} = \mathbf y_n + h\mathbf f(t_n,\mathbf y_n)$, $\mathbf y_{n+1} = \mathbf y_n + \tfrac h2[\mathbf f(t_n,\mathbf y_n) + \mathbf f(t_{n+1},\tilde{\mathbf y})]$ [@strogatz2024nonlinear, Section 2.8], and check numerically that its order is 2.
 :::
+
+## Next
+
+[Budworm: the Model in Code](budworm-implementation.qmd){.btn .btn-primary}

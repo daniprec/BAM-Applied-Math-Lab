@@ -1,18 +1,25 @@
 ---
 title: "Van der Pol Oscillator"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 8"
 format: html
 ---
 
+::: {.callout-note}
+## Reading
+- **Compulsory:** @strogatz2024nonlinear, Sections 7.4 (Liénard systems) and 7.5 (relaxation oscillations).
+- **Recommended:** @strogatz2024nonlinear, Section 7.6, for the opposite limit of weak nonlinearity.
+- **Further reading:** @vanderpol1926relaxation, the original paper.
+:::
+
 ::: {.callout-tip}
 ## Optional extension
-This page is optional. It applies the CDIMA pipeline to a second oscillator. It returns in [Relaxation Oscillations](relaxation-oscillations.qmd).
+This page is optional. It applies the CDIMA pipeline to a second oscillator. It returns in [Relaxation Oscillations](relaxation-oscillations.qmd), session 9.
 :::
 
 The Van der Pol oscillator, introduced by van der Pol for electrical circuits with triodes [@vanderpol1926relaxation], is a prototypical nonlinear system that exhibits **self-sustained oscillations**.
 For a wide range of initial conditions, trajectories converge to a stable **limit cycle**.
 
-In the form we will use in this course, the system is written as [@strogatz2024nonlinear, chap. 7.5]:
+In the form we will use in this course, the system is written as [@strogatz2024nonlinear, Section 7.5]:
 
 $$\begin{aligned}
 \dot x &= \mu\,(y - f(x)) \\
@@ -25,7 +32,21 @@ $$
 f(x) = \frac{x^3}{3} - x.
 $$ {#eq-ode-2d-van-der-pol-2}
 
-## Nullclines and Fixed Point
+This system is equivalent to the second-order van der Pol equation $\ddot x + \mu(x^2 - 1)\dot x + x = 0$ through the Liénard transformation $y = \dot x/\mu + f(x)$; the derivation is in [Relaxation Oscillations](relaxation-oscillations.qmd). The damping term $\mu(x^2 - 1)\dot x$ is negative for $|x| < 1$, where it pumps energy in, and positive for $|x| > 1$, where it removes energy.
+
+## Prediction
+
+::: {.callout-note}
+## Exercise
+Compute the Jacobian of @eq-ode-2d-van-der-pol-1 at the origin. For which $\mu$ is the origin an unstable node, and for which an unstable spiral?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+With $f'(0) = -1$: $\partial \dot x/\partial x = -\mu f'(0) = \mu$, $\partial \dot x/\partial y = \mu$, $\partial \dot y/\partial x = -1/\mu$ and $\partial \dot y/\partial y = 0$. So $J = \begin{pmatrix} \mu & \mu \\ -1/\mu & 0 \end{pmatrix}$, with $\tau = \mu > 0$ and $\Delta = 1 > 0$. The origin is unstable for every $\mu > 0$: a spiral if $\tau^2 < 4\Delta$, that is $\mu < 2$, and a node if $\mu > 2$.
+:::
+
+## Nullclines and fixed point
 
 The nullclines are especially simple in this model:
 
@@ -73,7 +94,7 @@ plt.show()
 plt.close()
 ```
 
-## Implement the Vector Field
+## Implementation
 
 ::: {.callout-note}
 ## Exercise
@@ -104,9 +125,14 @@ def van_der_pol(t, xy, mu=1.0):
 
 Follow the same pipeline as in [CDIMA: Phase Plane](cdima-phase-plane.qmd): define the right-hand side, solve the initial value problem, compute nullclines, and then animate the resulting trajectory.
 
-## The Stable Limit Cycle
+## Verification: the stable limit cycle
 
-For every $\mu > 0$ the Van der Pol system has a unique, stable limit cycle; this follows from Liénard's theorem [@strogatz2024nonlinear, Section 7.4].
+::: {.callout-important}
+## Theorem (Liénard)
+Consider $\ddot x + f(x)\dot x + g(x) = 0$ with $f, g$ continuously differentiable, $g$ odd with $g(x) > 0$ for $x > 0$, and $f$ even. Let $F(x) = \int_0^x f(u)\,du$. If $F$ has exactly one positive zero $x = a$, is negative on $(0, a)$, positive and nondecreasing on $(a, \infty)$, and $F(x) \to \infty$ as $x \to \infty$, then the system has a unique, stable limit cycle surrounding the origin [@strogatz2024nonlinear, Section 7.4].
+:::
+
+For van der Pol, $f(x) = \mu(x^2 - 1)$, $g(x) = x$ and $F(x) = \mu(x^3/3 - x)$, whose only positive zero is $a = \sqrt 3$. All hypotheses hold, so for every $\mu > 0$ the system has a unique, stable limit cycle [@strogatz2024nonlinear, Section 7.4].
 
 ::: {.callout-note}
 ## Exercise
@@ -152,7 +178,7 @@ plt.show()
 plt.close()
 ```
 
-## The Role of $\mu$
+## Experiment: the role of $\mu$
 
 The amplitude and period of the limit cycle depend on $\mu$.
 
@@ -162,7 +188,7 @@ The amplitude and period of the limit cycle depend on $\mu$.
 
 This is the characteristic relaxation-oscillation picture.
 
-## What to Look For
+## Interpretation
 
 - Different initial conditions approach the same closed orbit.
 - The transient depends on the initial state, but the long-run behavior does not.
@@ -191,3 +217,11 @@ for mu_test in [0.5, 1, 3, 10]:
           f"(3 - 2 ln 2) mu = {(3 - 2 * np.log(2)) * mu_test:.2f}")
 ```
 :::
+
+## Limitations
+
+Van der Pol's equation describes a circuit with an idealized nonlinear resistor; its value here is as the simplest system with a unique limit cycle and a tunable separation of time scales. Its symmetry $(x, y) \mapsto (-x, -y)$ is not shared by real oscillators: in the FitzHugh–Nagumo model of session 9 the cubic and the line are not symmetric, and this asymmetry is what makes a neuron excitable instead of oscillatory.
+
+## Next
+
+[CDIMA: Parameter Map](parameter-map.qmd){.btn .btn-primary}

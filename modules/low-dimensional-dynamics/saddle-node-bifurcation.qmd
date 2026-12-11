@@ -1,18 +1,41 @@
 ---
 title: "Saddle-Node Bifurcation"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 4"
 format: html
 ---
 
 ::: {.callout-note}
 ## Reading
-- **Compulsory:** @strogatz2024nonlinear, Section 3.7.
-- **Recommended:** @murray2002mathematical, Chapter 1 (continuous population models for single species).
+- **Compulsory:** @strogatz2024nonlinear, Sections 3.0–3.1 (saddle-node bifurcation and normal forms), 3.6 (imperfect bifurcations and catastrophes) and 3.7 (insect outbreak).
+- **Recommended:** @ludwig1978qualitative, pp. 315–322, the original analysis of the budworm equilibria; @murray2002mathematical, Section 1.2, for a second treatment of the same model.
+- **Further reading:** @kuznetsov2004elements, Chapter 3, for the rigorous theory of the fold (saddle-node) bifurcation; @scheffer2001catastrophic and @scheffer2009early, on sudden shifts in ecosystems and their early warning signals.
 :::
 
-A bifurcation is a qualitative change in the dynamics as a parameter crosses a critical value: fixed points appear, disappear or change stability. In one dimension, the basic way to create or destroy fixed points is the saddle-node bifurcation [@strogatz2024nonlinear, Section 3.1].
+::: {.callout-tip}
+## Learning objectives
+After this session you should be able to:
 
-## Normal form
+1. Define a bifurcation, state the conditions for a saddle-node bifurcation of $\dot x = f(x;\mu)$ and reduce $f$ to its normal form near the bifurcation point.
+2. Compute the bifurcation diagram of the budworm model, locate its folds and its cusp, and read off the region of bistability in the $(k, r)$ plane.
+3. Explain hysteresis, and why an outbreak cannot be ended by returning a parameter to the value at which it started.
+4. Derive critical slowing down near a fold and explain why it is used as an early warning of a sudden transition.
+5. Describe how letting the forest change slowly turns hysteresis into a cycle of outbreaks, and what this implies for forest management.
+:::
+
+In session 2 you found the equilibria of the budworm model
+$$
+\dot x = f(x; r, k) = r x\left(1 - \frac{x}{k}\right) - \frac{x^2}{1+x^2}
+$$ {#eq-budworm-sn}
+for fixed values of $r$ and $k$, and saw that for some parameter values there are two stable equilibria. In session 3 you computed them numerically. This session asks what happens to the equilibria when the parameters change. The answer is organised by a single local mechanism, the saddle-node bifurcation.
+
+::: {.callout-important}
+## Definition (bifurcation)
+Let $\dot x = f(x;\mu)$ depend on a parameter $\mu$. A value $\mu_c$ is a *bifurcation point* if the phase portrait for $\mu$ slightly below $\mu_c$ is qualitatively different from the phase portrait for $\mu$ slightly above $\mu_c$: equilibria are created or destroyed, or change their stability [@strogatz2024nonlinear, Section 3.0].
+:::
+
+In one dimension the phase portrait is determined by the equilibria and their stability, so a bifurcation is a change in the number or the stability of the equilibria. Away from bifurcation points, equilibria move smoothly with $\mu$ and keep their stability. This follows from the implicit function theorem: if $f(x^*;\mu_0)=0$ and $f_x(x^*;\mu_0)\neq 0$, the equation $f(x;\mu)=0$ has a unique solution $x^*(\mu)$ near $x^*$ for $\mu$ near $\mu_0$, depending smoothly on $\mu$, and $f_x(x^*(\mu);\mu)$ keeps its sign. Bifurcations can therefore only occur where an equilibrium is *non-hyperbolic*, $f_x(x^*;\mu_c)=0$.
+
+## The normal form
 
 The prototype is
 
@@ -20,11 +43,76 @@ $$
 \dot x = \mu + x^2 .
 $$ {#eq-saddle-node}
 
-- $\mu < 0$: two fixed points $x^* = \pm\sqrt{-\mu}$. The negative one is stable, the positive one unstable.
+- $\mu < 0$: two fixed points $x^* = \pm\sqrt{-\mu}$. Since $f'(x^*) = 2x^*$, the negative one is stable and the positive one unstable.
 - $\mu = 0$: one half-stable fixed point at $x^* = 0$.
-- $\mu > 0$: no fixed points.
+- $\mu > 0$: no fixed points; every trajectory goes to $+\infty$.
 
-As $\mu$ increases through 0, the two fixed points approach each other, collide and annihilate. Near any saddle-node bifurcation of a smooth 1D system, a Taylor expansion reduces the dynamics to @eq-saddle-node, which is why it is called a normal form [@strogatz2024nonlinear, Section 3.1].
+As $\mu$ increases through 0, the two fixed points approach each other, collide and annihilate [@strogatz2024nonlinear, Section 3.1]. The name comes from two-dimensional systems, where the colliding equilibria are a saddle and a node. The bifurcation is also called a *fold* or *turning-point* bifurcation, because the curve of equilibria in the $(\mu, x)$ plane folds back on itself.
+
+## Conditions and the normal form theorem
+
+Why should @eq-saddle-node describe anything other than itself? Because near a non-hyperbolic equilibrium a generic smooth $f$ looks like a parabola touching the $x$-axis, and a Taylor expansion makes this precise.
+
+::: {.callout-important}
+## Theorem (saddle-node bifurcation)
+Let $f(x;\mu)$ have continuous partial derivatives up to order three near $(x^*, \mu_c)$, and suppose
+$$
+f(x^*;\mu_c) = 0, \qquad f_x(x^*;\mu_c) = 0,
+$$ {#eq-sn-conditions}
+together with the two *nondegeneracy conditions*
+$$
+a := f_\mu(x^*;\mu_c) \neq 0, \qquad b := \tfrac12 f_{xx}(x^*;\mu_c) \neq 0 .
+$$ {#eq-sn-nondeg}
+Then there are a neighbourhood $U$ of $x^*$ and $\delta > 0$ such that, for $0 < |\mu - \mu_c| < \delta$:
+
+- if $ab(\mu - \mu_c) < 0$, $\dot x = f(x;\mu)$ has exactly two equilibria in $U$, one stable and one unstable, at distance $\sqrt{|a(\mu-\mu_c)/b|}\,(1 + o(1))$ from $x^*$;
+- if $ab(\mu - \mu_c) > 0$, it has no equilibrium in $U$.
+
+Near $(x^*,\mu_c)$,
+$$
+\dot x = a(\mu - \mu_c) + b(x - x^*)^2 + \text{higher-order terms},
+$$ {#eq-sn-local}
+and after rescaling $x$, $\mu$ and $t$ this is @eq-saddle-node or its mirror image $\dot x = \mu - x^2$.
+:::
+
+*Proof.* Taylor's theorem at $(x^*,\mu_c)$, using @eq-sn-conditions, gives
+$$
+f(x;\mu) = a(\mu-\mu_c) + b(x-x^*)^2 + c\,(x-x^*)(\mu-\mu_c) + O\big(|\mu-\mu_c|^2 + |x-x^*|^3\big),
+$$
+with $c = f_{x\mu}(x^*;\mu_c)$; this is @eq-sn-local [@strogatz2024nonlinear, Section 3.1]. Because $f_\mu = a \neq 0$, the implicit function theorem solves $f(x;\mu) = 0$ for $\mu$ as a function of $x$ near $x^*$: the equilibria form a curve $\mu = m(x)$ with $m(x^*) = \mu_c$. Differentiating $f(x; m(x)) = 0$ once gives $f_x + f_\mu m' = 0$, so $m'(x^*) = 0$; differentiating again and evaluating at $x^*$ gives $f_{xx} + f_\mu m''(x^*) = 0$, so
+$$
+m(x) = \mu_c - \frac{b}{a}(x-x^*)^2 + O(|x-x^*|^3).
+$$
+The curve of equilibria is a parabola with its vertex at $(x^*,\mu_c)$, opening towards $\mu < \mu_c$ if $b/a > 0$ and towards $\mu > \mu_c$ if $b/a < 0$. A horizontal line $\mu = \text{const}$ on the open side meets it twice, on the other side not at all, which is the counting statement. Finally, along the curve
+$$
+f_x\big(x; m(x)\big) = 2b(x-x^*) + O(|x-x^*|^2),
+$$
+which has opposite signs on the two sides of $x^*$: one equilibrium is stable and the other unstable. $\square$
+
+The rigorous version of this result states that the flow near $(x^*,\mu_c)$ is topologically equivalent to the flow of $\dot x = \pm\mu + x^2$ [@kuznetsov2004elements, Chapter 3]. The conditions @eq-sn-conditions say that the graph of $f(\cdot\,;\mu_c)$ is tangent to the $x$-axis at $x^*$. The nondegeneracy conditions say that the tangency is quadratic ($b\neq0$) and that changing $\mu$ moves the graph up or down through the tangency ($a\neq0$). When $b = 0$ as well, the tangency is of higher order and two saddle-node curves can meet; this is the cusp you will meet on the [next page](hysteresis.qmd).
+
+::: {.callout-note}
+## Example
+Take $\dot x = r - x - e^{-x}$ [@strogatz2024nonlinear, Section 3.1]. The conditions $r - x - e^{-x} = 0$ and $-1 + e^{-x} = 0$ give $x^* = 0$ and $r_c = 1$. Then $a = f_r = 1$ and $b = \tfrac12 f_{xx} = -\tfrac12 e^{0} = -\tfrac12$, both nonzero. Expanding $e^{-x} = 1 - x + x^2/2 + \dots$,
+$$
+\dot x = (r - 1) - \frac{x^2}{2} + O(x^3).
+$$
+Since $ab < 0$, there are two equilibria for $r > 1$ and none for $r < 1$.
+:::
+
+## Critical slowing down and bottlenecks
+
+The linearization degenerates at the bifurcation, and this has a measurable consequence. On the branch of stable equilibria, the theorem gives $|x^* - x_{\pm}(\mu)| \approx \sqrt{|a(\mu-\mu_c)/b|}$, hence the decay rate of small perturbations is
+$$
+|\lambda(\mu)| = |f_x(x_\pm(\mu);\mu)| \approx 2\sqrt{|ab|\,|\mu - \mu_c|}\ \longrightarrow\ 0 \quad \text{as } \mu \to \mu_c .
+$$ {#eq-csd}
+The recovery time $1/|\lambda|$ grows like $|\mu-\mu_c|^{-1/2}$. This is called *critical slowing down*. A system approaching a fold recovers more and more slowly from small perturbations, which can be detected in data before the fold is reached; this is the basis of the early warning signals reviewed by @scheffer2009early, and @vannes2007slow showed in a range of ecological models that the recovery rate is a good indicator of how close a catastrophic shift is.
+
+Just past the fold, the equilibria have disappeared but the flow still remembers them. For @eq-saddle-node with small $\mu > 0$, the velocity $\mu + x^2$ is small near $x = 0$, and the time needed to pass through this region is
+$$
+T_{\text{bottleneck}} \approx \int_{-\infty}^{\infty} \frac{dx}{\mu + x^2} = \frac{\pi}{\sqrt\mu} .
+$$ {#eq-bottleneck}
+The vanished pair of equilibria acts as a *ghost* that delays the trajectory [@strogatz2024nonlinear, Section 4.3]. In the budworm model the ghost explains why the jump to the outbreak level, after the fold has been crossed, starts slowly.
 
 ## Explore the normal forms
 
@@ -32,7 +120,7 @@ Saddle-node is not the only way a fixed point can change in one dimension. The f
 
 ::: {.viz data-viz="bifurcations-1d"}
 1. With the saddle-node form, move $\mu$ from $-1$ towards 0. The two fixed points approach each other. At which $\mu$ do they collide, and what is left for $\mu > 0$?
-2. Read the decay time $1/|f'(x^*)|$ of the stable point at $\mu = -0.25$ and at $\mu = -0.01$. By what factor does it grow? This is critical slowing down.
+2. Read the decay time $1/|f'(x^*)|$ of the stable point at $\mu = -0.25$ and at $\mu = -0.01$. By what factor does it grow? Compare with @eq-csd. This is critical slowing down.
 3. Switch to the transcritical form and cross $\mu = 0$. The fixed points do not disappear. What happens to them instead?
 4. Compare the two pitchforks at $\mu = 0.5$. In which one does a trajectory that leaves the origin find another stable state to settle on?
 :::
@@ -41,16 +129,6 @@ Saddle-node is not the only way a fixed point can change in one dimension. The f
 **Build this in Python.** In the lab you compute bifurcation diagrams in code, starting with the budworm: [Budworm: Integration and Time Series](budworm-integration.qmd#sec-exploration-questions) asks you to locate its equilibria and their saddle-node curves as $r$ and $k$ change.
 :::
 
-## Conditions
-
-At a saddle-node bifurcation of $\dot x = f(x; \mu)$, a fixed point is also a point of tangency:
-
-$$
-f(x^*; \mu_c) = 0, \qquad \frac{\partial f}{\partial x}(x^*; \mu_c) = 0 .
-$$ {#eq-sn-conditions}
-
-The linearization gives no information at $\mu_c$: the decay rate $|f'(x^*)|$ goes to zero, and perturbations relax more and more slowly as $\mu \to \mu_c$. This is called critical slowing down.
-
 ## Bifurcation diagram of the budworm
 
 Apply @eq-sn-conditions to the budworm model with $k$ as the control parameter and $r = 0.56$ fixed. @fig-bif-k plots the positive fixed points against $k$.
@@ -58,7 +136,7 @@ Apply @eq-sn-conditions to the budworm model with $k$ as the control parameter a
 ```{python}
 #| echo: false
 #| label: fig-bif-k
-#| fig-cap: "Bifurcation diagram of the budworm model for r = 0.56. Solid: stable fixed points. Dashed: unstable. Saddle-node bifurcations occur near k = 6.45 and k = 9.94."
+#| fig-cap: "Bifurcation diagram of the budworm model for r = 0.56. Black: stable fixed points. Red: unstable. Saddle-node bifurcations occur at k ≈ 6.45 and k ≈ 9.93."
 #| fig-width: 7
 #| fig-height: 4
 import matplotlib.pyplot as plt
@@ -86,29 +164,73 @@ plt.tight_layout()
 plt.show()
 ```
 
-The diagram has an S shape. The middle branch is unstable. At each fold, a stable branch meets the unstable branch in a saddle-node bifurcation.
+The diagram has an S shape. The lower stable branch is the *refuge* and the upper stable branch the *outbreak* level of session 2; the middle branch is unstable. At each fold a stable branch meets the unstable branch in a saddle-node bifurcation: at $k \approx 9.93$ the refuge collides with the threshold, and at $k \approx 6.45$ the outbreak level does.
 
-You can find the folds numerically by checking where the number of equilibria changes:
+You can locate the folds numerically by checking where the number of equilibria changes:
 
 ```{python}
-counts = [len(budworm_equilibria(0.56, k)) for k in np.linspace(2, 16, 1400)]
 k_grid = np.linspace(2, 16, 1400)
+counts = [len(budworm_equilibria(0.56, k)) for k in k_grid]
 changes = k_grid[1:][np.diff(counts) != 0]
 print("Number of equilibria changes near k =", np.round(changes, 2))
 ```
 
+The grid only brackets the folds. The exact values follow from the conditions @eq-sn-conditions, which for the budworm can be solved in closed form (Exercise 1). Ludwig, Jones and Holling located the same critical curves in their parameters $(Q, R)$ and noted that "all the action occurs" when the unstable equilibrium coalesces with one of the stable ones [@ludwig1978qualitative, pp. 319–320].
+
+## Exercises
+
 ::: {.callout-note}
-## Exercise
-Show that the saddle-node conditions @eq-sn-conditions for $f(x) = rx(1 - x/k) - x^2/(1+x^2)$ can be solved for $r$ and $k$ in terms of the double root $x$.
+## Exercise 1
+Show that the saddle-node conditions @eq-sn-conditions for $f(x) = rx(1 - x/k) - x^2/(1+x^2)$, with $x \neq 0$, can be solved for $r$ and $k$ in terms of the double root $x$. Why must $x > 1$?
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Solution
-For $x \neq 0$ divide $f = 0$ by $x$: $r(1 - x/k) = x/(1+x^2)$. Tangency of the two curves means equal slopes: $-r/k = (1 - x^2)/(1 + x^2)^2$. Substituting $r/k$ into the first equation gives
+For $x \neq 0$ divide $f = 0$ by $x$: $r(1 - x/k) = x/(1+x^2)$. A double root means that the straight line $r(1-x/k)$ is tangent to the curve $x/(1+x^2)$, so the slopes agree as well: $-r/k = (1 - x^2)/(1 + x^2)^2$. Substituting $r/k = (x^2-1)/(1+x^2)^2$ into the first equation, written as $r = x/(1+x^2) + x\,(r/k)$, gives $r = \dfrac{x(1+x^2) + x(x^2-1)}{(1+x^2)^2}$, and then $k = r/(r/k)$:
 
 $$
-r = \frac{2x^3}{(1 + x^2)^2}, \qquad k = \frac{2x^3}{x^2 - 1}, \qquad x > 1,
+r = \frac{2x^3}{(1 + x^2)^2}, \qquad k = \frac{2x^3}{x^2 - 1},
 $$
 
-as in @strogatz2024nonlinear, Section 3.7. These curves are used on the next page.
+as in @strogatz2024nonlinear, Section 3.7. Since $r/k = (x^2-1)/(1+x^2)^2$ must be positive, $x > 1$. These curves are used on the [next page](hysteresis.qmd).
 :::
+
+::: {.callout-note}
+## Exercise 2
+Find the bifurcation points of $\dot x = \mu - x^2 + x^3/3$ near $x = 0$, check the nondegeneracy conditions, and write the local normal form. Is there a second saddle-node?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$f_x = -2x + x^2 = 0$ gives $x = 0$ or $x = 2$. At $x = 0$, $f = 0$ requires $\mu_c = 0$; then $a = f_\mu = 1$ and $b = \tfrac12 f_{xx} = \tfrac12(-2 + 2x)|_{0} = -1$, so $\dot x \approx \mu - x^2$: two equilibria for $\mu > 0$, none nearby for $\mu < 0$. At $x = 2$, $f = \mu - 4 + 8/3 = 0$ gives $\mu_c = 4/3$, $a = 1$, $b = \tfrac12(-2+4) = 1$, so $\dot x \approx (\mu - 4/3) + (x-2)^2$: two equilibria for $\mu < 4/3$, none for $\mu > 4/3$. Between $\mu = 0$ and $\mu = 4/3$ there are three equilibria, and the bifurcation diagram is S-shaped, like the budworm's.
+:::
+
+::: {.callout-note}
+## Exercise 3
+(a) For $\dot x = \mu + x^2$ with $\mu < 0$, compute the recovery time $1/|f'(x^*)|$ of the stable equilibrium and check @eq-csd. (b) For $\mu > 0$, verify @eq-bottleneck and estimate how long the bottleneck takes for $\mu = 10^{-2}$ and $\mu = 10^{-4}$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) $x^* = -\sqrt{-\mu}$ and $f'(x^*) = 2x^* = -2\sqrt{-\mu}$, so the recovery time is $1/(2\sqrt{|\mu|})$. Here $a = b = 1$, and @eq-csd gives the same expression. Halving the distance to the fold multiplies the recovery time by $\sqrt 2$.
+
+(b) $\int_{-\infty}^{\infty} dx/(\mu + x^2) = \frac{1}{\sqrt\mu}\big[\arctan(x/\sqrt\mu)\big]_{-\infty}^{\infty} = \pi/\sqrt\mu$. For $\mu = 10^{-2}$ the passage takes about $31$ time units, for $\mu = 10^{-4}$ about $314$. Close to the fold the jump can be delayed for a long time.
+:::
+
+::: {.callout-note}
+## Exercise 4
+Show that the budworm model has a saddle-node bifurcation at every point of the curves in Exercise 1 except at $x = \sqrt3$, by checking the two nondegeneracy conditions @eq-sn-nondeg with $k$ as the parameter.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+With $k$ as the parameter, $a = f_k = r x^2/k^2 > 0$ for $x > 0$. For $b$, write $f(x) = x\,g(x)$ with $g(x) = r(1 - x/k) - x/(1+x^2)$. At a double root $g(x) = g'(x) = 0$, so $f''(x) = 2g'(x) + x g''(x) = x g''(x)$, and
+$$
+g''(x) = -\frac{d^2}{dx^2}\,\frac{x}{1+x^2} = -\frac{2x(x^2-3)}{(1+x^2)^3}.
+$$
+Thus $b = \tfrac12 x g''(x) = -x^2(x^2-3)/(1+x^2)^3$, which vanishes only at $x = \sqrt 3$. At that point the nondegeneracy condition $b \neq 0$ fails, and the two fold curves meet in a cusp.
+:::
+
+## Next
+
+[Hysteresis](hysteresis.qmd){.btn .btn-primary}

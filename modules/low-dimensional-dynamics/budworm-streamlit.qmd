@@ -1,22 +1,42 @@
 ---
 title: "Budworm: a Streamlit App"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 3 (laboratory)"
 format: html
 ---
 
-With the functions from [Budworm: the Model in Code](budworm-implementation.qmd) and [Budworm: Integration and Time Series](budworm-integration.qmd), you can build an interactive app in which a slider changes a parameter and the plots update immediately. See the [Streamlit documentation](https://docs.streamlit.io).
+::: {.callout-note}
+## Reading
+- **Compulsory:** the [Streamlit documentation](https://docs.streamlit.io), "Get started" and the pages on widgets and session state.
+- **Recommended:** @sandve2013ten, rules 1–3 and 6, on keeping track of how every result was produced.
+:::
 
-## Setup
+With the functions from [Budworm: the Model in Code](budworm-implementation.qmd) and [Budworm: Integration and Time Series](budworm-integration.qmd), you can build an interactive app in which a slider changes a parameter and the plots update immediately. The aim of the session is that you can do this for any model you meet later in the course, within a few minutes.
+
+## Prediction
+
+::: {.callout-note}
+## Exercise
+The app starts at $x_0 = k/10$ and lets you change $r$ and $k$ between presses of "Evolve". Predict what you will see if you (a) start with $r = 0.5$, $k = 10$ and press "Evolve" several times; (b) then raise $r$ to $0.6$ and press again; (c) then return $r$ to $0.5$ and press again.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) The population starts at $x_0 = 1$, below the threshold $x_b = 2$, and settles at the refuge $x_a \approx 0.68$. (b) For $r = 0.6$ and $k = 10$ the refuge no longer exists, so the population jumps to the only stable state, an outbreak near $x \approx 7.9$. (c) Back at $r = 0.5$ the outbreak state $x_c \approx 7.32$ exists again and the population is in its basin, so it stays high: it does not return to the refuge. This is the hysteresis of session 4, and the app lets you see it before we analyse it.
+:::
+
+## Implementation
+
+### Setup
 
 Streamlit runs on your own machine, not in Google Colab. Follow the instructions in the [README](https://github.com/daniprec/BAM-Applied-Math-Lab#readme) of the course repository to set up your environment.
 
-Create a script `spruce_budworm_app.py`. Either import your functions from a module (for example `spruce_budworm_model.py`) or paste them into the script. A separate module is better practice. Run the app with
+Create a script `spruce_budworm_app.py`. Either import your functions from a module (for example `spruce_budworm_model.py`) or paste them into the script. A separate module is better practice: the same functions can then be tested, imported in a notebook, and reused in the app. Run the app with
 
 ```bash
 streamlit run spruce_budworm_app.py
 ```
 
-## Sidebar controls
+### Sidebar controls
 
 Create sliders for:
 
@@ -26,14 +46,14 @@ Create sliders for:
 
 Set the initial population to $x_0 = k/10$.
 
-## Interactive features
+### Interactive features
 
-- Display the differential equation with the current parameter values.
+- Display the differential equation with the current parameter values (`st.latex`).
 - Show the rate plot from [the rate plot section](budworm-implementation.qmd#sec-phase-portrait) and the time series from [the time series section](budworm-integration.qmd#sec-time-series-visualization).
 - Add an "Evolve" button that continues the simulation and updates the plots.
-- Store the time and population arrays in `st.session_state`. Streamlit reruns the whole script on every interaction, so anything not stored there is reset.
+- Store the time and population arrays in `st.session_state`. Streamlit reruns the whole script from top to bottom on every interaction, so anything not stored there is reset.
 
-## Layout
+### Layout
 
 ```python
 import numpy as np
@@ -73,10 +93,33 @@ fig2, ax2 = plot_spruce_budworm(t, x)
 st.pyplot(fig2)
 ```
 
-## Validation
+## Verification
 
-- With $r = 0.5$, $k = 10$ and $x_0 = 1$, pressing "Evolve" several times should bring the population to about 0.68.
+- With $r = 0.5$, $k = 10$ and $x_0 = 1$, pressing "Evolve" several times should bring the population to about 0.68, the value computed exactly in [Fixed Points and Stability](fixed-points-stability.qmd).
 - The green line on the rate plot should always sit where the time series ends.
+- The equilibria marked on the rate plot should move when you change $r$ or $k$, and the number of positive equilibria should always be one or three.
+
+## Experiment
+
+::: {.callout-note}
+## Exercise
+Carry out the three steps of the prediction above in your app and record the population after each one. Then repeat with $k$ instead of $r$: start at $r = 0.5$, $k = 7$, evolve, raise $k$ to $10$, evolve, and lower it back to $7$. Do you return to where you started?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+With $r$: refuge $\approx 0.68$, outbreak $\approx 7.9$, then outbreak $\approx 7.32$ (no return). With $k$: for $r = 0.5$, $k = 7$ there is only one positive equilibrium, a refuge near $x \approx 0.64$ (three exist only for $k > 7.41$). Raising $k$ to $10$ keeps the population at the refuge, now at $0.68$, because the refuge still exists and the threshold $x_b = 2$ is far above. Lowering $k$ back to $7$ returns it near $0.64$. So with these values there is no hysteresis in $k$: the population only jumps when the state it sits on disappears.
+:::
+
+## Interpretation
+
+The app makes two ideas of session 2 tangible. The number and position of the equilibria depend on the parameters, and the state of the system depends on its history, not only on the current parameter values. When a parameter changes slowly, the population follows its equilibrium until that equilibrium disappears, and then it jumps.
+
+## Limitations
+
+- Pressing "Evolve" after moving a slider continues from the current state with the new parameter, so the time series mixes several parameter values. Record the sequence of parameter changes; otherwise a figure from the app cannot be reproduced.
+- The rate plot only covers $x \in [0, k]$. This is enough here because $f(x) < 0$ for $x > k$, but not for every model.
+- A slider moves a parameter in discrete jumps between presses, which is not the same as a slow continuous drift. [Hysteresis](hysteresis.qmd) treats the slow drift properly.
 
 ::: {.callout-tip}
 ## Optional extension
@@ -87,3 +130,8 @@ st.pyplot(fig2)
 :::
 
 A complete reference app is in the [streamlit folder](https://github.com/daniprec/BAM-Applied-Math-Lab/tree/main/streamlit) of the repository.
+
+## Next
+
+[Practice: Budworm App](practice-budworm-app.qmd){.btn .btn-secondary}
+[Reproducible Code](reproducibility.qmd){.btn .btn-primary}

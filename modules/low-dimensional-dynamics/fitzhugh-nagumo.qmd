@@ -1,23 +1,40 @@
 ---
 title: "FitzHugh-Nagumo Model"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 9"
 format: html
 ---
 
-The FitzHugh-Nagumo model is a two-variable simplification of the Hodgkin-Huxley equations that keeps excitability and spiking [@fitzhugh1961impulses; @nagumo1962active]. The version used in this course is
+::: {.callout-note}
+## Reading
+- **Compulsory:** @strogatz2024nonlinear, Section 7.5, including the exercise on the biased van der Pol oscillator, which Strogatz relates to the FitzHugh–Nagumo model.
+- **Recommended:** @keener2009mathematical, Chapter 5, where the FitzHugh–Nagumo model appears in the form used here; @strogatz2024nonlinear, Section 8.2, for the Hopf bifurcation.
+- **Further reading:** @fitzhugh1961impulses and @nagumo1962active, the original papers; @izhikevich2007dynamical, for the phase-plane geometry of spiking; @krupa2001relaxation, for the canard explosion described below (advanced).
+:::
+
+The FitzHugh–Nagumo model is a two-variable caricature of the Hodgkin–Huxley equations that keeps excitability and spiking [@fitzhugh1961impulses; @nagumo1962active]. FitzHugh obtained it by modifying the van der Pol oscillator and called it the Bonhoeffer–van der Pol model; Nagumo, Arimoto and Yoshizawa built an electronic circuit with a tunnel diode that obeys the same equations. The version used in this course, with a cubic that has zeros at $0$, $\alpha$ and $1$, follows @keener2009mathematical, Chapter 5:
 
 $$\begin{aligned}
 \epsilon \dot v &= f(v) - w + I_{\text{app}}, \\
 \dot w &= v - \gamma w,
 \end{aligned}$$ {#eq-fhn}
 
-with the cubic
+with
 
 $$
-f(v) = v (1 - v)(v - \alpha), \qquad 0 < \alpha < 1 .
-$$
+f(v) = v (1 - v)(v - \alpha), \qquad 0 < \alpha < 1, \quad \gamma > 0, \quad 0 < \epsilon \ll 1 .
+$$ {#eq-fhn-cubic}
 
-$v$ is the fast variable (membrane potential), $w$ the slow recovery variable, $I_{\text{app}}$ an applied current, and $\epsilon \ll 1$ sets the separation of time scales.
+Each term has a role that you can trace back to the Hodgkin–Huxley model of [Excitability](excitability.qmd).
+
+| Term | Meaning |
+|---|---|
+| $v$ | fast excitation variable, a dimensionless membrane potential |
+| $w$ | slow recovery variable, standing for sodium inactivation and potassium activation together |
+| $f(v)$ | fast nonlinear current: negative (restoring) for $0 < v < \alpha$, positive (self-exciting) for $\alpha < v < 1$ |
+| $-w$ | recovery current, which opposes excitation |
+| $I_{\text{app}}$ | applied current, the stimulus |
+| $\epsilon$ | ratio of the fast to the slow time scale |
+| $v - \gamma w$ | $w$ grows when the membrane is excited and decays at rate $\gamma$ otherwise |
 
 ## Nullclines and geometry
 
@@ -27,12 +44,12 @@ $$
 \dot w = 0 \;\Longrightarrow\; w = \frac{v}{\gamma}.
 $$
 
-The cubic $v$-nullcline and the straight $w$-nullcline organize the flow. Away from the cubic, $\dot v$ is of order $1/\epsilon$, so trajectories move almost horizontally. Near the outer branches of the cubic they drift slowly [@strogatz2024nonlinear, Section 7.5].
+The cubic $v$-nullcline and the straight $w$-nullcline organize the flow. The cubic has two **knees**, its local minimum and maximum, at the roots $v_\pm$ of $f'(v) = 0$; for $\alpha = 0.1$ these are $v_- \approx 0.049$ and $v_+ \approx 0.685$. Away from the cubic, $\dot v$ is of order $1/\epsilon$, so trajectories move almost horizontally. Near the outer branches of the cubic they drift slowly [@strogatz2024nonlinear, Section 7.5].
 
 - If the nullclines cross on an outer branch of the cubic, the fixed point is stable and the system is **excitable** (see [Excitability](excitability.qmd)).
-- If they cross on the middle branch, the fixed point is unstable and the system produces a **relaxation oscillation**.
+- If they cross on the middle branch, the fixed point is unstable and the system produces a **relaxation oscillation** ([Relaxation Oscillations](relaxation-oscillations.qmd)).
 
-Increasing $I_{\text{app}}$ shifts the cubic upwards and moves the crossing from the left branch to the middle branch.
+Increasing $I_{\text{app}}$ shifts the cubic upwards and moves the crossing from the left branch to the middle branch, and eventually to the right branch.
 
 ```{python}
 #| label: fig-fhn-plane
@@ -65,6 +82,76 @@ plt.tight_layout()
 plt.show()
 ```
 
+## Fixed points and their stability
+
+::: {.callout-important}
+## Proposition (unique fixed point)
+If $\gamma \max_v f'(v) < 1$, then for every $I_{\text{app}}$ the model @eq-fhn has exactly one fixed point. For the cubic @eq-fhn-cubic, $\max_v f'(v) = (1 - \alpha + \alpha^2)/3$.
+:::
+
+*Proof.* Fixed points satisfy $w = v/\gamma$ and $h(v) := v/\gamma - f(v) = I_{\text{app}}$. Since $h'(v) = 1/\gamma - f'(v) > 0$ for all $v$ under the hypothesis, $h$ is strictly increasing, and $h(v) \to \pm\infty$ as $v \to \pm\infty$ because $f$ is a cubic with negative leading coefficient. So $h(v) = I_{\text{app}}$ has exactly one root. For the maximum, $f(v) = -v^3 + (1+\alpha)v^2 - \alpha v$, so $f'(v) = -3v^2 + 2(1+\alpha)v - \alpha$ is maximal at $v = (1+\alpha)/3$, where it equals $(1+\alpha)^2/3 - \alpha = (1 - \alpha + \alpha^2)/3$. $\square$
+
+For $\alpha = 0.1$ and $\gamma = 0.5$, $\gamma \max f' = 0.5 \times 0.303 \approx 0.15 < 1$, so there is always exactly one fixed point $(v^*, v^*/\gamma)$, and $v^*$ increases with $I_{\text{app}}$.
+
+The Jacobian at the fixed point is
+$$
+J = \begin{pmatrix} f'(v^*)/\epsilon & -1/\epsilon \\ 1 & -\gamma \end{pmatrix},
+\qquad
+\tau = \frac{f'(v^*)}{\epsilon} - \gamma, \qquad \Delta = \frac{1 - \gamma f'(v^*)}{\epsilon} .
+$$ {#eq-fhn-jacobian}
+
+::: {.callout-important}
+## Proposition (Hopf points of FitzHugh–Nagumo)
+Assume $\gamma \max f' < 1$. Then $\Delta > 0$ at every fixed point, so the fixed point is never a saddle, and
+
+1. it is stable if $f'(v^*) < \epsilon\gamma$ and unstable if $f'(v^*) > \epsilon\gamma$;
+2. a Hopf bifurcation occurs at each current $I_H = v_H/\gamma - f(v_H)$, where $v_H$ is a root of $f'(v_H) = \epsilon\gamma$ with $f''(v_H) \neq 0$. At $I_H$ the eigenvalues are $\pm i\sqrt{\Delta}$.
+:::
+
+*Proof.* $\Delta > 0$ because $\gamma f'(v^*) < 1$. Then the sign of $\tau$ decides stability, and $\tau < 0 \iff f'(v^*) < \epsilon\gamma$. At $f'(v^*) = \epsilon\gamma$ the trace vanishes with $\Delta > 0$, so the eigenvalues are purely imaginary and nonzero. For transversality, differentiate $h(v^*) = I_{\text{app}}$: $dv^*/dI_{\text{app}} = 1/h'(v^*) > 0$, so $d\tau/dI_{\text{app}} = f''(v^*)/(\epsilon\, h'(v^*)) \neq 0$ when $f''(v_H) \neq 0$. Both conditions of the Hopf theorem ([CDIMA: Stability and the Hopf Point](cdima-stability.qmd)) hold. $\square$
+
+Since $\epsilon\gamma$ is small, the equation $f'(v) = \epsilon\gamma$ has two roots close to the knees $v_\pm$, where $f' = 0$. In the limit $\epsilon \to 0$ the fixed point loses stability exactly when it passes a knee of the cubic. This is the precise version of the geometric rule above: outer branch, stable; middle branch, unstable.
+
+For $\alpha = 0.1$, $\gamma = 0.5$, $\epsilon = 0.01$, the equation $3v^2 - 2.2v + 0.1 + \epsilon\gamma = 0$ gives $v_H \approx 0.0513$ and $v_H \approx 0.6820$, and therefore
+$$
+I_H^{(1)} \approx 0.105, \qquad I_H^{(2)} \approx 1.238 .
+$$
+The model rests for $I_{\text{app}} < 0.105$, fires periodically for $0.105 < I_{\text{app}} < 1.238$, and rests again, at a depolarized level, above $1.238$. This last regime is called **excitation block** or depolarization block.
+
+### Verification
+
+```{python}
+from scipy.optimize import brentq
+
+f = lambda v: v * (1 - v) * (v - alpha)
+fp = lambda v: -3 * v**2 + 2 * (1 + alpha) * v - alpha
+v_h = np.sort(np.roots([3, -2 * (1 + alpha), alpha + eps * gamma]).real)
+for vh in v_h:
+    i_h = vh / gamma - f(vh)
+    for di in [-0.01, 0.0, 0.01]:
+        i_app = i_h + di
+        vs = brentq(lambda u: u / gamma - f(u) - i_app, -2, 3)
+        jac = np.array([[fp(vs) / eps, -1 / eps], [1, -gamma]])
+        print(f"I = {i_app:.4f}: v* = {vs:.4f}, eigenvalues {np.round(np.linalg.eigvals(jac), 3)}")
+    print()
+```
+
+The real part of the eigenvalues changes sign at each $I_H$ while the imaginary part stays near $\pm 10$, as the proposition predicts.
+
+### How the oscillation is born
+
+Just above $I_H^{(1)}$ the limit cycle is small, as the Hopf theorem says. It does not stay small for long: within an interval of $I_{\text{app}}$ of width about $0.006$ its amplitude jumps to the full size of a spike.
+
+```{python}
+for i_app in [0.104, 0.106, 0.108, 0.110, 0.111, 0.112, 0.115, 0.2]:
+    vs = brentq(lambda u: u / gamma - f(u) - i_app, -2, 3)
+    s = solve_ivp(fitzhugh_nagumo, (0, 150), [vs + 1e-3, vs / gamma], args=(i_app, gamma, alpha, eps),
+                  method="LSODA", rtol=1e-8, atol=1e-10)
+    print(f"I = {i_app:.3f}: amplitude of v on the attractor = {np.ptp(s.y[0][s.t > 120]):.3f}")
+```
+
+For $\epsilon \to 0$ the width of this interval shrinks faster than any power of $\epsilon$. The rapid transition from small cycles to relaxation oscillations is called a **canard explosion** [@krupa2001relaxation]. In an experiment, or in a simulation with a coarse grid of currents, onset of firing looks abrupt even though the bifurcation is a Hopf bifurcation.
+
 ## Explore excitability and spiking
 
 The figure uses the same parameters as @fig-fhn-plane: $\alpha = 0.1$, $\gamma = 0.5$. Click in the phase plane to set $(v(0), w(0))$.
@@ -85,7 +172,7 @@ The figure uses the same parameters as @fig-fhn-plane: $\alpha = 0.1$, $\gamma =
 ::: {.callout-note}
 ## Exercise
 
-Complete the FitzHugh-Nagumo vector field @eq-fhn. Remember to divide the $v$ equation by $\epsilon$.
+Complete the FitzHugh–Nagumo vector field @eq-fhn. Remember to divide the $v$ equation by $\epsilon$.
 
 ```python
 def fitzhugh_nagumo(t, vw, i_app=0.5, gamma=0.5, alpha=0.1, epsilon=0.01):
@@ -111,7 +198,7 @@ def fitzhugh_nagumo(t, vw, i_app=0.5, gamma=0.5, alpha=0.1, epsilon=0.01):
 This is `amlab/odes_2d/fitzhugh_nagumo.py`, which also contains an interactive animation.
 :::
 
-Because $1/\epsilon = 100$, the problem is mildly stiff. Limit the step with `max_step` or use `method="LSODA"` so that the solver does not step over the fast jumps.
+Because $1/\epsilon = 100$, the problem is mildly stiff: the Jacobian @eq-fhn-jacobian has entries of order $1/\epsilon$ next to entries of order one. Limit the step with `max_step` or use `method="LSODA"` so that the solver does not step over the fast jumps.
 
 ## Time series
 
@@ -139,23 +226,28 @@ The time trace and the phase plane explain the same phenomenon from two viewpoin
 
 ## Interpret the parameters
 
-- Smaller $\epsilon$ makes the jumps faster relative to the slow drift.
-- $I_{\text{app}}$ moves the system between rest, excitability and repetitive firing.
-- $\gamma$ and $\alpha$ change the slope of the $w$-nullcline and the position of the cubic, and therefore where the nullclines intersect.
+- Smaller $\epsilon$ makes the jumps faster relative to the slow drift, and moves the Hopf points closer to the knees.
+- $I_{\text{app}}$ moves the system between rest, excitability, repetitive firing and excitation block.
+- $\gamma$ and $\alpha$ change the slope of the $w$-nullcline and the position of the cubic, and therefore where the nullclines intersect. If $\gamma$ is so large that $\gamma\max f' > 1$, the line can cut the cubic three times: the model then has two stable rest states, a bistable regime.
+
+## What the model leaves out
+
+FitzHugh–Nagumo reproduces the threshold, the all-or-none response, refractoriness and repetitive firing. It does not contain sodium or potassium channels, so it cannot say what a drug that blocks one of them would do, and its variables and parameters have no units. That is the price of a caricature: it explains why a neuron fires, not how a particular neuron fires. The [Morris–Lecar model](morris-lecar.qmd) keeps the same geometry with measurable parameters.
+
+## Exercises
 
 ::: {.callout-note}
-## Exercise
+## Exercise 1
 For $\alpha = 0.1$, $\gamma = 0.5$, find the fixed point for $I_{\text{app}} = 0$ and show that it is the only one.
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Solution
-Fixed points satisfy $v/\gamma = f(v)$, that is $2v = v(1-v)(v - 0.1)$. One root is $v = 0$. The others solve $(1 - v)(v - 0.1) = 2$, i.e. $v^2 - 1.1v + 2.1 = 0$, whose discriminant $1.21 - 8.4$ is negative. So $(0, 0)$ is the only fixed point.
+Fixed points satisfy $v/\gamma = f(v)$, that is $2v = v(1-v)(v - 0.1)$. One root is $v = 0$. The others solve $(1 - v)(v - 0.1) = 2$, i.e. $v^2 - 1.1v + 2.1 = 0$, whose discriminant $1.21 - 8.4$ is negative. So $(0, 0)$ is the only fixed point, as the uniqueness proposition guarantees.
 :::
 
 ::: {.callout-note}
-## Exercise
-
+## Exercise 2
 Change the initial condition and $I_{\text{app}}$ and watch how the time series changes. Use $I_{\text{app}} = 0$ and $I_{\text{app}} = 0.5$, and start from $(v, w) = (0.05, 0)$ and $(0.3, 0)$. Connect what you see to the nullclines in @fig-fhn-plane.
 :::
 
@@ -173,3 +265,35 @@ for i_app in [0.0, 0.5]:
               f"range of v for t > 2 = {np.ptp(s.y[0][late]):.2f}")
 ```
 :::
+
+::: {.callout-note}
+## Exercise 3
+Show that in the limit $\epsilon \to 0$ the Hopf currents tend to $I_\pm = v_\pm/\gamma - f(v_\pm)$, where $v_\pm$ are the knees of the cubic. Evaluate them for $\alpha = 0.1$, $\gamma = 0.5$ and compare with $0.105$ and $1.238$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+The Hopf condition is $f'(v_H) = \epsilon\gamma$. As $\epsilon \to 0$ its roots tend to the roots of $f'(v) = 0$, which are the knees $v_\pm = \big(1 + \alpha \pm \sqrt{1 - \alpha + \alpha^2}\big)/3$, and $I_H = h(v_H)$ is continuous in $v_H$. For $\alpha = 0.1$: $v_- \approx 0.0487$, $f(v_-) \approx -0.0023$, $I_- \approx 0.0997$; $v_+ \approx 0.6846$, $f(v_+) \approx 0.1262$, $I_+ \approx 1.243$. The values for $\epsilon = 0.01$ differ by about $0.005$, a correction of order $\epsilon$.
+:::
+
+::: {.callout-note}
+## Exercise 4
+Take $\gamma = 5$ and $I_{	ext{app}} = 0.01$ (keep $lpha = 0.1$, $\epsilon = 0.01$). How many fixed points are there? Which are stable? What does a kick do now?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+Now $\gamma \max f' pprox 1.52 > 1$ and the uniqueness proposition does not apply. Solving $f(v) + 0.01 = v/5$ numerically gives three roots, $v^* pprox 0.039$, $0.380$ and $0.681$. The outer two have $f'(v^*) < \epsilon\gamma$ and $\Delta > 0$, so they are stable; the middle one has $\gamma f'(v^*) > 1$, so $\Delta < 0$ and it is a saddle. A large enough kick switches the system from one rest state to the other, where it stays: the model has become a bistable switch, like the ones at the end of this session.
+
+```{python}
+g5, i5 = 5.0, 0.01
+roots = np.sort(np.roots([-1, 1 + alpha, -alpha - 1 / g5, i5]).real)
+for vs in roots:
+    tr, det = fp(vs) / eps - g5, (1 - g5 * fp(vs)) / eps
+    print(f"v* = {vs:.4f}: trace = {tr:.2f}, det = {det:.2f}")
+```
+:::
+
+## Next
+
+[Relaxation Oscillations](relaxation-oscillations.qmd){.btn .btn-primary}

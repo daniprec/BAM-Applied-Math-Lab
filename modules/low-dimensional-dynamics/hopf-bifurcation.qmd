@@ -1,59 +1,115 @@
 ---
 title: "Hopf Bifurcation"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 7"
 format: html
 ---
 
-In a Hopf bifurcation a fixed point changes stability because a pair of complex conjugate eigenvalues crosses the imaginary axis. A limit cycle appears or disappears at the same time. It is the standard way in which an oscillation is born as a parameter varies [@strogatz2024nonlinear, Section 8.2].
+In a Hopf bifurcation a fixed point changes stability because a pair of complex conjugate eigenvalues crosses the imaginary axis. A limit cycle appears or disappears at the same time. It is the standard way in which an oscillation is born as a parameter varies [@strogatz2024nonlinear, Section 8.2]. In the trace–determinant plane of [Linear Systems in the Plane](linear-systems-2d.qmd), the point $(\tau, \Delta)$ crosses the positive $\Delta$ axis from the stable to the unstable spirals: exactly the non-hyperbolic case where the linearization cannot decide, and the nonlinear terms take over.
 
 ## Normal forms
 
 In polar coordinates, the prototype of a **supercritical** Hopf bifurcation is
-
 $$
 \dot r = \mu r - r^3, \qquad \dot\theta = \omega + b r^2 .
 $$ {#eq-hopf-super}
 
-- $\mu < 0$: the origin is a stable spiral.
+- $\mu < 0$: the origin is a stable spiral, and it attracts every trajectory.
 - $\mu > 0$: the origin is an unstable spiral, surrounded by a stable limit cycle of radius $r = \sqrt{\mu}$.
 
-The eigenvalues at the origin are $\lambda = \mu \pm i\omega$. Near the bifurcation the amplitude grows like $\sqrt{\mu}$ and the period is close to $2\pi/\omega$ [@strogatz2024nonlinear, Section 8.2].
+In Cartesian coordinates $x = r\cos\theta$, $y = r\sin\theta$, the linear part of @eq-hopf-super is $\dot x = \mu x - \omega y$, $\dot y = \omega x + \mu y$, so the eigenvalues at the origin are $\lambda = \mu \pm i\omega$. They cross the imaginary axis with nonzero speed, $d(\operatorname{Re}\lambda)/d\mu = 1$, at $\mu = 0$. Near the bifurcation the amplitude grows like $\sqrt{\mu}$ and the period is close to $2\pi/\omega$ [@strogatz2024nonlinear, Section 8.2].
 
-In the **subcritical** case the cubic term is destabilizing, for example $\dot r = \mu r + r^3 - r^5$. An unstable cycle shrinks onto the fixed point as $\mu \to 0^-$. At $\mu = 0$ the state jumps to a distant, large-amplitude attractor, and the oscillation persists when you decrease $\mu$ again: another form of hysteresis [@strogatz2024nonlinear, Section 8.2].
+In the **subcritical** case the cubic term is destabilizing, for example $\dot r = \mu r + r^3 - r^5$. For $-1/4 < \mu < 0$ the stable origin is surrounded by an unstable cycle, and further out by a stable large cycle. The unstable cycle shrinks onto the fixed point as $\mu \to 0^-$. At $\mu = 0$ the state jumps to the distant, large-amplitude cycle, and the oscillation persists when you decrease $\mu$ again, down to $\mu = -1/4$: another form of hysteresis [@strogatz2024nonlinear, Section 8.2].
 
-The linearization only tells you that eigenvalues cross the axis. Whether the bifurcation is supercritical or subcritical depends on the nonlinear terms. In practice you often decide it numerically, by checking whether a small limit cycle appears on the unstable side [@strogatz2024nonlinear, Section 8.2].
+```{python}
+#| echo: false
+#| label: fig-hopf-types
+#| fig-cap: "Bifurcation diagrams of the two normal forms: amplitude r of the fixed point (r = 0) and of the limit cycles against mu. Solid: stable. Dashed: unstable. Left: supercritical, r' = mu r - r^3. Right: subcritical, r' = mu r + r^3 - r^5; the grey band is the interval of bistability."
+#| fig-width: 8
+#| fig-height: 3
+import matplotlib.pyplot as plt
+import numpy as np
+
+fig, axs = plt.subplots(1, 2, figsize=(8, 3), sharey=True)
+m = np.linspace(-0.5, 0.5, 400)
+ax = axs[0]
+ax.plot(m[m <= 0], 0 * m[m <= 0], "k")
+ax.plot(m[m >= 0], 0 * m[m >= 0], "k--")
+ax.plot(m[m >= 0], np.sqrt(m[m >= 0]), "tab:red")
+ax.set_title("supercritical", fontsize=10)
+ax = axs[1]
+ax.axvspan(-0.25, 0, color="0.92")
+ax.plot(m[m <= 0], 0 * m[m <= 0], "k")
+ax.plot(m[m >= 0], 0 * m[m >= 0], "k--")
+mm = m[m >= -0.25]
+ax.plot(mm, np.sqrt((1 + np.sqrt(1 + 4 * mm)) / 2), "tab:red")
+mu_ = mm[mm <= 0]
+ax.plot(mu_, np.sqrt((1 - np.sqrt(1 + 4 * mu_)) / 2), "tab:red", ls="--")
+ax.set_title("subcritical", fontsize=10)
+for ax in axs:
+    ax.set_xlabel("μ")
+axs[0].set_ylabel("amplitude r")
+plt.tight_layout()
+plt.show()
+```
+
+## The Hopf bifurcation theorem
+
+The normal forms are not special: every generic Hopf bifurcation in the plane looks like one of them near the bifurcation point.
+
+::: {.callout-important}
+## Theorem (Andronov–Hopf bifurcation)
+Let $\dot{\mathbf x} = \mathbf f(\mathbf x; \mu)$, $\mathbf x \in \mathbb R^2$, with $\mathbf f$ sufficiently smooth, have a fixed point $\mathbf x^*(\mu)$ whose Jacobian has eigenvalues $\alpha(\mu) \pm i\omega(\mu)$, with $\alpha(0) = 0$ and $\omega(0) = \omega_0 > 0$. Suppose that
+
+1. (*transversality*) $\alpha'(0) > 0$, so the eigenvalues cross the imaginary axis with nonzero speed as $\mu$ increases through 0;
+2. (*nondegeneracy*) the first Lyapunov coefficient $\ell_1$ of the system at $\mu = 0$ is nonzero.
+
+Then, in a neighbourhood of $\mathbf x^*(0)$ and for $|\mu|$ small:
+
+- if $\ell_1 < 0$ (**supercritical**), there is no closed orbit for $\mu < 0$, and for $\mu > 0$ a unique limit cycle, which is stable, surrounds the unstable fixed point;
+- if $\ell_1 > 0$ (**subcritical**), there is a unique limit cycle for $\mu < 0$, which is unstable and surrounds the stable fixed point, and none for $\mu > 0$.
+
+In both cases the radius of the cycle is approximately $\sqrt{\alpha'(0)|\mu|/|\ell_1|}$ and its period tends to $2\pi/\omega_0$ as $\mu \to 0$ [@guckenheimer1983nonlinear, Section 3.4; @kuznetsov2004elements, Chapter 3; @marsden1976hopf].
+:::
+
+The idea of the proof is to change coordinates so that, up to terms of order four, the system becomes $\dot r = \alpha'(0)\mu r + \ell_1 r^3$, $\dot\theta = \omega_0 + \dots$, which is @eq-hopf-super after rescaling, and then to show that the higher-order terms do not change the picture near the bifurcation. The number $\ell_1$ is computable from the derivatives of $\mathbf f$ up to order three. If the system at $\mu = 0$ is written as $\dot x = -\omega_0 y + F(x, y)$, $\dot y = \omega_0 x + G(x, y)$, with $F$ and $G$ containing the nonlinear terms, then
+$$
+16\,\ell_1 = F_{xxx} + F_{xyy} + G_{xxy} + G_{yyy} + \frac{1}{\omega_0}\Bigl[F_{xy}(F_{xx} + F_{yy}) - G_{xy}(G_{xx} + G_{yy}) - F_{xx}G_{xx} + F_{yy}G_{yy}\Bigr],
+$$
+with all derivatives evaluated at the origin [@guckenheimer1983nonlinear, Section 3.4]. In practice, as for the CDIMA model below, it is often easier to decide the type numerically, by checking whether a small stable cycle appears on the unstable side [@strogatz2024nonlinear, Section 8.2].
 
 ## Worked example: the CDIMA reaction
 
-The chlorine dioxide-iodine-malonic acid reaction oscillates in a stirred reactor. Lengyel and Epstein proposed a two-variable model for it [@lengyel1991modeling]; in dimensionless form [@strogatz2024nonlinear, Section 8.3]
-
+The chlorine dioxide–iodine–malonic acid (CDIMA) reaction oscillates in a stirred reactor: with starch added as an indicator, the colour of the solution changes back and forth as the iodide concentration rises and falls. Lengyel, Rábai and Epstein proposed a mechanism with three overall reactions and reduced it to two variables, the concentrations of iodide (I$^-$) and chlorite (ClO$_2^-$) [@lengyel1990experimental]. The same model, with diffusion added, explained the first experimental Turing patterns, which session 20 discusses [@lengyel1991modeling]. In dimensionless form [@strogatz2024nonlinear, Section 8.3]
 $$
 \dot x = a - x - \frac{4xy}{1 + x^2}, \qquad \dot y = b x\left(1 - \frac{y}{1 + x^2}\right),
 $$ {#eq-cdima}
+where $x$ and $y$ are the dimensionless concentrations of I$^-$ and ClO$_2^-$ and $a, b > 0$. Each term is one process in the mechanism [@lengyel1990experimental; @lengyel1991modeling]:
 
-where $x$ and $y$ are the dimensionless concentrations of I$^-$ and ClO$_2^-$ and $a, b > 0$.
+- $a$: iodide is produced at a constant rate from malonic acid and iodine, whose concentrations change slowly and are treated as constants;
+- $-x$ and $+bx$: chlorine dioxide oxidizes iodide to iodine and is itself reduced to chlorite, so this reaction removes $x$ and produces $y$;
+- $-4xy/(1+x^2)$ and $-bxy/(1+x^2)$: chlorite reacts with iodide, consuming four iodide ions for each chlorite ion. The rate is inhibited by iodide itself: $x/(1+x^2)$ grows with $x$ only up to $x = 1$ and then decreases. This self-inhibition is the source of the instability.
 
-**Fixed point.** The $y$-nullcline (for $x > 0$) is $y = 1 + x^2$. Substituting in $\dot x = 0$ gives $a - 5x = 0$, so the unique fixed point is
-
+**Fixed point.** The $y$-nullcline (for $x > 0$) is $y = 1 + x^2$. Substituting in $\dot x = 0$ gives $a - x - 4x = 0$, so the unique fixed point is
 $$
 x^* = \frac{a}{5}, \qquad y^* = 1 + (x^*)^2 .
 $$
 
-**Jacobian.** At the fixed point,
-
+**Jacobian.** Differentiating, $\partial_x\bigl(xy/(1+x^2)\bigr) = y(1 - x^2)/(1+x^2)^2$ and $\partial_y\bigl(xy/(1+x^2)\bigr) = x/(1+x^2)$. At the fixed point $y^* = 1 + (x^*)^2$, so the first of these equals $(1 - (x^*)^2)/(1 + (x^*)^2)$, and
 $$
 J = \frac{1}{1 + (x^*)^2}\begin{pmatrix} 3(x^*)^2 - 5 & -4x^* \\ 2b(x^*)^2 & -bx^* \end{pmatrix},
 \qquad
 \Delta = \frac{5bx^*}{1 + (x^*)^2} > 0, \qquad \tau = \frac{3(x^*)^2 - 5 - bx^*}{1 + (x^*)^2}.
 $$
+For example, the top-left entry is $-1 - 4(1 - x^{*2})/(1 + x^{*2}) = (3x^{*2} - 5)/(1 + x^{*2})$, and $\Delta = bx^*\bigl[-(3x^{*2} - 5) + 8x^{*2}\bigr]/(1 + x^{*2})^2 = 5bx^*/(1 + x^{*2})$.
 
-Since $\Delta > 0$, the fixed point is never a saddle. It is unstable when $\tau > 0$, that is when
-
+Since $\Delta > 0$, the fixed point is never a saddle. It is unstable when $\tau > 0$, that is when $b x^* < 3(x^*)^2 - 5$, or
 $$
 b < b_c = \frac{3a}{5} - \frac{25}{a} .
 $$ {#eq-cdima-hopf}
 
-This is the condition in @strogatz2024nonlinear, Section 8.3. At $b = b_c$ the eigenvalues are $\pm i\omega$ with $\omega^2 = \Delta$. For $b < b_c$, Strogatz constructs a trapping region and applies the Poincaré-Bendixson theorem to prove that a closed orbit exists.
+This is the condition in @strogatz2024nonlinear, Section 8.3. It can only hold if $b_c > 0$, that is $a > \sqrt{125/3} \approx 6.45$: below that value the fixed point is stable for every $b$. At $b = b_c$ the eigenvalues are $\pm i\omega$ with $\omega^2 = \Delta$, and as $b$ decreases through $b_c$ the trace increases through zero with nonzero speed, $\partial\tau/\partial b = -x^*/(1 + x^{*2}) \neq 0$: the transversality condition holds, with $-b$ as the parameter.
+
+**A closed orbit exists.** Consider the rectangle $0 \le x \le a$, $0 \le y \le 1 + a^2$. On its boundary the flow points inwards or along it: on $x = 0$, $\dot x = a > 0$; on $y = 0$, $\dot y = bx \ge 0$; on $x = a$, $\dot x = -4ay/(1 + a^2) \le 0$; and on $y = 1 + a^2$, $\dot y = bx\bigl(1 - (1+a^2)/(1+x^2)\bigr) \le 0$ because $x \le a$. So the rectangle is a trapping region. It contains one fixed point. For $b < b_c$ that point is a repeller ($\Delta > 0$, $\tau > 0$), so removing a small disc around it leaves a trapping annulus with no fixed points, and the Poincaré–Bendixson theorem gives a closed orbit [@strogatz2024nonlinear, Section 8.3].
 
 ```{python}
 #| echo: false
@@ -85,7 +141,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-The amplitude goes to zero continuously as $b \to b_c$, close to the $\sqrt{b_c - b}$ law. This is the signature of a supercritical Hopf bifurcation for these parameters. In the lab you will check @eq-cdima-hopf with a numerical Jacobian ([CDIMA: Stability and the Hopf Point](cdima-stability.qmd)).
+The amplitude goes to zero continuously as $b \to b_c$, close to the $\sqrt{b_c - b}$ law of the theorem. This is the signature of a supercritical Hopf bifurcation for these parameters: a subcritical one would show a jump to a finite amplitude. Far from $b_c$ the amplitude departs from the square-root law, because the theorem is local. In the lab you will check @eq-cdima-hopf with a numerical Jacobian ([CDIMA: Stability and the Hopf Point](cdima-stability.qmd)).
 
 ## Explore the Hopf bifurcation
 
@@ -102,14 +158,50 @@ The figure integrates @eq-cdima from the same initial conditions as the lab, $(0
 **Build this in Python.** In the lab you write the code behind this figure and find the Hopf point numerically: [CDIMA: Phase Plane](cdima-phase-plane.qmd) for the trajectories and [CDIMA: Stability and the Hopf Point](cdima-stability.qmd) for the numerical Jacobian.
 :::
 
+## Why limit cycles make good clocks
+
+The Hopf theorem explains why oscillations in chemistry and biology are common and robust. They do not require a fine-tuned parameter, as a linear centre does: once the fixed point has lost stability through a supercritical Hopf bifurcation, a stable limit cycle exists for a whole interval of parameter values, and its amplitude and period are fixed by the system. A perturbation, such as a sudden change in concentration, is forgotten, and the oscillation returns to the same cycle with only a shift in phase [@goldbeter1996biochemical; @epstein1998introduction]. Session 8 locates the Hopf point of the CDIMA model numerically, and session 9 shows how a separation of time scales turns such cycles into relaxation oscillations and excitable pulses.
+
+## Exercises
+
 ::: {.callout-note}
-## Exercise
+## Exercise 1
 For $a = 10$, compute $b_c$ and the period of small oscillations near the bifurcation.
 :::
 
 ::: {.callout-tip collapse="true"}
 ## Solution
 $b_c = 6 - 2.5 = 3.5$ and $x^* = 2$. Then $\omega^2 = \Delta = 5 \cdot 3.5 \cdot 2 / 5 = 7$, so $\omega = \sqrt 7 \approx 2.65$ and the period is $T \approx 2\pi/\sqrt 7 \approx 2.37$ dimensionless time units.
+:::
+
+::: {.callout-note}
+## Exercise 2
+Write @eq-hopf-super with $b = 0$ in Cartesian coordinates and use the formula for $\ell_1$ to confirm that the bifurcation at $\mu = 0$ is supercritical.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$\dot x = \mu x - \omega y - x(x^2 + y^2)$, $\dot y = \omega x + \mu y - y(x^2 + y^2)$. At $\mu = 0$, $F = -x^3 - xy^2$ and $G = -x^2y - y^3$. All second derivatives vanish at the origin, and $F_{xxx} = -6$, $F_{xyy} = -2$, $G_{xxy} = -2$, $G_{yyy} = -6$. So $16\ell_1 = -16$, $\ell_1 = -1 < 0$: supercritical, as expected from $\dot r = \mu r - r^3$.
+:::
+
+::: {.callout-note}
+## Exercise 3
+For the subcritical normal form $\dot r = \mu r + r^3 - r^5$, find the radii of all limit cycles as a function of $\mu$ and their stability. Over which interval of $\mu$ do a stable fixed point and a stable cycle coexist?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+Cycles satisfy $\mu + r^2 - r^4 = 0$, so $r^2 = \bigl(1 \pm \sqrt{1 + 4\mu}\bigr)/2$. For $\mu < -1/4$ there are none. For $-1/4 < \mu < 0$ there are two: the inner one ($-$ sign) is unstable and the outer one ($+$ sign) stable, since $\dot r$ changes sign from negative to positive at the inner radius and from positive to negative at the outer one. For $\mu > 0$ only the outer stable cycle remains, and the origin is unstable. A stable fixed point and a stable cycle coexist for $-1/4 < \mu < 0$ (@fig-hopf-types).
+:::
+
+::: {.callout-note}
+## Exercise 4
+The Van der Pol equation $\ddot x - \mu(1 - x^2)\dot x + x = 0$, written as $\dot x = y$, $\dot y = -x + \mu(1 - x^2)y$, has a fixed point at the origin for every $\mu$. Show that a pair of eigenvalues crosses the imaginary axis at $\mu = 0$ with nonzero speed. Does the Hopf theorem apply?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+The Jacobian at the origin is $\begin{pmatrix} 0 & 1 \\ -1 & \mu\end{pmatrix}$, with $\tau = \mu$ and $\Delta = 1$. For $|\mu| < 2$ the eigenvalues are $\mu/2 \pm i\sqrt{1 - \mu^2/4}$, with real part $\alpha(\mu) = \mu/2$. At $\mu = 0$ they are $\pm i$, and $\alpha'(0) = 1/2 \neq 0$. So the transversality condition holds. The nondegeneracy condition does not: at $\mu = 0$ the nonlinear term $\mu x^2 y$ vanishes, the system is the linear centre $\ddot x + x = 0$, and $\ell_1 = 0$. The theorem does not apply, and indeed the picture differs from the normal form: for every small $\mu > 0$ there is a stable cycle of radius close to 2 [@strogatz2024nonlinear, Section 7.6], which does not grow from zero like $\sqrt\mu$. This is a degenerate Hopf bifurcation.
 :::
 
 ## Next

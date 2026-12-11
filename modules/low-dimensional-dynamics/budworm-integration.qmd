@@ -1,10 +1,28 @@
 ---
 title: "Budworm: Integration and Time Series"
-subtitle: "Module 1: Low-Dimensional Dynamics"
+subtitle: "Module 1: Low-Dimensional Dynamics · Session 3 (laboratory)"
 format: html
 ---
 
+::: {.callout-note}
+## Reading
+- **Compulsory:** @strogatz2024nonlinear, Sections 2.8 and 3.7.
+- **Recommended:** [Bistability](bistability.qmd), for the basins and the escape time near the threshold that you will measure here; @virtanen2020scipy.
+:::
+
 You now integrate the budworm model from [Budworm: the Model in Code](budworm-implementation.qmd) in time [@strogatz2024nonlinear, Section 3.7; @virtanen2020scipy].
+
+## Prediction
+
+::: {.callout-note}
+## Exercise
+For $r = 0.5$, $k = 10$, sketch by hand the time series $x(\tau)$ for the initial conditions $x_0 = 1$, $x_0 = 1.9$, $x_0 = 2.1$ and $x_0 = 9$. Where does each one end? Which one takes longest to settle, and why? Can any of them overshoot its final value?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+$x_0 = 1$ and $x_0 = 1.9$ decrease to the refuge $x_a \approx 0.683$; $x_0 = 2.1$ increases and $x_0 = 9$ decreases, both to the outbreak level $x_c \approx 7.317$. The starts near the threshold $x_b = 2$ take longest, because the rate $f(x)$ is close to zero there and perturbations grow only at the slow rate $f'(2) = 0.14$. None of them overshoots: solutions of a one-dimensional autonomous ODE are monotone ([Bistability](bistability.qmd)).
+:::
 
 ## Implementation: numerical integration {#sec-numerical-integration}
 
@@ -108,13 +126,24 @@ plt.show()
 plt.close()
 ```
 
-## Validation
+## Verification
 
-The trajectory in @fig-time-series starts at $x_0 = 1$, below the threshold $x = 2$, so it should settle at the refuge $x^* \approx 0.683$.
+The trajectory in @fig-time-series starts at $x_0 = 1$, below the threshold $x = 2$, so it should settle at the refuge $x^* = 4 - \sqrt{11} \approx 0.683$. Near the refuge the distance to equilibrium should decay like $e^{f'(x_a)\tau}$ with $f'(x_a) \approx -0.203$, which gives a second, sharper test: the slope of $\ln|x - x_a|$ against time.
 
 ```{python}
-print(f"x at t = {t[-1]:.0f}: {x[-1]:.3f}")
+x_a = 4 - np.sqrt(11)
+print(f"x at t = {t[-1]:.0f}: {x[-1]:.4f}  (exact refuge {x_a:.4f})")
+
+from scipy.integrate import solve_ivp
+from amlab.odes_1d.spruce_budworm import spruce_budworm
+
+tt = np.linspace(20, 40, 50)
+s = solve_ivp(spruce_budworm, (0, 40), [1.0], args=(0.5, 10.0), t_eval=tt, rtol=1e-10, atol=1e-12)
+slope = np.polyfit(tt, np.log(np.abs(s.y[0] - x_a)), 1)[0]
+print(f"measured decay rate {slope:.3f}, predicted f'(x_a) = {0.5 * (1 - 2 * x_a / 10) - 2 * x_a / (1 + x_a**2) ** 2:.3f}")
 ```
+
+The measured rate agrees with the linear stability analysis of session 2. Note the tight tolerances: with the default `rtol=1e-3` the distance $|x - x_a|$ soon falls below the solver's error, and its logarithm is dominated by noise.
 
 ## Experiment {#sec-exploration-questions}
 
@@ -157,6 +186,17 @@ for x0, k in [(1.0, 15.0), (1.7, 12.0), (1.7, 15.0)]:
 ```
 :::
 
-## Interpretation and limitations
+## Interpretation
 
-Relate every result to the rate plot: the sign of $dx/dt$ decides the direction of motion. The model has constant parameters, so it cannot produce repeated outbreaks; see [Budworm and Forest: Fast and Slow](budworm-forest-fast-slow.qmd).
+Relate every result to the rate plot: the sign of $dx/dt$ decides the direction of motion, the zeros are where trajectories end, and the slope at a zero sets how fast they get there. The time series add one thing the rate plot cannot show directly: *how long* the transients last. Near the threshold the population can linger for decades of model time before committing to the refuge or the outbreak, which is why an observer could mistake a slowly growing population for a stable one.
+
+## Limitations
+
+- The model has constant parameters, so it cannot produce repeated outbreaks; see [Budworm and Forest: Fast and Slow](budworm-forest-fast-slow.qmd).
+- `np.clip` hides negative values instead of preventing them. For this model the exact solution never becomes negative, since $x = 0$ is an equilibrium; if clipping changes your numbers, the tolerances are too loose.
+- Restarting the integration in blocks (as `evolve_spruce_budworm` does) is convenient for the app, but each restart discards the solver's step size history. For a single long run, one call to `solve_ivp` is cleaner.
+- Statements such as "about 27 time units" depend on the time unit $A/B$, which is only roughly known ([The Spruce Budworm Model](budworm-model.qmd)). Treat them as orders of magnitude.
+
+## Next
+
+[Budworm: a Streamlit App](budworm-streamlit.qmd){.btn .btn-primary}
