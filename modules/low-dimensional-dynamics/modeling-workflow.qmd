@@ -4,20 +4,50 @@ subtitle: "Module 1: Low-Dimensional Dynamics · Session 1"
 format: html
 ---
 
-Every model in this course goes through the same stages. The order matters less than making each stage explicit, so that you and your reader can check it. In practice you go round the loop several times: criticism sends you back to formulation with a better question.
+::: {.callout-note}
+## Reading
+- **Compulsory:** @strogatz2024nonlinear, Section 3.5 (an example of nondimensionalization).
+- **Recommended:** @lin1988mathematics, Chapter 6 (simplification, dimensional analysis and scaling); @sandve2013ten (ten rules for reproducible computational research).
+- **Further reading:** @oreskes1994verification (verification, validation and confirmation).
+:::
+
+Every model in this course goes through the same stages. The order matters less than making each stage explicit, so that you and your reader can check it. In practice you go round the loop several times: criticism sends you back to formulation with a better question. The cycle below follows the classical description of applied mathematics as an iteration between a real problem and its mathematical idealization [@lin1988mathematics, Chapter 1].
 
 ## From question to model
 
-- **Formulate.** State the question. Choose state variables and parameters. Write one term for each process you include, and say why you left the others out.
-- **Nondimensionalize.** Rescale the variables so that the model has the fewest possible parameter groups. In the budworm model this reduces four parameters to two [@strogatz2024nonlinear, Section 3.7; @ludwig1978qualitative].
-- **Analyse.** Find equilibria and their stability, and see how they change with the parameters. This often answers the question without any simulation.
-- **Simulate.** Integrate the model numerically. Use simulation for what the analysis cannot give you: transients, global behaviour, many parameter values.
-- **Validate.** Compare with data and with limiting cases whose answer you already know.
-- **Criticize.** List the assumptions again. Which one would change the conclusion if it failed?
+1. **Formulate.** State the question. Choose state variables and parameters. Write one term for each process you include, and say why you left the others out.
+2. **Nondimensionalize.** Rescale the variables so that the model has the fewest possible parameter groups. In the budworm model this reduces four parameters to two [@strogatz2024nonlinear, Section 3.7; @ludwig1978qualitative].
+3. **Analyse.** Find equilibria and their stability, and see how they change with the parameters. This often answers the question without any simulation.
+4. **Simulate.** Integrate the model numerically. Use simulation for what the analysis cannot give you: transients, global behaviour, many parameter values.
+5. **Validate.** Compare with data and with limiting cases whose answer you already know.
+6. **Criticize.** List the assumptions again. Which one would change the conclusion if it failed?
 
-## Why nondimensionalize?
+## Nondimensionalization
 
-A model with units has redundant parameters. Rescaling time and state by natural scales groups the parameters into dimensionless combinations. You learn which combinations control the behaviour, and you reduce the parameter space you need to explore. Sections 3.5 and 3.7 of @strogatz2024nonlinear show the procedure on worked examples, and you will apply it to the budworm in [The Spruce Budworm Model](budworm-model.qmd).
+A model with units has redundant parameters. Rescaling time and state by natural scales groups the parameters into dimensionless combinations. You learn which combinations control the behaviour, and you reduce the parameter space you need to explore. The Buckingham $\Pi$ theorem says that a relation between $p$ quantities involving $d$ independent units can always be written as a relation between $p-d$ dimensionless groups [@buckingham1914physically].
+
+**The procedure.** (i) List every variable and parameter with its units. (ii) Write each variable as a scale times a dimensionless variable, $x = X\,u$ and $t = T\,\tau$. (iii) Substitute and divide by the coefficient of one term. (iv) Choose $X$ and $T$ to set as many remaining coefficients as possible equal to one. (v) Name the dimensionless groups that remain, and interpret them.
+
+**A worked example.** A fish population grows logistically and is harvested at a constant rate $H$ (fish per year):
+$$
+\frac{dN}{dt} = rN\left(1 - \frac{N}{K}\right) - H.
+$$
+There are three parameters, $r$ (1/year), $K$ (fish) and $H$ (fish/year), and two units, so one dimensionless group should remain. Set $N = Ku$ and $t = \tau/r$. Then $dN/dt = Kr\,du/d\tau$, and dividing by $Kr$,
+$$
+\frac{du}{d\tau} = u(1-u) - h, \qquad h = \frac{H}{rK}.
+$$
+The single group $h$ compares the harvest with the maximum natural growth rate $rK/4$, which the logistic term reaches at $u=1/2$. The equilibria solve $u^2 - u + h = 0$, so they exist only if $h \le 1/4$: when the harvest exceeds $rK/4$, the population collapses whatever its initial size. This is a first example of a *bifurcation*, which we study in session 4 [@strogatz2024nonlinear, Section 3.7, Exercise 3.7.3].
+
+Sections 3.5 and 3.7 of @strogatz2024nonlinear show the procedure on further examples, and you will apply it to the budworm in [The Spruce Budworm Model](budworm-model.qmd). The choice of scales is not unique. A good choice makes the dimensionless variables of order one in the regime you care about, so that the size of each remaining coefficient tells you which term matters [@lin1988mathematics, Chapter 6].
+
+## Verification and validation
+
+Two kinds of check are easy to confuse.
+
+- **Verification** asks whether the code solves the equations you wrote down. It is a question about mathematics and software, and it can be answered: compare the numerical solution with an exact one, check conserved quantities, and test that the error decreases at the expected rate when you refine the tolerance.
+- **Validation** asks whether the equations describe the real system well enough for your purpose. Strictly, it can never be answered with a yes. @oreskes1994verification argue that agreement with data *confirms* a model, making it more plausible, but cannot establish that it is true. It is better to say for which purpose and in which range of conditions a model has been tested.
+
+Verification always comes first. A disagreement between simulation and data means nothing until you know that the simulation is right.
 
 ## The lab workflow
 
@@ -25,16 +55,18 @@ Laboratory sessions follow six steps, starting with session 3. You will see them
 
 - **Prediction.** Before you run anything, write down what you expect: how many equilibria, which one is stable, whether the solution oscillates.
 - **Implementation.** Write the right-hand side, the solver call and the plots. Keep functions small and documented.
-- **Validation.** Check the code against something you know: a conserved quantity, an equilibrium, an analytical formula.
+- **Verification.** Check the code against something you know: a conserved quantity, an equilibrium, an analytical formula.
 - **Experiment.** Change one parameter or initial condition at a time and record what changes.
 - **Interpretation.** Explain the result in terms of the model: which term dominates, which equilibrium the trajectory approaches.
 - **Limitations.** Say what the simulation cannot tell you, and which assumption is responsible.
 
-Each lab has a **core activity** that everyone should complete, and optional extensions for those who finish early.
+Each lab has a **core activity** that everyone should complete, and optional extensions for those who finish early. Keep code and results reproducible: fix random seeds, record parameter values next to every figure, and keep your code under version control [@sandve2013ten]. See [Reproducible Code](reproducibility.qmd).
+
+## Exercises
 
 ::: {.callout-note}
-## Exercise
-The exponential decay model $\dot y = -\lambda y$ with $y(0) = y_0$ has solution $y(t) = y_0 e^{-\lambda t}$. Use it to design one validation test for a numerical ODE solver.
+## Exercise 1
+The exponential decay model $\dot y = -\lambda y$ with $y(0) = y_0$ has solution $y(t) = y_0 e^{-\lambda t}$. Use it to design one verification test for a numerical ODE solver.
 :::
 
 ::: {.callout-tip collapse="true"}
@@ -45,10 +77,22 @@ Solve the model numerically with $\lambda = 0.5$, $y_0 = 2$ on $[0, 10]$ and com
 import numpy as np
 from scipy.integrate import solve_ivp
 
-sol = solve_ivp(lambda t, y: -0.5 * y, (0, 10), [2.0], t_eval=np.linspace(0, 10, 50), rtol=1e-8)
-error = np.max(np.abs(sol.y[0] - 2.0 * np.exp(-0.5 * sol.t)))
-print(f"Maximum error: {error:.2e}")
+for rtol in (1e-4, 1e-6, 1e-8):
+    sol = solve_ivp(lambda t, y: -0.5 * y, (0, 10), [2.0],
+                    t_eval=np.linspace(0, 10, 50), rtol=rtol, atol=1e-12)
+    error = np.max(np.abs(sol.y[0] - 2.0 * np.exp(-0.5 * sol.t)))
+    print(f"rtol = {rtol:.0e}: maximum error {error:.2e}")
 ```
+:::
+
+::: {.callout-note}
+## Exercise 2
+A pendulum of length $L$ in gravity $g$ obeys $\ddot\theta + (g/L)\sin\theta = 0$. Nondimensionalize time and show that the dimensionless equation has no parameters. What does this say about how the period depends on $L$?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+Set $t = T\tau$. Then $\ddot\theta = T^{-2}\,d^2\theta/d\tau^2$, and the equation becomes $d^2\theta/d\tau^2 + (gT^2/L)\sin\theta = 0$. Choosing $T = \sqrt{L/g}$ removes the parameter: $\theta'' + \sin\theta = 0$. For a given amplitude, the dimensionless period is a fixed number, so the physical period is proportional to $\sqrt{L/g}$. Quadrupling the length doubles the period.
 :::
 
 ## Next

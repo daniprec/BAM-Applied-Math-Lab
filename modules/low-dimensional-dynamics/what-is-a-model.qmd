@@ -6,42 +6,108 @@ format: html
 
 ::: {.callout-note}
 ## Reading
-- **Compulsory:** @strogatz2024nonlinear, Chapter 1 (a short overview of the subject and its history).
-- **Recommended:** @box1976science, a short essay by a statistician on how models should be built and judged.
-- **Further reading:** @levins1966strategy and @epstein2008why, two short and readable classics on why we model at all.
+- **Compulsory:** @strogatz2024nonlinear, Chapter 1 (an overview of the subject and its history) and Sections 2.0–2.3 (one-dimensional flows and the logistic equation).
+- **Recommended:** @box1976science, a short essay by a statistician on how models should be built and judged; @lin1988mathematics, Chapter 1, on the modelling process in the natural sciences.
+- **Further reading:** @levins1966strategy and @epstein2008why, on why we model at all; @oreskes1994verification, on what it can mean for a model to be "validated"; @bacaer2011short, Chapters 5 and 6, for the history of population models.
 :::
 
-A mathematical model is a deliberate simplification of a real system. We throw away almost everything about the system and keep a few variables and a few rules that we believe control the behaviour we care about. The model then lets us reason about the system with the tools of mathematics and computation. Deciding what to keep is the hard part, and most of this course is practice at it.
+::: {.callout-tip}
+## Learning objectives
+After this session you should be able to:
+
+1. Define a mathematical model and identify its state variables, parameters and rules.
+2. Classify a model as deterministic or stochastic, continuous or discrete, lumped or spatial, mechanistic or phenomenological.
+3. State what an autonomous system of ordinary differential equations is and when it has a unique solution.
+4. Explain, with an example, why a good fit to data is weak evidence for a model, and why a model with wrong numbers can still be useful.
+:::
+
+A mathematical model is a deliberate simplification of a real system. We discard almost everything about the system and keep a few variables, and a few rules that we believe control the behaviour we care about. The model then lets us reason about the system with the tools of mathematics and computation. Deciding what to keep is the hard part, and most of this course is practice at it.
+
+Rosenblueth and Wiener put the reason for simplifying bluntly: the best material model of a cat is another, or preferably the same, cat [@rosenblueth1945role]. A model that reproduced every detail of its target would be as hard to understand as the target itself. Its value lies precisely in what it leaves out. Wigner famously called the success of mathematics in describing nature "unreasonable" [@wigner1960unreasonable]; part of the explanation is that we choose to study the aspects of nature that admit a simple description.
 
 ## Variables, parameters and rules
 
 Most models in this course have three parts.
 
-- **State variables** describe the system at a given time: a population $x(t)$, the fractions $S, I, R$ of an epidemic, two chemical concentrations.
-- **Parameters** are numbers that stay fixed during one experiment: a growth rate, a carrying capacity, a transmission rate.
-- **Rules** say how the state changes. In Part I of the course the rules are ordinary differential equations $\dot{\mathbf x} = \mathbf f(\mathbf x; \theta)$, where $\theta$ collects the parameters [@strogatz2024nonlinear].
+- **State variables** describe the system at a given time: a population $x(t)$, the fractions $S, I, R$ of an epidemic, two chemical concentrations. Together they form the *state* $\mathbf x \in \mathbb R^n$, and the set of possible states is the *phase space*.
+- **Parameters** are numbers that stay fixed during one experiment: a growth rate, a carrying capacity, a transmission rate. We collect them in a vector $\theta$.
+- **Rules** say how the state changes. In Part I of the course the rules are ordinary differential equations (ODEs).
 
 The same structure reappears later with random rules (Part III), spatial rules (Part IV), rules on a network (Part V) and discrete local rules (Part VI).
+
+### Autonomous ODEs
+
+Throughout Part I a model is a system of the form
+$$
+\dot{\mathbf x} = \frac{d\mathbf x}{dt} = \mathbf f(\mathbf x;\theta), \qquad \mathbf x(0) = \mathbf x_0,
+$$ {#eq-ode}
+where $\mathbf f:\mathbb R^n \to \mathbb R^n$ is the *vector field*. The system is *autonomous*: $\mathbf f$ does not depend explicitly on $t$, so the rules do not change with time. Geometrically, @eq-ode assigns a velocity to every point of phase space, and a solution is a curve that follows these velocities [@strogatz2024nonlinear, Section 2.1].
+
+A model is only useful if it predicts a single future from a given present. For ODEs this is guaranteed by the existence and uniqueness theorem.
+
+::: {.callout-important}
+## Theorem (Picard–Lindelöf)
+If $\mathbf f$ and all its partial derivatives $\partial f_i/\partial x_j$ are continuous on an open set $D \subset \mathbb R^n$, then for every $\mathbf x_0 \in D$ the initial value problem @eq-ode has a unique solution on some time interval $(-\tau, \tau)$, $\tau > 0$.
+:::
+
+See @hirsch2013differential, Chapter 17, for a proof, and @strogatz2024nonlinear, Sections 2.5 and 6.2, for the consequences. Two of them shape the whole of Part I. First, trajectories in phase space cannot cross, because a crossing point would have two futures. Second, in one dimension a trajectory can only move monotonically towards an equilibrium or to infinity: one-dimensional autonomous systems cannot oscillate. Oscillations need at least two dimensions (session 7), and chaos needs at least three [@lorenz1963deterministic].
+
+The theorem guarantees only a *local* solution. The solution may cease to exist in finite time: $\dot x = x^2$, $x(0)=1$ has the solution $x(t) = 1/(1-t)$, which blows up at $t=1$. In models of real systems blow-up usually signals that a process limiting growth has been left out.
+
+## A first example: from Malthus to Verhulst
+
+The simplest population model assumes that every individual reproduces at the same per capita rate $r$, whatever the population size:
+$$
+\dot N = rN, \qquad N(t) = N_0\, e^{rt}.
+$$
+Malthus argued in 1798 that a population growing in this way must eventually outrun its food supply [@malthus1798essay]. Exponential growth is a good description of a population far from its limits, such as bacteria in a fresh culture, but it cannot hold for long.
+
+Verhulst proposed in 1838 that the per capita growth rate should decrease as the population approaches a maximum that the environment can sustain [@verhulst1838notice; @bacaer2011short, Chapter 6]. The simplest choice is a linear decrease, which gives the *logistic equation*
+$$
+\dot N = rN\left(1 - \frac{N}{K}\right),
+$$ {#eq-logistic}
+with growth rate $r>0$ and carrying capacity $K>0$. The equation is separable. Writing $\frac{1}{N(1-N/K)} = \frac{1}{N} + \frac{1/K}{1 - N/K}$ and integrating,
+$$
+N(t) = \frac{K}{1 + \left(\dfrac{K}{N_0} - 1\right) e^{-rt}}.
+$$ {#eq-logistic-sol}
+Every solution with $N_0 > 0$ tends to $K$ as $t \to \infty$. You can reach the same conclusion without solving anything, by reading the sign of the right-hand side: $\dot N > 0$ for $0 < N < K$ and $\dot N < 0$ for $N > K$, so $N=K$ attracts every positive initial condition and $N=0$ repels them [@strogatz2024nonlinear, Section 2.3]. This *qualitative* reasoning, from the shape of $\mathbf f$ to the long-term behaviour, is the main method of Part I. It still works when, as in the budworm model of session 2, no explicit solution exists.
+
+## A classification of models
+
+Models can be classified along several independent axes. The classification matters because it decides which mathematical tools apply.
+
+| Axis | One end | Other end | Examples in this course |
+|---|---|---|---|
+| Randomness | **Deterministic**: the present fixes the future | **Stochastic**: the rules involve chance | SIR ODEs (s. 5) vs random walks (s. 15) |
+| Time | **Continuous**: ODEs, PDEs | **Discrete**: maps, update rules | Budworm (s. 2) vs cellular automata (s. 29) |
+| Space | **Lumped**: one state for the whole system | **Spatial**: the state varies in space or on a network | Kuramoto (s. 10) vs Turing patterns (s. 20), networks (s. 23) |
+| Origin of the rules | **Mechanistic**: each term represents a process | **Phenomenological**: the rules are chosen to fit data | Logistic growth vs a fitted polynomial (below) |
+
+The axes are not rigid. The same system may be modelled at different levels: an epidemic as an ODE for the average numbers of infected individuals, as a stochastic process for each individual, or as a process on a contact network (session 26). The choice depends on the question.
 
 ## Why build a model?
 
 A model is built for a purpose, and the purpose decides how much detail it needs. Three purposes recur in this course.
 
-- **Explain.** Show that a simple mechanism is enough to produce an observed behaviour. The budworm model explains outbreaks with a single equation.
+- **Explain.** Show that a simple mechanism is enough to produce an observed behaviour. The budworm model explains outbreaks with a single equation [@ludwig1978qualitative].
 - **Predict.** Say what will happen, with numbers attached. A weather forecast is the standard example.
-- **Decide.** Compare the consequences of different actions: what vaccination coverage prevents an epidemic, or how many pedestrians a bridge can carry.
+- **Decide.** Compare the consequences of different actions: what vaccination coverage prevents an epidemic, or how many pedestrians a bridge can carry [@dallard2001london].
 
-Prediction is only one reason to model, and often not the main one. @epstein2008why lists sixteen others, among them guiding which data to collect, revealing thresholds and tipping points, and showing that an apparently simple question is in fact hard. @levins1966strategy argued that no model can be at once fully general, fully realistic and fully precise, so every modeller has to choose which of the three to give up.
+Prediction is only one reason to model, and often not the main one. @epstein2008why lists sixteen others, among them guiding which data to collect, revealing thresholds and tipping points, and showing that an apparently simple question is in fact hard.
+
+@levins1966strategy argued that a model cannot be fully general, fully realistic and fully precise at the same time, so every modeller must choose which of the three to sacrifice. Models in population biology that aim at understanding usually sacrifice precision: they keep generality and realism in the qualitative shape of the terms, and do not expect the parameter values to be accurate. Engineering models usually sacrifice generality: they describe one system very precisely. Most models in this course belong to the first type.
 
 ## All models are wrong
 
-George Box wrote that "since all models are wrong the scientist cannot obtain a 'correct' one by excessive elaboration" [@box1976science, p. 792]. A few years later he titled a section "All models are wrong but some are useful" [@box1979robustness, p. 202]. The point is practical. You cannot make a model true by adding detail, so ask instead whether it is useful for a stated purpose. Two consequences follow, and both are less obvious than they sound.
+George Box wrote that "since all models are wrong the scientist cannot obtain a 'correct' one by excessive elaboration" [@box1976science, p. 792]. A few years later he titled a section "All models are wrong but some are useful" [@box1979robustness, p. 202]. The point is practical. You cannot make a model true by adding detail, so ask instead whether it is useful for a stated purpose.
+
+A related point concerns the word *validation*. @oreskes1994verification argue that a model of a natural system can never be verified, in the logical sense of being shown to be true, because natural systems are never closed and the model's inputs are never completely known. Agreement between a model and observations *confirms* the model, that is, it makes it more plausible, but it does not prove it. Two consequences follow, and both are less obvious than they sound.
 
 ### A model that fits the data can be useless
 
-Freeman Dyson recalled Fermi quoting John von Neumann: "with four parameters I can fit an elephant, and with five I can make him wiggle his trunk" [@dyson2004meeting]. With enough parameters, a model fits any data, and then the fit tells you nothing.
+Freeman Dyson recalled Enrico Fermi quoting John von Neumann: "with four parameters I can fit an elephant, and with five I can make him wiggle his trunk" [@dyson2004meeting]. @mayer2010drawing later took the joke literally and drew an elephant with four complex parameters. With enough parameters, a model fits any data, and then the fit tells you nothing.
 
-The figure shows twelve noisy measurements of a growing population. The logistic model $\dot N = rN(1 - N/K)$ has two parameters and a mechanism behind it: growth slows as the population approaches a carrying capacity $K$. A polynomial of degree 9 has ten parameters and no mechanism. The polynomial fits the measurements better, and it is useless the moment you step outside them.
+@fig-overfit shows twelve noisy measurements of a growing population. The logistic model @eq-logistic has two parameters and a mechanism behind it: growth slows as the population approaches a carrying capacity $K$. A polynomial of degree 9 has ten parameters and no mechanism. The polynomial fits the measurements better, and it is useless the moment you step outside them.
 
 ```{python}
 #| echo: false
@@ -86,19 +152,33 @@ plt.tight_layout()
 plt.show()
 ```
 
-A good fit is evidence for a model only when the model could have failed to fit. That is why we prefer models with few parameters and a mechanism behind each term.
+Statistics makes this precise. Suppose data are generated as $y = g(t) + \varepsilon$, with noise of variance $\sigma^2$, and we estimate $g$ by $\hat g$ from a finite sample. The expected squared prediction error at a new point $t$ decomposes as
+$$
+\mathbb E\big[(y - \hat g(t))^2\big] = \sigma^2 + \big(\mathbb E[\hat g(t)] - g(t)\big)^2 + \operatorname{Var}\big[\hat g(t)\big],
+$$
+noise plus squared bias plus variance [@hastie2009elements, Section 7.3]. Adding parameters reduces the bias but increases the variance. The polynomial in @fig-overfit has almost no bias on the data and enormous variance outside it.
+
+Information criteria turn this trade-off into a rule for comparing models. Akaike's criterion,
+$$
+\mathrm{AIC} = 2k - 2\ln \hat L,
+$$
+where $k$ is the number of fitted parameters and $\hat L$ the maximized likelihood, rewards goodness of fit and penalizes every extra parameter; among candidate models, the one with the lowest AIC is preferred [@akaike1974new; @burnham2002model]. You will meet such criteria again when fitting epidemic data in session 6.
+
+The general lesson is simple. A good fit is evidence for a model only when the model could have failed to fit. That is why we prefer models with few parameters and a mechanism behind each term.
 
 ### A model that gets the numbers wrong can be useful
 
-The SIR model of epidemics assumes that everyone meets everyone at random, at constant rates [@kermack1927contribution]. No real population behaves like that, and the model's forecasts of case numbers are often poor. Yet it gives the right qualitative message: an epidemic grows only if each case infects more than one other person on average, and vaccinating a fraction of the population can push that number below one. You will derive this threshold in session 5.
+The SIR model of epidemics assumes that everyone meets everyone at random, at constant rates [@kermack1927contribution]. No real population behaves like that, and the model's forecasts of case numbers are often poor. Yet it gives the right qualitative message: an epidemic grows only if each case infects more than one other person on average, and vaccinating a fraction of the population can push that number below one [@hethcote2000mathematics]. You will derive this threshold in session 5.
 
-Edward Lorenz reduced the equations of atmospheric convection to three variables [@lorenz1963deterministic]. As a weather model his system is far too crude to forecast anything. Its lesson was still right: a deterministic system can be unpredictable, because tiny errors in the initial state grow until the forecast is worthless.
+Edward Lorenz reduced the equations of atmospheric convection to three variables [@lorenz1963deterministic]. As a weather model his system is far too crude to forecast anything. Its lesson was still right: a deterministic system can be unpredictable, because tiny errors in the initial state grow exponentially until the forecast is worthless.
 
 ## Parsimony
 
 Box also argued for parsimonious models: use the fewest parameters that still capture the effect you study [@box1976science]. Each extra parameter has to be estimated from data, and each one makes it harder to see which mechanism produces the behaviour.
 
-The [spruce budworm model](budworm-model.qmd) of the next session is a good example. Ludwig, Jones and Holling reduced a detailed forest simulation to three differential equations, and a single equation for the budworm already explains the outbreak pattern [@ludwig1978qualitative]. They state that their conclusions depend on the qualitative shape of the terms, not on their exact form [@ludwig1978qualitative, p. 317].
+Parsimony is helped by *nondimensionalization*. Physical laws cannot depend on the units in which quantities are measured, so a model with $p$ parameters involving $d$ independent units can be rewritten in terms of $p-d$ dimensionless groups (the Buckingham $\Pi$ theorem; @buckingham1914physically; @lin1988mathematics, Chapter 6). For the logistic equation, setting $x = N/K$ and $\tau = rt$ gives $dx/d\tau = x(1-x)$, with no parameters at all: every logistic population is the same curve, viewed with different units of population and time.
+
+The [spruce budworm model](budworm-model.qmd) of the next session is a good example of a parsimonious model. Ludwig, Jones and Holling reduced a detailed forest simulation to three differential equations, and a single equation for the budworm already explains the outbreak pattern [@ludwig1978qualitative]. They state that their conclusions depend on the qualitative shape of the terms, not on their exact form [@ludwig1978qualitative, p. 317]. After nondimensionalization, two parameters remain.
 
 ## A few ideas that keep coming back
 
@@ -114,16 +194,18 @@ The course covers many systems but only a handful of mathematical ideas. Keep th
 
 ## When is a model good enough?
 
-There is no general rule, but you can ask the same questions every time.
+There is no general rule, but you can ask the same questions every time [@box1976science; @oreskes1994verification].
 
 - **Purpose:** what question should the model answer? Explanation, prediction and decision need different levels of detail.
 - **Assumptions:** can you list them? Which one is the weakest?
-- **Sensitivity:** does the conclusion survive small changes in the parameters and in the form of the terms?
+- **Robustness:** does the conclusion survive small changes in the parameters and in the form of the terms? @levins1966strategy called a conclusion that holds across several models with different simplifying assumptions a "robust theorem".
 - **Data:** does the model reproduce observations it was not fitted to?
 - **Limits:** does it give the right answer in simple limiting cases you already understand?
 
+## Exercises
+
 ::: {.callout-note}
-## Exercise
+## Exercise 1 (in class)
 Take the logistic model $\dot N = rN(1 - N/K)$ for a population. List three assumptions it makes about the real population. For each one, name a situation where it fails.
 :::
 
@@ -138,7 +220,7 @@ Possible answers:
 :::
 
 ::: {.callout-note}
-## Exercise
+## Exercise 2
 For each situation, say whether the main purpose of the model is to explain, to predict or to decide, and whether the logistic model's lack of detail would be a problem.
 
 1. A fisheries agency sets next year's catch limit for a fish stock.
@@ -151,6 +233,30 @@ For each situation, say whether the main purpose of the model is to explain, to 
 1. **Decide.** The catch limit depends on numbers, so the detail matters: age structure, uncertainty in $r$ and $K$, and how fishing pressure enters the model. The logistic model is a starting point at best.
 2. **Explain.** The logistic model is enough to show that a limited resource stops growth. Its exact parameter values are not the point.
 3. **Predict.** Human populations depend on migration, policy and economics, none of which are in the model. A fitted logistic curve should not be trusted 25 years ahead, for the same reason the polynomial in @fig-overfit fails outside the data.
+:::
+
+::: {.callout-note}
+## Exercise 3
+(a) Verify that @eq-logistic-sol solves @eq-logistic. (b) Show that the population grows fastest when $N = K/2$, and find the time at which this happens. (c) Nondimensionalize @eq-logistic with $x = N/K$, $\tau = rt$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+(a) Write $N = K/(1 + Ae^{-rt})$ with $A = K/N_0 - 1$. Then $\dot N = KrAe^{-rt}/(1+Ae^{-rt})^2$, and $rN(1-N/K) = r\frac{K}{1+Ae^{-rt}}\cdot\frac{Ae^{-rt}}{1+Ae^{-rt}}$, which is the same. At $t=0$, $N = K/(1+A) = N_0$.
+
+(b) $\dot N = rN - rN^2/K$ is a downward parabola in $N$, maximal where $r - 2rN/K = 0$, that is $N = K/2$. Setting $N(t^*) = K/2$ in @eq-logistic-sol gives $Ae^{-rt^*} = 1$, so $t^* = \ln(K/N_0 - 1)/r$ (positive when $N_0 < K/2$).
+
+(c) $dN/dt = K r\, dx/d\tau$, so $Kr\,dx/d\tau = rKx(1-x)$, that is $dx/d\tau = x(1-x)$.
+:::
+
+::: {.callout-note}
+## Exercise 4
+The equation $\dot x = x^{1/3}$, $x(0)=0$, has the solution $x(t) = 0$ for all $t$. Find another solution. Which hypothesis of the Picard–Lindelöf theorem fails, and why does that matter for a model?
+:::
+
+::: {.callout-tip collapse="true"}
+## Solution
+Separating variables, $x^{-1/3}dx = dt$ gives $\tfrac32 x^{2/3} = t$, so $x(t) = (2t/3)^{3/2}$ for $t \ge 0$ is a second solution. In fact, for any $c \ge 0$ the function that is $0$ until $t=c$ and $(2(t-c)/3)^{3/2}$ afterwards is also a solution. The derivative $f'(x) = \tfrac13 x^{-2/3}$ is not continuous (it is unbounded) at $x=0$, so the theorem does not apply. A model with this property does not determine its own future from its present state, so it cannot be used to predict [@strogatz2024nonlinear, Example 2.5.1].
 :::
 
 ## Next
