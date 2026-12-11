@@ -68,4 +68,4 @@ All entries are in `tex/references.bib`.
 ## Open points
 
 - The 2025-26 overview deck (`2026-Mathematical modeling/lectures/unit_1_course_overview.pptx`) included classroom rules (phones, punctuality). They are not in the syllabus or on the website; decide whether to keep them as a slide.
-- No slide deck exists for this session. The website pages are designed to be projected; add a deck only if wanted.
+- Slides: `slides/manim/decks/session01/` (28 pages). Build with `python build.py session01` in `slides/manim/`; the PDF is published at `slides/manim/pdf/session01.pdf`, the animated HTML stays local. Speaker notes (key `S` in the HTML) hold the narration for every click.
