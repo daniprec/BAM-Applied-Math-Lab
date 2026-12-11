@@ -60,25 +60,24 @@ class Intro(Lecture):
             what is a mathematical model, and when is one any good?""")
 
         # ---------------------------------------------------------------- 2. who we are
-        def person(fx, ini, name, role, lines):
-            card_ = panel((fx, 0.25, 0.37, 0.38))
-            cx, cy = X(fx + 0.055), Y(0.33)
-            av = initials(ini, cx, cy)
-            nm = txt(f"**{name}**", 16, at=(fx + 0.1, 0.295), color=C_OCEAN)
-            rl = txt(role, 11, at=(fx + 0.1, 0.345), w=0.25, color=C_SLATE)
-            body = txt("\n".join(lines), 12, at=(fx + 0.03, 0.47), w=0.32, ls=1.25)
-            return VGroup(card_, av, nm, rl, body)
-        a = person(0.143, "DG", "David Gómez-Ullate", "Professor of Applied Mathematics",
-                   ["Mathematical physics, special functions", "Machine learning and data science",
-                    "Mathematics transfer to industry"])
-        b = person(0.56, "DP", "Daniel Precioso", "Data scientist and adjunct professor",
-                   ["Optimal ship routes from weather data", "Modeling, simulation, optimization",
-                    "Co-founder of a climate-tech start-up"])
-        foot = txt("Office hours on request: write to either of us by email.", 12, at=(0.143, 0.70), color=C_SLATE)
+        def person(fx, photo, name, title, role, office):
+            card_ = panel((fx, 0.24, 0.37, 0.44))
+            face = photo_circle(photo, (fx + 0.025, 0.29, 0.095, 0.095 * 16 / 9), ring=C_GREEN, lw=3)
+            nm = txt(f"**{name}**", 15, at=(fx + 0.14, 0.31), w=0.225, color=C_OCEAN)
+            tl = txt(title, 12, at=(fx + 0.14, 0.37), w=0.225, color=C_SLATE)
+            rl = txt(role, 13, at=(fx + 0.03, 0.52), w=0.32, color=C_INK)
+            of = txt(f"Office **{office}** (Madrid)", 12, at=(fx + 0.03, 0.59), w=0.32, color=C_SLATE)
+            return Group(card_, face, nm, tl, rl, of)
+        a = person(0.143, "people/gomez_ullate.png", "David Gómez-Ullate", "Professor of Applied Mathematics",
+                   "Teaches the **theory** sessions", "T-03.05")
+        b = person(0.56, "people/precioso.png", "Daniel Precioso", "Post Doc",
+                   "Teaches the **application** sessions", "T-05.20")
+        foot = txt("Office hours on request: write to either of us by email.", 12, at=(0.143, 0.73), color=C_SLATE)
         self.new_page("Who **we** are", a, b, foot, say="""
-            Two of us teach this course. David works on mathematical physics, machine learning and the transfer
-            of mathematics to industry. Daniel builds models and simulations for real problems, such as
-            routing ships through the weather. Office hours are on request: just write to either of us.""")
+            Two of us teach this course. David Gomez-Ullate is Professor of Applied Mathematics, and he leads the
+            theory sessions. Daniel Precioso is a postdoctoral researcher, and he leads the application sessions,
+            where we build and simulate the models in Python. David's office is T 3 0 5 and Daniel's is T 5 20, both
+            in the Madrid tower. Office hours are on request: just write to either of us.""")
 
         # ---------------------------------------------------------------- 3. classroom rules
         cols = []
