@@ -9,7 +9,7 @@ Outputs
     build/<deck>/<deck>.html   animated, self-contained, offline (git-ignored; keep it local)
     pdf/<deck>.pdf             final frame of every PAGE only, never the in-between clicks (committed)
 
-Run it from this folder (slides/manim) with the course environment (manim 0.19, manim-slides 5.7).
+Run it from this folder (slides) with the course environment (manim 0.19, manim-slides 5.7).
 """
 from __future__ import annotations
 import argparse, json, os, shutil, subprocess, sys

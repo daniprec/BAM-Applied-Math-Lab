@@ -29,7 +29,7 @@ class S04Intro(Lecture):
         """)
         q = panel((0.16, 0.25, 0.78, 0.20), fill=C_ICE)
         qt = txt("**STARTING QUESTION**", 11, at=(0.19, 0.28), color=C_ELECTRIC)
-        qq = txt("Why does returning the forest to its previous state not necessarily end the outbreak?", 21, at=(0.19, 0.34), w=0.70)
+        qq = txt("Why does returning the forest to its previous state not necessarily end the outbreak?", 19, at=(0.19, 0.34), w=0.72)
         self.new_page("A small change can make a **big jump**", q, qt, qq, say="""
             Keep this question in mind. The answer is not that the model is discontinuous. The equations remain smooth;
             the geometry of the equilibria creates the jump.

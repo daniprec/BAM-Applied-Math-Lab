@@ -29,8 +29,8 @@ class S04Loop(Lecture):
             Increase k: the refuge branch ends at the upper fold and the state jumps to the outbreak branch. Decrease
             k: the outbreak persists until the lower fold. The path up and the path down are different.
         """)
-        eq = tex(r"k(x)=\frac{2x^3}{x^2-1}", r"\qquad", r"r(x)=\frac{2x^2}{(x^2-1)^2}", size=44)
-        cusp = tex(r"(k_c,r_c)", r"=", r"(3\sqrt3,\,3\sqrt3/8)", r"\approx", r"(5.20,0.65)", size=42)
+        eq = tex(r"k(x)=\frac{2x^3}{x^2-1}\qquad r(x)=\frac{2x^2}{(x^2-1)^2}", size=38).move_to([X(0.52), Y(0.35), 0])
+        cusp = tex(r"(k_c,r_c)=(3\sqrt3,\,3\sqrt3/8)\approx(5.20,0.65)", size=38).move_to([X(0.52), Y(0.51), 0])
         self.new_page("The folds meet at a **cusp**", eq, cusp, txt("inside: three fixed points  ·  outside: one", 16, at=(0.20, 0.65), w=0.65, color=C_OCEAN),
                       say="""
             The saddle-node curves can be parametrized by the double root x. They meet at x equals square root of 3,

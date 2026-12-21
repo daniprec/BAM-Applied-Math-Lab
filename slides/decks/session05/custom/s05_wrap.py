@@ -5,7 +5,7 @@ from s05_common import *
 
 
 class S05Wrap(Lecture):
-    first_page = 14
+    first_page = 15
 
     def build(self):
         cards = [card((0.15, 0.28, 0.24, 0.24), "INVASION", "R₀ > 1", C_ELECTRIC, C_ICE),

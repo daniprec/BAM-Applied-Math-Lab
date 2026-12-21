@@ -24,8 +24,8 @@ class S05Model(Lecture):
             Using fractions of the population, the SIR model has two rates. Beta creates new infections through
             contact, and gamma removes infectious people. The fractions always sum to one.
         """)
-        eq2 = tex(r"\dot S", r"=", r"-R_0SI", r"\qquad", r"\dot I", r"=", r"(R_0S-1)I", size=46)
-        tau = tex(r"\tau=\gamma t", r"\qquad", r"R_0=\frac{\beta}{\gamma}", size=42)
+        eq2 = tex(r"\dot S=-R_0SI\qquad\dot I=(R_0S-1)I", size=40).move_to([X(0.52), Y(0.36), 0])
+        tau = tex(r"\tau=\gamma t\qquad R_0=\frac{\beta}{\gamma}", size=38).move_to([X(0.52), Y(0.53), 0])
         self.new_page("Nondimensionalization leaves **one number**", eq2, tau, txt("transmission ÷ recovery", 16, at=(0.20, 0.65), w=0.45, color=C_SLATE),
                       say="""
             Measure time in infectious periods. Then beta and gamma collapse into their ratio, R-zero. This is the

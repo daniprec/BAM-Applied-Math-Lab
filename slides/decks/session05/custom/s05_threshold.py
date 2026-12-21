@@ -22,15 +22,15 @@ class S05Threshold(Lecture):
             This is the threshold theorem. It is local: it tells us whether a small introduction grows. It does not
             yet tell us how large the epidemic will become.
         """)
-        peak = tex(r"\dot I=0", r"\Longleftrightarrow", r"S=\frac1{R_0}", size=52)
+        peak = tex(r"\dot I=0\quad\Longleftrightarrow\quad S=\frac1{R_0}", size=42).move_to([X(0.52), Y(0.42), 0])
         pc = tex(r"p_c", r"=", r"1-\frac1{R_0}", size=48)
         self.new_page("The peak occurs at the **threshold**", peak, pc, txt("not when everyone is safe", 16, at=(0.20, 0.66), w=0.45, color=C_EMBER),
                       say="""
             The infectious fraction peaks when the susceptible fraction falls to one over R-zero. That is exactly the
             herd-immunity threshold. But the epidemic does not stop at the peak.
         """)
-        first = tex(r"\frac{dS}{dR}", r"=", r"-R_0S", r"\Longrightarrow", r"S=S_0e^{-R_0(R-R_0^{\rm init})}", size=42)
-        integral = tex(r"I+S-\frac1{R_0}\ln S", r"=", r"\text{constant}", size=46)
+        first = tex(r"\frac{dS}{dR}=-R_0S\quad\Longrightarrow\quad S=S_0e^{-R_0(R-R_0^{\rm init})}", size=34).move_to([X(0.52), Y(0.34), 0])
+        integral = tex(r"I+S-\frac1{R_0}\ln S=\text{constant}", size=40).move_to([X(0.52), Y(0.53), 0])
         self.new_page("Remove **time** from the problem", first, integral, say="""
             Divide one differential equation by another. Time disappears, and the trajectory in the S-I plane lies on
             a level set. This conserved quantity is the key to the final size.

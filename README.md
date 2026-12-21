@@ -39,6 +39,7 @@ Brief explanation:
 - **modules/**: Guided learning modules written in Quarto (notes, explanations, exercises).
 - **references/**: External reference materials (e.g., NetworkX tutorial notebooks, datasets).
 - **streamlit/**: Streamlit app(s) used for interactive demonstrations and student exploration.
+- **slides/**: Canonical Manim lecture decks, published PDFs, and reusable assets. The former Quarto slide decks are retained in `slides/old/` as source material for future lab design.
 - **Hosted Streamlit app**: [bam-applied-math-lab.streamlit.app](https://bam-applied-math-lab.streamlit.app/).
 - **tex/**: LaTeX assets and builds (style files, bibliography, generated PDFs/aux files).
 
