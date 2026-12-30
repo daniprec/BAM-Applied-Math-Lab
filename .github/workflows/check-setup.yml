@@ -1,0 +1,40 @@
+name: Check the student setup
+
+# Runs the commands of SETUP.md on Linux, Windows and macOS, so a broken pin or a new
+# Python release is caught here and not in the classroom.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Create the environment (as in SETUP.md)
+        run: |
+          uv venv --python 3.12
+          uv pip install --python .venv -r requirements.txt
+
+      - name: Check the setup
+        run: uv run python check_setup.py
+        env:
+          MPLBACKEND: Agg
+
+      - name: Starter code loads and step 0 passes
+        working-directory: session03
+        run: |
+          uv run python -c "import lab03"
+          uv run python checks.py 0
+        env:
+          MPLBACKEND: Agg
