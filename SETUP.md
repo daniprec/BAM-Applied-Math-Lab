@@ -1,6 +1,6 @@
 # Set up your computer for Mathematical Modeling
 
-You do this once. We do it together in the first 20 minutes of Session 3, and you can also do it before class. It takes about 20 minutes, mostly downloading.
+You do this once. We do it together in the first 30 minutes of Session 3, and you can also do it before class. It takes about 20 minutes, mostly downloading.
 
 **You need**
 
