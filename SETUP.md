@@ -105,17 +105,26 @@ The script also saves `setup_check.png` in the folder. Open it: you should see a
 
 1. Open a terminal.
 2. Go to the course folder: `cd C:\bam\BAM-Applied-Math-Lab-main` on Windows, `cd ~/bam/BAM-Applied-Math-Lab-main` on macOS.
-3. Start every command with `uv run`. For example:
+3. Start every command with `uv run`. You never need to go into another folder:
 
 ```
-uv run python check_setup.py
-cd session03
-uv run streamlit run app.py
+uv run streamlit run app.py     the dashboard: it runs your code and shows what it does
+uv run pytest                   the tests: they check the corner cases
 ```
+
+You write your code in the `labs/` folder, for example `labs/lab03.py`. Save the file and the dashboard updates by itself.
 
 You never need to "activate" anything. `uv run` uses the course environment for you.
 
-When we publish a new lab, we tell you in class. Download the ZIP again into a different folder (for example `C:\bam\new`), and copy only the new `sessionNN` folder next to your old ones. Never extract over a folder that holds your own work. You never need to install again.
+## Get the next laboratories
+
+When we publish a new lab, we tell you in class. Run:
+
+```
+uv run python update.py
+```
+
+It downloads the new files and adds the new lab to `labs/`. **It never overwrites a lab file you already have**, so your code is safe. If you changed a provided file (for example to restyle the dashboard), it saves your version in `.update_backup/` before replacing it. You never need to install again, unless the script tells you so.
 
 ## Editor
 
@@ -143,5 +152,5 @@ Run commands in the VS Code terminal (**Terminal, New Terminal**). It opens in t
 ## What the commands did
 
 - `uv venv --python 3.12` downloaded Python 3.12 if needed and created the `.venv` folder.
-- `uv pip install ... -r requirements.txt` installed the exact package versions the course is tested with, listed in `requirements.txt`.
+- `uv pip install ... -r requirements.txt` installed the exact package versions the course is tested with, listed in `requirements.txt`. It includes `pytest`, the tool that runs the tests.
 - `uv run` runs a command with that environment.

@@ -15,6 +15,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    env:
+      MPLBACKEND: Agg
     steps:
       - uses: actions/checkout@v4
 
@@ -28,13 +33,10 @@ jobs:
 
       - name: Check the setup
         run: uv run python check_setup.py
-        env:
-          MPLBACKEND: Agg
 
-      - name: Starter code loads and step 0 passes
-        working-directory: session03
+      - name: The tests run on the starter code (every step waits to be written)
+        run: uv run pytest
+
+      - name: The update script works (against this very commit)
         run: |
-          uv run python -c "import lab03"
-          uv run python checks.py 0
-        env:
-          MPLBACKEND: Agg
+          UPDATE_URL="https://github.com/${{ github.repository }}/archive/${{ github.sha }}.zip" uv run python update.py

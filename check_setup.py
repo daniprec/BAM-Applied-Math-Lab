@@ -73,7 +73,7 @@ else:
 
 # Packages and versions
 pins = pinned()
-for name in ("numpy", "scipy", "matplotlib", "networkx", "pandas", "pillow", "streamlit", "ipykernel"):
+for name in ("numpy", "scipy", "matplotlib", "networkx", "pandas", "pillow", "streamlit", "ipykernel", "pytest", "pytest-timeout"):
     try:
         have = md.version(name)
     except md.PackageNotFoundError:

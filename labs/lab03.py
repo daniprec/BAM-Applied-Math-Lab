@@ -10,19 +10,22 @@ The plan for today
 
 How this lab works
 ------------------
-1. Read the step: the goal and the core idea.
-2. Write your prediction in the PREDICT comment (a number, a sketch, a word).
+1. Open the dashboard and read the step in the dashboard and here.
+2. Make your PREDICTION in the dashboard.
 3. Replace the `raise NotImplementedError` line with your code.
-4. Check it:            uv run python checks.py 2
-   Check every step:    uv run python checks.py
-5. The dashboard works with your code. A tab unlocks when its steps pass:
-                        uv run streamlit run app.py
+4. The dashboard shows what your code does. Steps you have not written yet appear
+   as "Complete step N to see ...": nothing breaks.
+5. Check the corners with the tests:   uv run pytest
 
-You do not write any plotting code. `viz.py` and `app.py` are provided. If your
-functions are correct, the pictures are correct. Use an AI assistant to restyle
-the dashboard if you like.
+Commands (always from the course folder, you never need to `cd`):
 
-Function signatures, argument names and return shapes are fixed: the checks and
+    uv run streamlit run app.py      the dashboard
+    uv run pytest                    the tests
+
+You do not write any plotting code. The dashboard is provided. If your functions are
+correct, the pictures are correct. Use an AI assistant to restyle it if you like.
+
+Function signatures, argument names and return shapes are fixed: the tests and
 the dashboard rely on them. Do not rename them.
 """
 
@@ -52,8 +55,6 @@ from scipy.integrate import solve_ivp
 #
 #   The first argument is the time t. The model does not depend on t, but every
 #   function you hand to a solver is called as f(t, x, ...) with t first.
-#
-# PREDICT: r = 0.5, k = 10. What is dx/dt at x = 2? (Use your session 2 notes.)
 
 
 def spruce_budworm(t: float, x, r: float = 0.5, k: float = 10.0):
@@ -84,9 +85,9 @@ def spruce_budworm(t: float, x, r: float = 0.5, k: float = 10.0):
 # =============================================================================
 #
 # GOAL     Locate the equilibria and decide their stability from the sign of f.
-#          After this step the dashboard draws the rate plot of YOUR function:
-#          look at it and say what will happen to a population starting at 1, at 3
-#          and at 8, before any solver runs.
+#          After Step 1 the dashboard already draws the rate plot of YOUR function,
+#          with arrows showing where the population moves. After this step it marks
+#          the equilibria and their stability.
 #
 # CORE IDEA
 #   An equilibrium is where f(x) = 0. On a fine grid, f changes sign between two
@@ -102,8 +103,6 @@ def spruce_budworm(t: float, x, r: float = 0.5, k: float = 10.0):
 #   Useful NumPy: np.sign, np.diff, np.where.
 #   Start the grid slightly above 0 (x = 0 is always an equilibrium; we only look
 #   for the positive ones), and stop at k (f < 0 for x > k, so nothing hides there).
-#
-# PREDICT: r = 0.5, k = 10. How many positive equilibria? Which are stable?
 
 
 def find_equilibria(r: float, k: float, n_grid: int = 2000):
@@ -170,9 +169,6 @@ def find_equilibria(r: float, k: float, n_grid: int = 2000):
 #   units, and append the new points. Do not repeat the starting point (it is
 #   already in the arrays). Your spruce_budworm is the right-hand side, and
 #   args=(r, k) passes the parameters.
-#
-# PREDICT: r = 0.5, k = 10, x0 = 1 and x0 = 8. Where does each end up? Does it
-#          agree with the rate plot you looked at after Step 2?
 
 
 def evolve(
@@ -182,6 +178,7 @@ def evolve(
     k: float,
     duration: float = 20.0,
     n_points: int = 200,
+    method: str = "RK45",
 ):
     """Continue a budworm simulation for `duration` more time units.
 
@@ -195,6 +192,9 @@ def evolve(
         Extra time to simulate.
     n_points : int
         Number of NEW points to append.
+    method : str
+        Integration method passed to solve_ivp ("RK45", "DOP853", "Radau", "LSODA", ...).
+        The dashboard lets you choose it and compare.
 
     Returns
     -------
@@ -204,7 +204,7 @@ def evolve(
     """
     # TODO: 1) times for the new points: np.linspace(t[-1], t[-1] + duration, n_points + 1)[1:]
     #       2) solve_ivp from t[-1] to t[-1] + duration, starting from [x[-1]],
-    #          with t_eval=<those times> and args=(r, k)
+    #          with t_eval=<those times>, args=(r, k) and method=method
     #       3) np.concatenate the old and the new values; keep x >= 0 with np.clip
     raise NotImplementedError("Step 3: write evolve")
 
@@ -243,9 +243,6 @@ def evolve(
 #
 # The fourth-order Runge-Kutta method `rk4` is PROVIDED below. Read it: it calls
 # f four times per step and mixes the results. You will compare the two.
-#
-# PREDICT: r = 0.5, k = 10, x0 = 1, step h = 0.5. By hand, what is the population
-#          after one step? (You computed f(1) in Step 1.)
 
 
 def euler(fun, y0, t_end, h, args=()):
@@ -309,9 +306,6 @@ def rk4(fun, y0, t_end, h, args=()):
 #   compare with. `convergence_study` below (provided) uses solve_ivp with a very
 #   tight tolerance as the reference. This is why Part B came first: you needed
 #   a solver you can trust.
-#
-# PREDICT: when you halve h, by what factor does the error of Euler fall?
-#          And the error of RK4?  (Write both numbers here.)
 
 
 def observed_order(err_coarse: float, err_fine: float) -> float:
@@ -368,9 +362,6 @@ def convergence_study(
 #   Quasi-static sweep: for each k in the list, let the system settle for a
 #   while STARTING FROM THE PREVIOUS STATE, then record the final population.
 #   Carrying the state over from one k to the next is the whole point.
-#
-# PREDICT: r = 0.56, k from 5 to 15 and back. At about which k does the population
-#          jump up? At which k does it jump back down? Same k, or different?
 
 
 def sweep_k(r: float, k_values, x0: float, settle: float = 200.0):

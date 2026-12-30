@@ -1,29 +1,37 @@
 # Mathematical Modelling: laboratory code
 
-Code templates for the laboratories of Mathematical Modelling (Bachelor in Applied Mathematics, IE University).
+Code for the laboratories of Mathematical Modelling (Bachelor in Applied Mathematics, IE University).
 
-- **Your first step:** follow [SETUP.md](SETUP.md). It installs everything you need on Windows or macOS in about 20 minutes. We do it together at the start of Session 3.
-- **Course website** (notes, readings, exercises): [daniprec.github.io/Mathematical-Modelling](https://daniprec.github.io/Mathematical-Modelling/)
-- **Course materials** (source of the website, slides): [github.com/daniprec/Mathematical-Modelling](https://github.com/daniprec/Mathematical-Modelling)
+1. **Set up your computer:** follow [SETUP.md](SETUP.md). About 30 minutes, once. We do it together at the start of Session 3.
+2. **Open the dashboard:** `uv run streamlit run app.py`
+3. **Write your code** in the `labs/` folder, one file per laboratory. The dashboard updates when you save.
+4. **Check the corners** with the tests: `uv run pytest`
 
-## Labs
+You never need to `cd` into a lab folder: every command runs from this folder.
 
-Each lab has its own folder with a `lab` file to complete, a `checks.py` that tells you whether each step is right, and a dashboard that runs on your code.
+## What is in this folder
 
-| Folder | Lab |
+| Path | What it is | You edit it? |
+|---|---|---|
+| `labs/` | One file per laboratory, with templates to complete (`lab03.py` for Session 3) | **Yes. Only this.** |
+| `app.py`, `dashboard/` | The dashboard. It runs your code and shows what it does. One page per laboratory | No (restyle it with AI if you like) |
+| `tests/` | The tests: the corner cases that the dashboard cannot show | No |
+| `SETUP.md`, `requirements.txt`, `check_setup.py` | Installation and a check that your computer is ready | No |
+| `update.py` | Gets the next laboratories (`uv run python update.py`). Never overwrites your code | No |
+
+## The laboratories
+
+| File | Lab |
 |---|---|
-| [`session03/`](session03/) | Numerical tools for one-dimensional models: the spruce budworm, `solve_ivp`, and your own solver |
+| `labs/lab03.py` | Session 3: numerical tools for one-dimensional models. The spruce budworm, `solve_ivp`, and your own solver |
 
-New folders appear here as the course goes on.
+New laboratories appear after you run `uv run python update.py`.
 
-## Files at the top level
+## Links
 
-| File | What it is |
-|---|---|
-| `SETUP.md` | Step-by-step installation for Windows and macOS |
-| `requirements.txt` | The exact package versions the course is tested with |
-| `check_setup.py` | Checks that your computer is ready (`uv run python check_setup.py`) |
+- Course website (notes, readings, exercises): [daniprec.github.io/Mathematical-Modelling](https://daniprec.github.io/Mathematical-Modelling/)
+- Course materials: [github.com/daniprec/Mathematical-Modelling](https://github.com/daniprec/Mathematical-Modelling)
 
 ## Using AI
 
-You may use AI tools to learn the contents and to help write the code of the laboratories, as long as you acknowledge it. The checks in each lab tell you whether your own code is right, whoever helped you write it.
+You may use AI tools to learn the contents and to help write the code of the laboratories, as long as you acknowledge it. Two good uses: ask it to explain what a function returns before you write yours, and ask it to restyle the dashboard. The dashboard and the tests tell you whether your own code is right, whoever helped you write it.
